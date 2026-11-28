@@ -6,7 +6,8 @@ The official Go client for the GOWA REST API.
 
 ## Install
 
-Pick the SDK tag that matches your GOWA server. For GOWA v9.11.0:
+For new SDK releases, pick the tag matching your server's OpenAPI `info.version`.
+For the legacy GOWA v9.11.0 package:
 
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
@@ -43,12 +44,16 @@ request context with a `gowa.BasicAuth` value.
 
 ## Releases
 
-The [Release Go SDK](.github/workflows/release.yml) workflow generates and tests
-the client from a published GOWA tag and its exact commit. It pushes the
-matching Go module tag. The latest v9 release is synced to the root of the
-`v9` branch. Other major versions use their versioned directories.
-[Source provenance](./GOWA-SOURCE.txt)
-records the upstream tag and commit.
+The [Release Go SDK](.github/workflows/release.yml) workflow reads the tagged
+GOWA OpenAPI document and uses its `info.version` for the Go module tag. A
+GOWA release with an OpenAPI version already covered by the SDK skips publishing.
+The current v9 SDK is synced to the root of the `v9` branch. Other major
+versions use their versioned directories. `GOWA-SOURCE.txt` records the original
+GOWA tag and commit.
+
+The legacy tag `v9.11.0` contains OpenAPI `9.7.0`. Pin new OpenAPI-based SDK
+versions explicitly while they sort below that tag. An OpenAPI version
+that collides with an existing legacy tag must advance to an unused version.
 
 To validate a specific release, run **Release Go SDK** with the tag and leave
 publishing disabled. To publish or retry a tag, enable publishing on the

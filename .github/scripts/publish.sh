@@ -18,8 +18,12 @@ if git show-ref --verify --quiet "$tag_ref"; then
   exit 0
 fi
 
-latest=$(git for-each-ref --sort=-version:refname --format='%(refname:short)' "refs/tags/$MAJOR.*" |
-  awk -v major="$MAJOR" '$0 ~ "^" major "\\.[0-9]+\\.[0-9]+$" && !found { print; found=1 }')
+version=${TAG#v}
+current=$(cat OPENAPI-VERSION)
+if [[ "$(printf '%s\n' "$version" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+  echo "OpenAPI $version is already covered by the SDK at OpenAPI $current."
+  exit 0
+fi
 
 root_module=$(awk '$1 == "module" { print $2; exit }' go.mod)
 release_module=$(awk '$1 == "module" { print $2; exit }' "$module_dir/go.mod")
@@ -37,12 +41,10 @@ else
   rsync -a --delete --exclude='/.git' --exclude='/.github' "$module_dir/" "$MAJOR/"
   git add -- "$MAJOR"
 fi
+printf '%s\n' "$version" > OPENAPI-VERSION
+git add -- OPENAPI-VERSION
 git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-  commit -m "Release Go SDK for GOWA $TAG"
+  commit -m "Release Go SDK for OpenAPI $version"
 git tag "$TAG"
 
-if [[ -z "$latest" || "$(printf '%s\n' "$latest" "$TAG" | sort -V | tail -n 1)" == "$TAG" ]]; then
-  git push --atomic origin "HEAD:$branch_ref" "$tag_ref"
-else
-  git push origin "$tag_ref"
-fi
+git push --atomic origin "HEAD:$branch_ref" "$tag_ref"

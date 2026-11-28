@@ -24,7 +24,7 @@ mkdir -p "$module_dir"
 cp "$generated"/*.go "$generated"/README.md "$generated"/go.mod "$module_dir/"
 cp -R "$generated"/api "$generated"/docs "$module_dir/"
 cp "$upstream/LICENCE.txt" "$module_dir/LICENSE"
-printf 'GOWA tag: %s\nGOWA commit: %s\n' "$TAG" "$SOURCE_SHA" > "$module_dir/GOWA-SOURCE.txt"
+printf 'GOWA tag: %s\nGOWA commit: %s\nOpenAPI version: %s\n' "$GOWA_TAG" "$SOURCE_SHA" "${TAG#v}" > "$module_dir/GOWA-SOURCE.txt"
 
 # Earlier server tags predate recurring sends.
 if rg -q 'func \(r ApiSendAudioRequest\) Weekdays\(' "$generated/api_send.go"; then

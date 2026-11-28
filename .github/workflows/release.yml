@@ -30,9 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      tag: ${{ steps.source.outputs.tag }}
-      major: ${{ steps.source.outputs.major }}
-      publish: ${{ steps.source.outputs.publish }}
+      tag: ${{ steps.openapi.outputs.tag }}
+      major: ${{ steps.openapi.outputs.major }}
+      publish: ${{ steps.openapi.outputs.publish }}
     defaults:
       run:
         shell: bash
@@ -70,7 +70,7 @@ jobs:
             echo "::error::Publish from the default branch"
             exit 1
           fi
-          printf 'tag=%s\nmajor=%s\npublish=%s\n' "$tag" "${tag%%.*}" "$PUBLISH" >> "$GITHUB_OUTPUT"
+          printf 'tag=%s\npublish=%s\n' "$tag" "$PUBLISH" >> "$GITHUB_OUTPUT"
 
       - name: Check out SDK
         uses: actions/checkout@v6
@@ -99,21 +99,45 @@ jobs:
           fi
           printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve the SDK version from OpenAPI
+        id: openapi
+        working-directory: sdk
+        env:
+          PUBLISH: ${{ steps.source.outputs.publish }}
+        run: |
+          version=$(ruby .github/scripts/openapi-version.rb ../upstream/docs/openapi.yaml)
+          major=${version%%.*}
+          if [[ "$major" == 0 || "$major" == 1 ]]; then
+            echo "::error::The versioned Go module requires OpenAPI major version 2 or later"
+            exit 1
+          fi
+          current=$(cat OPENAPI-VERSION)
+          if [[ "$PUBLISH" == true && "$(printf '%s\n' "$version" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+            echo "OpenAPI $version is already covered by the SDK at OpenAPI $current."
+            echo "skip_release=true" >> "$GITHUB_OUTPUT"
+            PUBLISH=false
+          fi
+          printf 'tag=v%s\nmajor=v%s\npublish=%s\n' "$version" "$major" "$PUBLISH" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v5
+        if: steps.openapi.outputs.skip_release != 'true'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: actions/setup-go@v6
+        if: steps.openapi.outputs.skip_release != 'true'
         with:
           go-version: '1.23.x'
           cache: false
 
       - name: Generate and test the Go module
+        if: steps.openapi.outputs.skip_release != 'true'
         working-directory: sdk
         env:
-          TAG: ${{ steps.source.outputs.tag }}
-          MAJOR: ${{ steps.source.outputs.major }}
+          TAG: ${{ steps.openapi.outputs.tag }}
+          MAJOR: ${{ steps.openapi.outputs.major }}
+          GOWA_TAG: ${{ steps.source.outputs.tag }}
           SOURCE_SHA: ${{ steps.upstream.outputs.sha }}
         run: |
           version=7.27.0
@@ -125,7 +149,7 @@ jobs:
           bash .github/scripts/generate.sh "$GITHUB_WORKSPACE/upstream" "$jar" "$RUNNER_TEMP/go-module"
 
       - name: Save the tested module
-        if: steps.source.outputs.publish == 'true'
+        if: steps.openapi.outputs.publish == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: go-module
