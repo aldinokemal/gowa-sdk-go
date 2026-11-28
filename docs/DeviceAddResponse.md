@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Code** | Pointer to **string** |  | [optional] 
 **Message** | Pointer to **string** |  | [optional] 
 **Status** | Pointer to **int32** |  | [optional] 
-**Results** | Pointer to [**DeviceInfo**](DeviceInfo.md) |  | [optional] 
+**Results** | Pointer to [**DeviceAddResponseResults**](DeviceAddResponseResults.md) |  | [optional] 
 
 ## Methods
 
@@ -105,20 +105,20 @@ HasStatus returns a boolean if a field has been set.
 
 ### GetResults
 
-`func (o *DeviceAddResponse) GetResults() DeviceInfo`
+`func (o *DeviceAddResponse) GetResults() DeviceAddResponseResults`
 
 GetResults returns the Results field if non-nil, zero value otherwise.
 
 ### GetResultsOk
 
-`func (o *DeviceAddResponse) GetResultsOk() (*DeviceInfo, bool)`
+`func (o *DeviceAddResponse) GetResultsOk() (*DeviceAddResponseResults, bool)`
 
 GetResultsOk returns a tuple with the Results field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetResults
 
-`func (o *DeviceAddResponse) SetResults(v DeviceInfo)`
+`func (o *DeviceAddResponse) SetResults(v DeviceAddResponseResults)`
 
 SetResults sets Results field to given value.
 

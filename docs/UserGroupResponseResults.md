@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Data** | Pointer to [**[]UserGroupResponseResultsDataInner**](UserGroupResponseResultsDataInner.md) |  | [optional] 
+**Data** | Pointer to [**[]UserMyGroupItem**](UserMyGroupItem.md) |  | [optional] 
 
 ## Methods
 
@@ -27,20 +27,20 @@ but it doesn't guarantee that properties required by API are set
 
 ### GetData
 
-`func (o *UserGroupResponseResults) GetData() []UserGroupResponseResultsDataInner`
+`func (o *UserGroupResponseResults) GetData() []UserMyGroupItem`
 
 GetData returns the Data field if non-nil, zero value otherwise.
 
 ### GetDataOk
 
-`func (o *UserGroupResponseResults) GetDataOk() (*[]UserGroupResponseResultsDataInner, bool)`
+`func (o *UserGroupResponseResults) GetDataOk() (*[]UserMyGroupItem, bool)`
 
 GetDataOk returns a tuple with the Data field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetData
 
-`func (o *UserGroupResponseResults) SetData(v []UserGroupResponseResultsDataInner)`
+`func (o *UserGroupResponseResults) SetData(v []UserMyGroupItem)`
 
 SetData sets Data field to given value.
 

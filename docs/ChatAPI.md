@@ -1,4 +1,4 @@
-# SdkWhatsappWebMultiDevice\ChatAPI
+# \ChatAPI
 
 All URIs are relative to *http://localhost:3000*
 
@@ -6,9 +6,9 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ArchiveChat**](ChatAPI.md#ArchiveChat) | **Post** /chat/{chat_jid}/archive | Archive or unarchive a chat
 [**GetChatMessages**](ChatAPI.md#GetChatMessages) | **Get** /chat/{chat_jid}/messages | Get messages from a specific chat
-[**LabelChat**](ChatAPI.md#LabelChat) | **Post** /chat/{chat_jid}/label | Label or unlabel a chat
 [**ListChats**](ChatAPI.md#ListChats) | **Get** /chats | Get list of chats
 [**PinChat**](ChatAPI.md#PinChat) | **Post** /chat/{chat_jid}/pin | Pin or unpin a chat
+[**RequestChatHistory**](ChatAPI.md#RequestChatHistory) | **Post** /chat/{chat_jid}/history | Request older chat history from the phone
 [**SetDisappearingTimer**](ChatAPI.md#SetDisappearingTimer) | **Post** /chat/{chat_jid}/disappearing | Set disappearing messages timer
 
 
@@ -30,11 +30,11 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
-	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
 	archiveChatRequest := *openapiclient.NewArchiveChatRequest(true) // ArchiveChatRequest |  (optional)
 
@@ -56,7 +56,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | 
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
 
 ### Other Parameters
 
@@ -105,11 +105,11 @@ import (
 	"fmt"
 	"os"
     "time"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
-	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
 	limit := int32(56) // int32 | Maximum number of messages to return (optional) (default to 50)
 	offset := int32(56) // int32 | Number of messages to skip (for pagination) (optional) (default to 0)
@@ -137,7 +137,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | 
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
 
 ### Other Parameters
 
@@ -174,80 +174,6 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
-## LabelChat
-
-> LabelChatResponse LabelChat(ctx, chatJid).XDeviceId(xDeviceId).LabelChatRequest(labelChatRequest).Execute()
-
-Label or unlabel a chat
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
-)
-
-func main() {
-	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
-	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
-	labelChatRequest := *openapiclient.NewLabelChatRequest("label_123", "Important", true) // LabelChatRequest |  (optional)
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ChatAPI.LabelChat(context.Background(), chatJid).XDeviceId(xDeviceId).LabelChatRequest(labelChatRequest).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.LabelChat``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `LabelChat`: LabelChatResponse
-	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.LabelChat`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiLabelChatRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
- **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
- **labelChatRequest** | [**LabelChatRequest**](LabelChatRequest.md) |  | 
-
-### Return type
-
-[**LabelChatResponse**](LabelChatResponse.md)
-
-### Authorization
-
-[basicAuth](../README.md#basicAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
 ## ListChats
 
 > ChatListResponse ListChats(ctx).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Search(search).HasMedia(hasMedia).Archived(archived).Execute()
@@ -265,7 +191,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -341,11 +267,11 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
-	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
 	pinChatRequest := *openapiclient.NewPinChatRequest(true) // PinChatRequest |  (optional)
 
@@ -367,7 +293,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | 
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
 
 ### Other Parameters
 
@@ -383,6 +309,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PinChatResponse**](PinChatResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## RequestChatHistory
+
+> RequestChatHistoryResponse RequestChatHistory(ctx, chatJid).XDeviceId(xDeviceId).RequestChatHistoryRequest(requestChatHistoryRequest).Execute()
+
+Request older chat history from the phone
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	requestChatHistoryRequest := *openapiclient.NewRequestChatHistoryRequest() // RequestChatHistoryRequest |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.RequestChatHistory(context.Background(), chatJid).XDeviceId(xDeviceId).RequestChatHistoryRequest(requestChatHistoryRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.RequestChatHistory``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `RequestChatHistory`: RequestChatHistoryResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.RequestChatHistory`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiRequestChatHistoryRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **requestChatHistoryRequest** | [**RequestChatHistoryRequest**](RequestChatHistoryRequest.md) |  | 
+
+### Return type
+
+[**RequestChatHistoryResponse**](RequestChatHistoryResponse.md)
 
 ### Authorization
 
@@ -415,11 +415,11 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
-	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
 	setDisappearingTimerRequest := *openapiclient.NewSetDisappearingTimerRequest(int32(86400)) // SetDisappearingTimerRequest |  (optional)
 
@@ -441,7 +441,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | 
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
 
 ### Other Parameters
 

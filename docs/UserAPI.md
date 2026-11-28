@@ -1,4 +1,4 @@
-# SdkWhatsappWebMultiDevice\UserAPI
+# \UserAPI
 
 All URIs are relative to *http://localhost:3000*
 
@@ -11,9 +11,11 @@ Method | HTTP request | Description
 [**UserCheck**](UserAPI.md#UserCheck) | **Get** /user/check | Check if user is on WhatsApp
 [**UserInfo**](UserAPI.md#UserInfo) | **Get** /user/info | User Info
 [**UserMyContacts**](UserAPI.md#UserMyContacts) | **Get** /user/my/contacts | Get list of user contacts
+[**UserMyContactsDetailed**](UserAPI.md#UserMyContactsDetailed) | **Get** /user/my/contacts/detailed | Get list of user contacts with every contact name separate
 [**UserMyGroups**](UserAPI.md#UserMyGroups) | **Get** /user/my/groups | User My List Groups
 [**UserMyNewsletter**](UserAPI.md#UserMyNewsletter) | **Get** /user/my/newsletters | User My List Groups
 [**UserMyPrivacy**](UserAPI.md#UserMyPrivacy) | **Get** /user/my/privacy | User My Privacy Setting
+[**UserSubscribePresence**](UserAPI.md#UserSubscribePresence) | **Post** /user/presence/subscribe | Subscribe to contact presence
 
 
 
@@ -32,7 +34,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -104,7 +106,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -170,7 +172,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -238,7 +240,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -304,7 +306,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -370,7 +372,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -436,7 +438,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -485,6 +487,72 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## UserMyContactsDetailed
+
+> MyListContactsDetailedResponse UserMyContactsDetailed(ctx).XDeviceId(xDeviceId).Execute()
+
+Get list of user contacts with every contact name separate
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.UserAPI.UserMyContactsDetailed(context.Background()).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `UserAPI.UserMyContactsDetailed``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UserMyContactsDetailed`: MyListContactsDetailedResponse
+	fmt.Fprintf(os.Stdout, "Response from `UserAPI.UserMyContactsDetailed`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUserMyContactsDetailedRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**MyListContactsDetailedResponse**](MyListContactsDetailedResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## UserMyGroups
 
 > UserGroupResponse UserMyGroups(ctx).XDeviceId(xDeviceId).Execute()
@@ -502,7 +570,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -566,7 +634,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -630,7 +698,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -672,6 +740,74 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UserSubscribePresence
+
+> UserSubscribePresence200Response UserSubscribePresence(ctx).UserSubscribePresenceRequest(userSubscribePresenceRequest).XDeviceId(xDeviceId).Execute()
+
+Subscribe to contact presence
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	userSubscribePresenceRequest := *openapiclient.NewUserSubscribePresenceRequest("6289685028129") // UserSubscribePresenceRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.UserAPI.UserSubscribePresence(context.Background()).UserSubscribePresenceRequest(userSubscribePresenceRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `UserAPI.UserSubscribePresence``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UserSubscribePresence`: UserSubscribePresence200Response
+	fmt.Fprintf(os.Stdout, "Response from `UserAPI.UserSubscribePresence`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUserSubscribePresenceRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userSubscribePresenceRequest** | [**UserSubscribePresenceRequest**](UserSubscribePresenceRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**UserSubscribePresence200Response**](UserSubscribePresence200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

@@ -2,7 +2,7 @@
 
 The official Go client for the GOWA REST API.
 
-[Generated SDK source](./v9/) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v9) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
+[Client source](./client.go) · [OpenAPI contract](./api/openapi.yaml) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v9) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
 
 ## Install
 
@@ -37,15 +37,17 @@ func main() {
 }
 ```
 
-See the [generated v9 documentation](./v9/README.md) for authentication,
-configuration, and device-scoped calls.
+See the [Device API documentation](./docs/DeviceAPI.md) for available calls.
+When using HTTP Basic authentication, set `gowa.ContextBasicAuth` on the
+request context with a `gowa.BasicAuth` value.
 
 ## Releases
 
 The [Release Go SDK](.github/workflows/release.yml) workflow generates and tests
 the client from a published GOWA tag and its exact commit. It pushes the
-matching Go module tag and updates the versioned directory in `main` when the
-release is the latest in its major version. [Source provenance](./v9/GOWA-SOURCE.txt)
+matching Go module tag. The latest v9 release is synced to the root of the
+`v9` branch. Other major versions use their versioned directories.
+[Source provenance](./GOWA-SOURCE.txt)
 records the upstream tag and commit.
 
 To validate a specific release, run **Release Go SDK** with the tag and leave
@@ -55,6 +57,6 @@ default branch.
 ## Legacy SDK
 
 The original import `github.com/aldinokemal/sdk-go-whatsapp-web-multidevice`
-continues to use the root Go module. Existing consumers can keep that import.
-See the [legacy SDK documentation](https://github.com/aldinokemal/gowa-sdk-go/blob/1f0495322c883753d5a72017069a6e1368306be1/README.md)
+continues to use the legacy tags and the [legacy `main` branch](https://github.com/aldinokemal/gowa-sdk-go/tree/main).
+Existing consumers can keep that import. See the [legacy SDK documentation](https://github.com/aldinokemal/gowa-sdk-go/blob/1f0495322c883753d5a72017069a6e1368306be1/README.md)
 for its API.

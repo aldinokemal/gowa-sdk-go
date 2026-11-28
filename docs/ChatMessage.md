@@ -7,10 +7,15 @@ Name | Type | Description | Notes
 **Id** | Pointer to **string** | Message ID | [optional] 
 **ChatJid** | Pointer to **string** | Chat JID this message belongs to | [optional] 
 **SenderJid** | Pointer to **string** | Sender JID | [optional] 
+**SenderDisplayName** | Pointer to **string** | Human-readable sender label resolved dynamically when this response is produced, not stored with the message. For other senders, it prefers the saved contact full name, then the stored contact push name, business name, JID user part, and raw JID. For the active account, it prefers the device display name (falling back to the stored account push name), account JID user part, account JID, sender JID user part, and raw sender JID. A contact rename can therefore change the label returned for historical messages. &#x60;sender_jid&#x60; remains the stable sender identifier. | [optional] 
 **Content** | Pointer to **string** | Message text content | [optional] 
 **Timestamp** | Pointer to **time.Time** | Message timestamp | [optional] 
 **IsFromMe** | Pointer to **bool** | Whether this message was sent by the current user | [optional] 
-**MediaType** | Pointer to **NullableString** | Type of media (image, video, audio, document, etc.) | [optional] 
+**MediaType** | Pointer to **NullableString** | Type of media (image, video, audio, document, etc.). Value &#x60;call&#x60; indicates a stored incoming call log. | [optional] 
+**Reactions** | Pointer to [**[]ChatReaction**](ChatReaction.md) | Emoji reactions attached to this message | [optional] 
+**CallMetadata** | Pointer to **string** | JSON string with call details when media_type is &#x60;call&#x60;. Omitted when not applicable (matches Go json omitempty). | [optional] 
+**ReferralMetadata** | Pointer to **string** | JSON string with Meta Ads referral/attribution details when the message originated from a Click-to-WhatsApp ad. Omitted when not applicable (matches Go json omitempty). | [optional] 
+**ContextMetadata** | Pointer to **string** | JSON string containing the replied-to message ID when reply context is known. Captured from live, sent, and history-sync messages. Omitted when no reply context is available, including older stored rows until they are reingested with context. | [optional] 
 **Filename** | Pointer to **NullableString** | Original filename for media messages | [optional] 
 **Url** | Pointer to **NullableString** | Media file URL | [optional] 
 **FileLength** | Pointer to **NullableInt32** | File size in bytes for media messages | [optional] 
@@ -110,6 +115,31 @@ SetSenderJid sets SenderJid field to given value.
 `func (o *ChatMessage) HasSenderJid() bool`
 
 HasSenderJid returns a boolean if a field has been set.
+
+### GetSenderDisplayName
+
+`func (o *ChatMessage) GetSenderDisplayName() string`
+
+GetSenderDisplayName returns the SenderDisplayName field if non-nil, zero value otherwise.
+
+### GetSenderDisplayNameOk
+
+`func (o *ChatMessage) GetSenderDisplayNameOk() (*string, bool)`
+
+GetSenderDisplayNameOk returns a tuple with the SenderDisplayName field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSenderDisplayName
+
+`func (o *ChatMessage) SetSenderDisplayName(v string)`
+
+SetSenderDisplayName sets SenderDisplayName field to given value.
+
+### HasSenderDisplayName
+
+`func (o *ChatMessage) HasSenderDisplayName() bool`
+
+HasSenderDisplayName returns a boolean if a field has been set.
 
 ### GetContent
 
@@ -221,6 +251,106 @@ HasMediaType returns a boolean if a field has been set.
 `func (o *ChatMessage) UnsetMediaType()`
 
 UnsetMediaType ensures that no value is present for MediaType, not even an explicit nil
+### GetReactions
+
+`func (o *ChatMessage) GetReactions() []ChatReaction`
+
+GetReactions returns the Reactions field if non-nil, zero value otherwise.
+
+### GetReactionsOk
+
+`func (o *ChatMessage) GetReactionsOk() (*[]ChatReaction, bool)`
+
+GetReactionsOk returns a tuple with the Reactions field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReactions
+
+`func (o *ChatMessage) SetReactions(v []ChatReaction)`
+
+SetReactions sets Reactions field to given value.
+
+### HasReactions
+
+`func (o *ChatMessage) HasReactions() bool`
+
+HasReactions returns a boolean if a field has been set.
+
+### GetCallMetadata
+
+`func (o *ChatMessage) GetCallMetadata() string`
+
+GetCallMetadata returns the CallMetadata field if non-nil, zero value otherwise.
+
+### GetCallMetadataOk
+
+`func (o *ChatMessage) GetCallMetadataOk() (*string, bool)`
+
+GetCallMetadataOk returns a tuple with the CallMetadata field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCallMetadata
+
+`func (o *ChatMessage) SetCallMetadata(v string)`
+
+SetCallMetadata sets CallMetadata field to given value.
+
+### HasCallMetadata
+
+`func (o *ChatMessage) HasCallMetadata() bool`
+
+HasCallMetadata returns a boolean if a field has been set.
+
+### GetReferralMetadata
+
+`func (o *ChatMessage) GetReferralMetadata() string`
+
+GetReferralMetadata returns the ReferralMetadata field if non-nil, zero value otherwise.
+
+### GetReferralMetadataOk
+
+`func (o *ChatMessage) GetReferralMetadataOk() (*string, bool)`
+
+GetReferralMetadataOk returns a tuple with the ReferralMetadata field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReferralMetadata
+
+`func (o *ChatMessage) SetReferralMetadata(v string)`
+
+SetReferralMetadata sets ReferralMetadata field to given value.
+
+### HasReferralMetadata
+
+`func (o *ChatMessage) HasReferralMetadata() bool`
+
+HasReferralMetadata returns a boolean if a field has been set.
+
+### GetContextMetadata
+
+`func (o *ChatMessage) GetContextMetadata() string`
+
+GetContextMetadata returns the ContextMetadata field if non-nil, zero value otherwise.
+
+### GetContextMetadataOk
+
+`func (o *ChatMessage) GetContextMetadataOk() (*string, bool)`
+
+GetContextMetadataOk returns a tuple with the ContextMetadata field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetContextMetadata
+
+`func (o *ChatMessage) SetContextMetadata(v string)`
+
+SetContextMetadata sets ContextMetadata field to given value.
+
+### HasContextMetadata
+
+`func (o *ChatMessage) HasContextMetadata() bool`
+
+HasContextMetadata returns a boolean if a field has been set.
+
 ### GetFilename
 
 `func (o *ChatMessage) GetFilename() string`

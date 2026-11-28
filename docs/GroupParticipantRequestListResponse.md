@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Code** | Pointer to **string** |  | [optional] 
 **Message** | Pointer to **string** |  | [optional] 
-**Results** | Pointer to [**GroupParticipantRequestListResponseResults**](GroupParticipantRequestListResponseResults.md) |  | [optional] 
+**Results** | Pointer to [**[]GroupParticipantRequestItem**](GroupParticipantRequestItem.md) | Pending join requests for the group (not wrapped in &#x60;data&#x60;). | [optional] 
 
 ## Methods
 
@@ -79,20 +79,20 @@ HasMessage returns a boolean if a field has been set.
 
 ### GetResults
 
-`func (o *GroupParticipantRequestListResponse) GetResults() GroupParticipantRequestListResponseResults`
+`func (o *GroupParticipantRequestListResponse) GetResults() []GroupParticipantRequestItem`
 
 GetResults returns the Results field if non-nil, zero value otherwise.
 
 ### GetResultsOk
 
-`func (o *GroupParticipantRequestListResponse) GetResultsOk() (*GroupParticipantRequestListResponseResults, bool)`
+`func (o *GroupParticipantRequestListResponse) GetResultsOk() (*[]GroupParticipantRequestItem, bool)`
 
 GetResultsOk returns a tuple with the Results field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetResults
 
-`func (o *GroupParticipantRequestListResponse) SetResults(v GroupParticipantRequestListResponseResults)`
+`func (o *GroupParticipantRequestListResponse) SetResults(v []GroupParticipantRequestItem)`
 
 SetResults sets Results field to given value.
 

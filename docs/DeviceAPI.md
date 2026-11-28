@@ -1,4 +1,4 @@
-# SdkWhatsappWebMultiDevice\DeviceAPI
+# \DeviceAPI
 
 All URIs are relative to *http://localhost:3000*
 
@@ -7,12 +7,14 @@ Method | HTTP request | Description
 [**AddDevice**](DeviceAPI.md#AddDevice) | **Post** /devices | Add a new device
 [**GetDevice**](DeviceAPI.md#GetDevice) | **Get** /devices/{device_id} | Get device info
 [**GetDeviceStatus**](DeviceAPI.md#GetDeviceStatus) | **Get** /devices/{device_id}/status | Get device connection status
+[**GetDeviceWebhook**](DeviceAPI.md#GetDeviceWebhook) | **Get** /devices/{device_id}/webhook | Get device webhook configuration
 [**ListDevices**](DeviceAPI.md#ListDevices) | **Get** /devices | List all devices
-[**LoginDevice**](DeviceAPI.md#LoginDevice) | **Get** /devices/{device_id}/login | Login device with QR code
-[**LoginDeviceWithCode**](DeviceAPI.md#LoginDeviceWithCode) | **Post** /devices/{device_id}/login/code | Login device with pairing code
+[**LoginDevice**](DeviceAPI.md#LoginDevice) | **Get** /devices/{device_id}/login | Login a device with QR code
+[**LoginDeviceWithCode**](DeviceAPI.md#LoginDeviceWithCode) | **Post** /devices/{device_id}/login/code | Login a device with pairing code
 [**LogoutDevice**](DeviceAPI.md#LogoutDevice) | **Post** /devices/{device_id}/logout | Logout device
 [**ReconnectDevice**](DeviceAPI.md#ReconnectDevice) | **Post** /devices/{device_id}/reconnect | Reconnect device
 [**RemoveDevice**](DeviceAPI.md#RemoveDevice) | **Delete** /devices/{device_id} | Remove a device
+[**UpdateDeviceWebhook**](DeviceAPI.md#UpdateDeviceWebhook) | **Patch** /devices/{device_id}/webhook | Set device webhook configuration
 
 
 
@@ -33,7 +35,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -99,7 +101,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -169,7 +171,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -222,6 +224,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetDeviceWebhook
+
+> GetDeviceWebhook200Response GetDeviceWebhook(ctx, deviceId).Execute()
+
+Get device webhook configuration
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	deviceId := "deviceId_example" // string | Device ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeviceAPI.GetDeviceWebhook(context.Background(), deviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.GetDeviceWebhook``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetDeviceWebhook`: GetDeviceWebhook200Response
+	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.GetDeviceWebhook`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**deviceId** | **string** | Device ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetDeviceWebhookRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**GetDeviceWebhook200Response**](GetDeviceWebhook200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## ListDevices
 
 > DeviceListResponse ListDevices(ctx).Execute()
@@ -239,7 +311,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -285,9 +357,9 @@ Other parameters are passed through a pointer to a apiListDevicesRequest struct 
 
 ## LoginDevice
 
-> LoginResponse LoginDevice(ctx, deviceId).Execute()
+> DeviceLoginResponse LoginDevice(ctx, deviceId).Execute()
 
-Login device with QR code
+Login a device with QR code
 
 
 
@@ -300,7 +372,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -313,7 +385,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.LoginDevice``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `LoginDevice`: LoginResponse
+	// response from `LoginDevice`: DeviceLoginResponse
 	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.LoginDevice`: %v\n", resp)
 }
 ```
@@ -337,7 +409,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**LoginResponse**](LoginResponse.md)
+[**DeviceLoginResponse**](DeviceLoginResponse.md)
 
 ### Authorization
 
@@ -355,9 +427,9 @@ Name | Type | Description  | Notes
 
 ## LoginDeviceWithCode
 
-> LoginWithCodeResponse LoginDeviceWithCode(ctx, deviceId).Phone(phone).Execute()
+> DeviceLoginWithCodeResponse LoginDeviceWithCode(ctx, deviceId).Phone(phone).Execute()
 
-Login device with pairing code
+Login a device with pairing code
 
 
 
@@ -370,7 +442,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -384,7 +456,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.LoginDeviceWithCode``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `LoginDeviceWithCode`: LoginWithCodeResponse
+	// response from `LoginDeviceWithCode`: DeviceLoginWithCodeResponse
 	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.LoginDeviceWithCode`: %v\n", resp)
 }
 ```
@@ -409,7 +481,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**LoginWithCodeResponse**](LoginWithCodeResponse.md)
+[**DeviceLoginWithCodeResponse**](DeviceLoginWithCodeResponse.md)
 
 ### Authorization
 
@@ -442,7 +514,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -512,7 +584,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -582,7 +654,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -628,6 +700,78 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UpdateDeviceWebhook
+
+> UpdateDeviceWebhook200Response UpdateDeviceWebhook(ctx, deviceId).UpdateDeviceWebhookRequest(updateDeviceWebhookRequest).Execute()
+
+Set device webhook configuration
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	deviceId := "deviceId_example" // string | Device ID
+	updateDeviceWebhookRequest := *openapiclient.NewUpdateDeviceWebhookRequest("https://example.com/webhook") // UpdateDeviceWebhookRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeviceAPI.UpdateDeviceWebhook(context.Background(), deviceId).UpdateDeviceWebhookRequest(updateDeviceWebhookRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.UpdateDeviceWebhook``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UpdateDeviceWebhook`: UpdateDeviceWebhook200Response
+	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.UpdateDeviceWebhook`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**deviceId** | **string** | Device ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUpdateDeviceWebhookRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **updateDeviceWebhookRequest** | [**UpdateDeviceWebhookRequest**](UpdateDeviceWebhookRequest.md) |  | 
+
+### Return type
+
+[**UpdateDeviceWebhook200Response**](UpdateDeviceWebhook200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

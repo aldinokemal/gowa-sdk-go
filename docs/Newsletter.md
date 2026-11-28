@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Id** | Pointer to **string** |  | [optional] 
 **State** | Pointer to [**NewsletterState**](NewsletterState.md) |  | [optional] 
 **ThreadMetadata** | Pointer to [**NewsletterThreadMetadata**](NewsletterThreadMetadata.md) |  | [optional] 
-**ViewerMetadata** | Pointer to [**NewsletterViewerMetadata**](NewsletterViewerMetadata.md) |  | [optional] 
+**ViewerMetadata** | Pointer to [**NullableNewsletterViewerMetadata**](NewsletterViewerMetadata.md) |  | [optional] 
 
 ## Methods
 
@@ -128,6 +128,16 @@ SetViewerMetadata sets ViewerMetadata field to given value.
 
 HasViewerMetadata returns a boolean if a field has been set.
 
+### SetViewerMetadataNil
+
+`func (o *Newsletter) SetViewerMetadataNil(b bool)`
+
+ SetViewerMetadataNil sets the value for ViewerMetadata to be an explicit nil
+
+### UnsetViewerMetadata
+`func (o *Newsletter) UnsetViewerMetadata()`
+
+UnsetViewerMetadata ensures that no value is present for ViewerMetadata, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -1,6 +1,3 @@
-module github.com/aldinokemal/sdk-go-whatsapp-web-multidevice
+module github.com/aldinokemal/gowa-sdk-go/v9
 
-go 1.23
-
-require (
-)
+go 1.23.0

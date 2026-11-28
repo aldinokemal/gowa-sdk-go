@@ -1,4 +1,4 @@
-# SdkWhatsappWebMultiDevice\GroupAPI
+# \GroupAPI
 
 All URIs are relative to *http://localhost:3000*
 
@@ -42,7 +42,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -108,7 +108,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -174,7 +174,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -240,7 +240,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -306,7 +306,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -374,7 +374,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -440,7 +440,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -506,7 +506,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -572,7 +572,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -638,7 +638,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -706,7 +706,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -772,7 +772,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -838,7 +838,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -904,7 +904,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -970,7 +970,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -1038,7 +1038,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -1106,7 +1106,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -1172,7 +1172,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -1238,7 +1238,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -1308,7 +1308,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {

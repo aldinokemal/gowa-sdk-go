@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Jid** | Pointer to **string** |  | [optional] 
-**PhoneNumber** | Pointer to **string** |  | [optional] 
+**PhoneNumber** | Pointer to **string** | Phone digits of the participant, from the resolved &#x60;@s.whatsapp.net&#x60; JID or the phone number in the group response. Empty when only &#x60;@lid&#x60; is known — the LID user part is not a phone number.  | [optional] 
 **Lid** | Pointer to **NullableString** |  | [optional] 
 **DisplayName** | Pointer to **NullableString** |  | [optional] 
 **IsAdmin** | Pointer to **bool** |  | [optional] 

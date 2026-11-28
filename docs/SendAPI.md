@@ -1,14 +1,20 @@
-# SdkWhatsappWebMultiDevice\SendAPI
+# \SendAPI
 
 All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**CancelScheduledSend**](SendAPI.md#CancelScheduledSend) | **Post** /send/schedules/{schedule_id}/cancel | Cancel a scheduled send
+[**GetScheduledSend**](SendAPI.md#GetScheduledSend) | **Get** /send/schedules/{schedule_id} | Get a scheduled send
+[**ListScheduledSends**](SendAPI.md#ListScheduledSends) | **Get** /send/schedules | List scheduled sends
+[**PauseScheduledSend**](SendAPI.md#PauseScheduledSend) | **Post** /send/schedules/{schedule_id}/pause | Pause a scheduled send
+[**ResumeScheduledSend**](SendAPI.md#ResumeScheduledSend) | **Post** /send/schedules/{schedule_id}/resume | Resume a paused scheduled send
 [**SendAudio**](SendAPI.md#SendAudio) | **Post** /send/audio | Send Audio
 [**SendChatPresence**](SendAPI.md#SendChatPresence) | **Post** /send/chat-presence | Send chat presence (typing indicator)
 [**SendContact**](SendAPI.md#SendContact) | **Post** /send/contact | Send Contact
 [**SendFile**](SendAPI.md#SendFile) | **Post** /send/file | Send File
 [**SendImage**](SendAPI.md#SendImage) | **Post** /send/image | Send Image
+[**SendInteractive**](SendAPI.md#SendInteractive) | **Post** /send/interactive | Send an experimental interactive message
 [**SendLink**](SendAPI.md#SendLink) | **Post** /send/link | Send Link
 [**SendLocation**](SendAPI.md#SendLocation) | **Post** /send/location | Send Location
 [**SendMessage**](SendAPI.md#SendMessage) | **Post** /send/message | Send Message
@@ -19,9 +25,371 @@ Method | HTTP request | Description
 
 
 
+## CancelScheduledSend
+
+> GenericResponse CancelScheduledSend(ctx, scheduleId).XDeviceId(xDeviceId).Execute()
+
+Cancel a scheduled send
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	scheduleId := "scheduleId_example" // string | Schedule ID returned as `schedule_id` by a scheduled send
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.CancelScheduledSend(context.Background(), scheduleId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.CancelScheduledSend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CancelScheduledSend`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.CancelScheduledSend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**scheduleId** | **string** | Schedule ID returned as &#x60;schedule_id&#x60; by a scheduled send | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCancelScheduledSendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetScheduledSend
+
+> ScheduleResponse GetScheduledSend(ctx, scheduleId).XDeviceId(xDeviceId).Execute()
+
+Get a scheduled send
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	scheduleId := "scheduleId_example" // string | Schedule ID returned as `schedule_id` by a scheduled send
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.GetScheduledSend(context.Background(), scheduleId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.GetScheduledSend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetScheduledSend`: ScheduleResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.GetScheduledSend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**scheduleId** | **string** | Schedule ID returned as &#x60;schedule_id&#x60; by a scheduled send | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetScheduledSendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**ScheduleResponse**](ScheduleResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListScheduledSends
+
+> ScheduleListResponse ListScheduledSends(ctx).XDeviceId(xDeviceId).Status(status).Search(search).MessageType(messageType).Limit(limit).Offset(offset).Execute()
+
+List scheduled sends
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	status := "status_example" // string | Only schedules in this status (optional)
+	search := "search_example" // string | Match the recipient or the message text (optional)
+	messageType := "messageType_example" // string | Only this kind of scheduled send (optional)
+	limit := int32(56) // int32 | Maximum number of schedules to return (optional) (default to 25)
+	offset := int32(56) // int32 | Number of schedules to skip (for pagination) (optional) (default to 0)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.ListScheduledSends(context.Background()).XDeviceId(xDeviceId).Status(status).Search(search).MessageType(messageType).Limit(limit).Offset(offset).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.ListScheduledSends``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListScheduledSends`: ScheduleListResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.ListScheduledSends`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListScheduledSendsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **status** | **string** | Only schedules in this status | 
+ **search** | **string** | Match the recipient or the message text | 
+ **messageType** | **string** | Only this kind of scheduled send | 
+ **limit** | **int32** | Maximum number of schedules to return | [default to 25]
+ **offset** | **int32** | Number of schedules to skip (for pagination) | [default to 0]
+
+### Return type
+
+[**ScheduleListResponse**](ScheduleListResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PauseScheduledSend
+
+> GenericResponse PauseScheduledSend(ctx, scheduleId).XDeviceId(xDeviceId).Execute()
+
+Pause a scheduled send
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	scheduleId := "scheduleId_example" // string | Schedule ID returned as `schedule_id` by a scheduled send
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.PauseScheduledSend(context.Background(), scheduleId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.PauseScheduledSend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PauseScheduledSend`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.PauseScheduledSend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**scheduleId** | **string** | Schedule ID returned as &#x60;schedule_id&#x60; by a scheduled send | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPauseScheduledSendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ResumeScheduledSend
+
+> GenericResponse ResumeScheduledSend(ctx, scheduleId).XDeviceId(xDeviceId).Execute()
+
+Resume a paused scheduled send
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	scheduleId := "scheduleId_example" // string | Schedule ID returned as `schedule_id` by a scheduled send
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.ResumeScheduledSend(context.Background(), scheduleId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.ResumeScheduledSend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ResumeScheduledSend`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.ResumeScheduledSend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**scheduleId** | **string** | Schedule ID returned as &#x60;schedule_id&#x60; by a scheduled send | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiResumeScheduledSendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## SendAudio
 
-> SendResponse SendAudio(ctx).XDeviceId(xDeviceId).Phone(phone).Audio(audio).AudioUrl(audioUrl).IsForwarded(isForwarded).Duration(duration).Execute()
+> SendResponse SendAudio(ctx).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Audio(audio).AudioUrl(audioUrl).Ptt(ptt).ReplyMessageId(replyMessageId).IsForwarded(isForwarded).Duration(duration).Execute()
 
 Send Audio
 
@@ -34,20 +402,30 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+    "time"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	scheduledAt := time.Now() // time.Time | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow. (optional)
+	timezone := "timezone_example" // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set. (optional)
+	recurrence := "recurrence_example" // string | How often to repeat the send (optional) (default to "once")
+	weekdays := []int32{int32(123)} // []int32 | Days to send on, 0=Sunday through 6=Saturday. Required when recurrence is weekly. (optional)
+	dayOfMonth := int32(56) // int32 | Day of the month to send on, clamped to the month's last day. Required when recurrence is monthly. (optional)
+	endAt := time.Now() // time.Time | Recurring only. No sends happen after this time; must be after scheduled_at. (optional)
+	occurrenceLimit := int32(56) // int32 | Recurring only. Stop after this many sends. (optional)
 	phone := "phone_example" // string | Phone number with country code (optional)
 	audio := os.NewFile(1234, "some_file") // *os.File | Audio to send (optional)
 	audioUrl := "audioUrl_example" // string | Audio URL to send (optional)
+	ptt := true // bool | Send as a WhatsApp voice note. When true, ffmpeg is required to transcode to OGG Opus. (optional)
+	replyMessageId := "replyMessageId_example" // string | Message ID that you want reply (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
-	duration := int32(56) // int32 | Disappearing message duration in seconds (optional) (optional)
+	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendAudio(context.Background()).XDeviceId(xDeviceId).Phone(phone).Audio(audio).AudioUrl(audioUrl).IsForwarded(isForwarded).Duration(duration).Execute()
+	resp, r, err := apiClient.SendAPI.SendAudio(context.Background()).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Audio(audio).AudioUrl(audioUrl).Ptt(ptt).ReplyMessageId(replyMessageId).IsForwarded(isForwarded).Duration(duration).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendAudio``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -69,11 +447,20 @@ Other parameters are passed through a pointer to a apiSendAudioRequest struct vi
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **scheduledAt** | **time.Time** | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | 
+ **timezone** | **string** | IANA timezone used to compute recurring runs. Required when scheduled_at is set. | 
+ **recurrence** | **string** | How often to repeat the send | [default to &quot;once&quot;]
+ **weekdays** | **[]int32** | Days to send on, 0&#x3D;Sunday through 6&#x3D;Saturday. Required when recurrence is weekly. | 
+ **dayOfMonth** | **int32** | Day of the month to send on, clamped to the month&#39;s last day. Required when recurrence is monthly. | 
+ **endAt** | **time.Time** | Recurring only. No sends happen after this time; must be after scheduled_at. | 
+ **occurrenceLimit** | **int32** | Recurring only. Stop after this many sends. | 
  **phone** | **string** | Phone number with country code | 
  **audio** | ***os.File** | Audio to send | 
  **audioUrl** | **string** | Audio URL to send | 
+ **ptt** | **bool** | Send as a WhatsApp voice note. When true, ffmpeg is required to transcode to OGG Opus. | 
+ **replyMessageId** | **string** | Message ID that you want reply | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
- **duration** | **int32** | Disappearing message duration in seconds (optional) | 
+ **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
 
 ### Return type
 
@@ -110,7 +497,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -176,7 +563,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -229,7 +616,7 @@ Name | Type | Description  | Notes
 
 ## SendFile
 
-> SendResponse SendFile(ctx).XDeviceId(xDeviceId).Phone(phone).Caption(caption).File(file).IsForwarded(isForwarded).Duration(duration).Execute()
+> SendResponse SendFile(ctx).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).File(file).FileUrl(fileUrl).IsForwarded(isForwarded).Duration(duration).Execute()
 
 Send File
 
@@ -242,20 +629,31 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+    "time"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	scheduledAt := time.Now() // time.Time | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow. (optional)
+	timezone := "timezone_example" // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set. (optional)
+	recurrence := "recurrence_example" // string | How often to repeat the send (optional) (default to "once")
+	weekdays := []int32{int32(123)} // []int32 | Days to send on, 0=Sunday through 6=Saturday. Required when recurrence is weekly. (optional)
+	dayOfMonth := int32(56) // int32 | Day of the month to send on, clamped to the month's last day. Required when recurrence is monthly. (optional)
+	endAt := time.Now() // time.Time | Recurring only. No sends happen after this time; must be after scheduled_at. (optional)
+	occurrenceLimit := int32(56) // int32 | Recurring only. Stop after this many sends. (optional)
 	phone := "phone_example" // string | Phone number with country code (optional)
 	caption := "caption_example" // string | Caption to send (optional)
+	mentions := []string{"Inner_example"} // []string | List of phone numbers to mention (ghost mentions - no @ required in caption). `@phone` in the caption is also mentioned. Use special keyword \\\"@everyone\\\" to mention all group participants. Send one `mentions` form field per entry.  (optional)
+	replyMessageId := "replyMessageId_example" // string | Message ID that you want reply (optional)
 	file := os.NewFile(1234, "some_file") // *os.File | File to send (optional)
+	fileUrl := "fileUrl_example" // string | File URL to download and send (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
-	duration := int32(56) // int32 | Disappearing message duration in seconds (optional) (optional)
+	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendFile(context.Background()).XDeviceId(xDeviceId).Phone(phone).Caption(caption).File(file).IsForwarded(isForwarded).Duration(duration).Execute()
+	resp, r, err := apiClient.SendAPI.SendFile(context.Background()).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).File(file).FileUrl(fileUrl).IsForwarded(isForwarded).Duration(duration).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendFile``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -277,11 +675,21 @@ Other parameters are passed through a pointer to a apiSendFileRequest struct via
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **scheduledAt** | **time.Time** | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | 
+ **timezone** | **string** | IANA timezone used to compute recurring runs. Required when scheduled_at is set. | 
+ **recurrence** | **string** | How often to repeat the send | [default to &quot;once&quot;]
+ **weekdays** | **[]int32** | Days to send on, 0&#x3D;Sunday through 6&#x3D;Saturday. Required when recurrence is weekly. | 
+ **dayOfMonth** | **int32** | Day of the month to send on, clamped to the month&#39;s last day. Required when recurrence is monthly. | 
+ **endAt** | **time.Time** | Recurring only. No sends happen after this time; must be after scheduled_at. | 
+ **occurrenceLimit** | **int32** | Recurring only. Stop after this many sends. | 
  **phone** | **string** | Phone number with country code | 
  **caption** | **string** | Caption to send | 
+ **mentions** | **[]string** | List of phone numbers to mention (ghost mentions - no @ required in caption). &#x60;@phone&#x60; in the caption is also mentioned. Use special keyword \\\&quot;@everyone\\\&quot; to mention all group participants. Send one &#x60;mentions&#x60; form field per entry.  | 
+ **replyMessageId** | **string** | Message ID that you want reply | 
  **file** | ***os.File** | File to send | 
+ **fileUrl** | **string** | File URL to download and send | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
- **duration** | **int32** | Disappearing message duration in seconds (optional) | 
+ **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
 
 ### Return type
 
@@ -303,7 +711,7 @@ Name | Type | Description  | Notes
 
 ## SendImage
 
-> SendResponse SendImage(ctx).XDeviceId(xDeviceId).Phone(phone).Caption(caption).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Duration(duration).IsForwarded(isForwarded).Execute()
+> SendResponse SendImage(ctx).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
 
 Send Image
 
@@ -316,23 +724,35 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+    "time"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	scheduledAt := time.Now() // time.Time | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow. (optional)
+	timezone := "timezone_example" // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set. (optional)
+	recurrence := "recurrence_example" // string | How often to repeat the send (optional) (default to "once")
+	weekdays := []int32{int32(123)} // []int32 | Days to send on, 0=Sunday through 6=Saturday. Required when recurrence is weekly. (optional)
+	dayOfMonth := int32(56) // int32 | Day of the month to send on, clamped to the month's last day. Required when recurrence is monthly. (optional)
+	endAt := time.Now() // time.Time | Recurring only. No sends happen after this time; must be after scheduled_at. (optional)
+	occurrenceLimit := int32(56) // int32 | Recurring only. Stop after this many sends. (optional)
 	phone := "phone_example" // string | Phone number with country code (optional)
 	caption := "caption_example" // string | Caption to send (optional)
+	mentions := []string{"Inner_example"} // []string | List of phone numbers to mention (ghost mentions - no @ required in caption). `@phone` in the caption is also mentioned. Use special keyword \\\"@everyone\\\" to mention all group participants. Send one `mentions` form field per entry.  (optional)
+	replyMessageId := "replyMessageId_example" // string | Message ID that you want reply (optional)
 	viewOnce := true // bool | View once (optional)
 	image := os.NewFile(1234, "some_file") // *os.File | Image to send (optional)
 	imageUrl := "imageUrl_example" // string | Image URL to send (optional)
 	compress := true // bool | Compress image (optional)
-	duration := int32(56) // int32 | Disappearing message duration in seconds (optional) (optional)
+	hd := true // bool | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. (optional)
+	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
+	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendImage(context.Background()).XDeviceId(xDeviceId).Phone(phone).Caption(caption).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Duration(duration).IsForwarded(isForwarded).Execute()
+	resp, r, err := apiClient.SendAPI.SendImage(context.Background()).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendImage``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -354,14 +774,25 @@ Other parameters are passed through a pointer to a apiSendImageRequest struct vi
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **scheduledAt** | **time.Time** | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | 
+ **timezone** | **string** | IANA timezone used to compute recurring runs. Required when scheduled_at is set. | 
+ **recurrence** | **string** | How often to repeat the send | [default to &quot;once&quot;]
+ **weekdays** | **[]int32** | Days to send on, 0&#x3D;Sunday through 6&#x3D;Saturday. Required when recurrence is weekly. | 
+ **dayOfMonth** | **int32** | Day of the month to send on, clamped to the month&#39;s last day. Required when recurrence is monthly. | 
+ **endAt** | **time.Time** | Recurring only. No sends happen after this time; must be after scheduled_at. | 
+ **occurrenceLimit** | **int32** | Recurring only. Stop after this many sends. | 
  **phone** | **string** | Phone number with country code | 
  **caption** | **string** | Caption to send | 
+ **mentions** | **[]string** | List of phone numbers to mention (ghost mentions - no @ required in caption). &#x60;@phone&#x60; in the caption is also mentioned. Use special keyword \\\&quot;@everyone\\\&quot; to mention all group participants. Send one &#x60;mentions&#x60; form field per entry.  | 
+ **replyMessageId** | **string** | Message ID that you want reply | 
  **viewOnce** | **bool** | View once | 
  **image** | ***os.File** | Image to send | 
  **imageUrl** | **string** | Image URL to send | 
  **compress** | **bool** | Compress image | 
- **duration** | **int32** | Disappearing message duration in seconds (optional) | 
+ **hd** | **bool** | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. | 
+ **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
+ **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | 
 
 ### Return type
 
@@ -374,6 +805,74 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: multipart/form-data
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SendInteractive
+
+> SendResponse SendInteractive(ctx).InteractiveSendRequest(interactiveSendRequest).XDeviceId(xDeviceId).Execute()
+
+Send an experimental interactive message
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
+)
+
+func main() {
+	interactiveSendRequest := *openapiclient.NewInteractiveSendRequest("Phone_example", "Body_example") // InteractiveSendRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.SendInteractive(context.Background()).InteractiveSendRequest(interactiveSendRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendInteractive``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SendInteractive`: SendResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.SendInteractive`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSendInteractiveRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **interactiveSendRequest** | [**InteractiveSendRequest**](InteractiveSendRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**SendResponse**](SendResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -396,7 +895,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -462,7 +961,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -528,7 +1027,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -594,7 +1093,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -660,7 +1159,7 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
@@ -713,7 +1212,7 @@ Name | Type | Description  | Notes
 
 ## SendSticker
 
-> SendResponse SendSticker(ctx).XDeviceId(xDeviceId).Phone(phone).Sticker(sticker).StickerUrl(stickerUrl).Duration(duration).IsForwarded(isForwarded).Execute()
+> SendResponse SendSticker(ctx).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Sticker(sticker).StickerUrl(stickerUrl).Duration(duration).ReplyMessageId(replyMessageId).IsForwarded(isForwarded).Execute()
 
 Send Sticker
 
@@ -728,20 +1227,29 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+    "time"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	scheduledAt := time.Now() // time.Time | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow. (optional)
+	timezone := "timezone_example" // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set. (optional)
+	recurrence := "recurrence_example" // string | How often to repeat the send (optional) (default to "once")
+	weekdays := []int32{int32(123)} // []int32 | Days to send on, 0=Sunday through 6=Saturday. Required when recurrence is weekly. (optional)
+	dayOfMonth := int32(56) // int32 | Day of the month to send on, clamped to the month's last day. Required when recurrence is monthly. (optional)
+	endAt := time.Now() // time.Time | Recurring only. No sends happen after this time; must be after scheduled_at. (optional)
+	occurrenceLimit := int32(56) // int32 | Recurring only. Stop after this many sends. (optional)
 	phone := "phone_example" // string | Phone number with country code (optional)
 	sticker := os.NewFile(1234, "some_file") // *os.File | Sticker image file (jpg/jpeg/png/webp/gif) (optional)
 	stickerUrl := "stickerUrl_example" // string | URL of sticker image to send (optional)
-	duration := int32(56) // int32 | Disappearing message duration in seconds (optional) (optional)
+	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
+	replyMessageId := "replyMessageId_example" // string | Message ID that you want reply (optional)
 	isForwarded := true // bool | Whether this is a forwarded sticker (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendSticker(context.Background()).XDeviceId(xDeviceId).Phone(phone).Sticker(sticker).StickerUrl(stickerUrl).Duration(duration).IsForwarded(isForwarded).Execute()
+	resp, r, err := apiClient.SendAPI.SendSticker(context.Background()).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Sticker(sticker).StickerUrl(stickerUrl).Duration(duration).ReplyMessageId(replyMessageId).IsForwarded(isForwarded).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendSticker``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -763,10 +1271,18 @@ Other parameters are passed through a pointer to a apiSendStickerRequest struct 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **scheduledAt** | **time.Time** | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | 
+ **timezone** | **string** | IANA timezone used to compute recurring runs. Required when scheduled_at is set. | 
+ **recurrence** | **string** | How often to repeat the send | [default to &quot;once&quot;]
+ **weekdays** | **[]int32** | Days to send on, 0&#x3D;Sunday through 6&#x3D;Saturday. Required when recurrence is weekly. | 
+ **dayOfMonth** | **int32** | Day of the month to send on, clamped to the month&#39;s last day. Required when recurrence is monthly. | 
+ **endAt** | **time.Time** | Recurring only. No sends happen after this time; must be after scheduled_at. | 
+ **occurrenceLimit** | **int32** | Recurring only. Stop after this many sends. | 
  **phone** | **string** | Phone number with country code | 
  **sticker** | ***os.File** | Sticker image file (jpg/jpeg/png/webp/gif) | 
  **stickerUrl** | **string** | URL of sticker image to send | 
- **duration** | **int32** | Disappearing message duration in seconds (optional) | 
+ **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
+ **replyMessageId** | **string** | Message ID that you want reply | 
  **isForwarded** | **bool** | Whether this is a forwarded sticker | 
 
 ### Return type
@@ -789,7 +1305,7 @@ Name | Type | Description  | Notes
 
 ## SendVideo
 
-> SendResponse SendVideo(ctx).XDeviceId(xDeviceId).Phone(phone).Caption(caption).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Duration(duration).IsForwarded(isForwarded).Execute()
+> SendResponse SendVideo(ctx).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
 
 Send Video
 
@@ -802,23 +1318,36 @@ import (
 	"context"
 	"fmt"
 	"os"
-	openapiclient "github.com/aldinokemal/sdk-go-whatsapp-web-multidevice"
+    "time"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v9"
 )
 
 func main() {
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	scheduledAt := time.Now() // time.Time | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow. (optional)
+	timezone := "timezone_example" // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set. (optional)
+	recurrence := "recurrence_example" // string | How often to repeat the send (optional) (default to "once")
+	weekdays := []int32{int32(123)} // []int32 | Days to send on, 0=Sunday through 6=Saturday. Required when recurrence is weekly. (optional)
+	dayOfMonth := int32(56) // int32 | Day of the month to send on, clamped to the month's last day. Required when recurrence is monthly. (optional)
+	endAt := time.Now() // time.Time | Recurring only. No sends happen after this time; must be after scheduled_at. (optional)
+	occurrenceLimit := int32(56) // int32 | Recurring only. Stop after this many sends. (optional)
 	phone := "phone_example" // string | Phone number with country code (optional)
 	caption := "caption_example" // string | Caption to send (optional)
+	mentions := []string{"Inner_example"} // []string | List of phone numbers to mention (ghost mentions - no @ required in caption). `@phone` in the caption is also mentioned. Use special keyword \\\"@everyone\\\" to mention all group participants. Send one `mentions` form field per entry.  (optional)
+	replyMessageId := "replyMessageId_example" // string | Message ID that you want reply (optional)
 	viewOnce := true // bool | View once (optional)
 	video := os.NewFile(1234, "some_file") // *os.File | Video to send (optional)
 	videoUrl := "videoUrl_example" // string | Video URL to send (optional)
 	compress := true // bool | Compress video (optional)
-	duration := int32(56) // int32 | Disappearing message duration in seconds (optional) (optional)
+	hd := true // bool | Send an H.264 8-bit YUV 4:2:0 high-definition video rendition at CRF 23, capped at 1280x1280 while preserving aspect ratio and avoiding upscaling. Overrides compress when true. (optional)
+	gifPlayback := true // bool | Display video as GIF (looping, silent, autoplay) (optional)
+	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
+	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendVideo(context.Background()).XDeviceId(xDeviceId).Phone(phone).Caption(caption).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Duration(duration).IsForwarded(isForwarded).Execute()
+	resp, r, err := apiClient.SendAPI.SendVideo(context.Background()).XDeviceId(xDeviceId).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendVideo``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -840,14 +1369,26 @@ Other parameters are passed through a pointer to a apiSendVideoRequest struct vi
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **scheduledAt** | **time.Time** | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | 
+ **timezone** | **string** | IANA timezone used to compute recurring runs. Required when scheduled_at is set. | 
+ **recurrence** | **string** | How often to repeat the send | [default to &quot;once&quot;]
+ **weekdays** | **[]int32** | Days to send on, 0&#x3D;Sunday through 6&#x3D;Saturday. Required when recurrence is weekly. | 
+ **dayOfMonth** | **int32** | Day of the month to send on, clamped to the month&#39;s last day. Required when recurrence is monthly. | 
+ **endAt** | **time.Time** | Recurring only. No sends happen after this time; must be after scheduled_at. | 
+ **occurrenceLimit** | **int32** | Recurring only. Stop after this many sends. | 
  **phone** | **string** | Phone number with country code | 
  **caption** | **string** | Caption to send | 
+ **mentions** | **[]string** | List of phone numbers to mention (ghost mentions - no @ required in caption). &#x60;@phone&#x60; in the caption is also mentioned. Use special keyword \\\&quot;@everyone\\\&quot; to mention all group participants. Send one &#x60;mentions&#x60; form field per entry.  | 
+ **replyMessageId** | **string** | Message ID that you want reply | 
  **viewOnce** | **bool** | View once | 
  **video** | ***os.File** | Video to send | 
  **videoUrl** | **string** | Video URL to send | 
  **compress** | **bool** | Compress video | 
- **duration** | **int32** | Disappearing message duration in seconds (optional) | 
+ **hd** | **bool** | Send an H.264 8-bit YUV 4:2:0 high-definition video rendition at CRF 23, capped at 1280x1280 while preserving aspect ratio and avoiding upscaling. Overrides compress when true. | 
+ **gifPlayback** | **bool** | Display video as GIF (looping, silent, autoplay) | 
+ **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
+ **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | 
 
 ### Return type
 

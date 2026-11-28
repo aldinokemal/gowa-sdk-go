@@ -6,7 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **IsConnected** | Pointer to **bool** | Whether the device is connected to WhatsApp servers | [optional] 
 **IsLoggedIn** | Pointer to **bool** | Whether the device is logged in to WhatsApp | [optional] 
-**DeviceId** | Pointer to **string** | The device ID | [optional] 
+**DeviceId** | Pointer to **string** | Session ID registered via POST /devices | [optional] 
+**Jid** | Pointer to **string** | WhatsApp JID of the logged-in account (empty until login) | [optional] 
 
 ## Methods
 
@@ -101,6 +102,31 @@ SetDeviceId sets DeviceId field to given value.
 `func (o *AppStatus200ResponseResults) HasDeviceId() bool`
 
 HasDeviceId returns a boolean if a field has been set.
+
+### GetJid
+
+`func (o *AppStatus200ResponseResults) GetJid() string`
+
+GetJid returns the Jid field if non-nil, zero value otherwise.
+
+### GetJidOk
+
+`func (o *AppStatus200ResponseResults) GetJidOk() (*string, bool)`
+
+GetJidOk returns a tuple with the Jid field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetJid
+
+`func (o *AppStatus200ResponseResults) SetJid(v string)`
+
+SetJid sets Jid field to given value.
+
+### HasJid
+
+`func (o *AppStatus200ResponseResults) HasJid() bool`
+
+HasJid returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

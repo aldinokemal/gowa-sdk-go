@@ -5,10 +5,12 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Status** | Pointer to **string** |  | [optional] 
-**MimeType** | Pointer to **string** |  | [optional] 
+**MessageId** | Pointer to **string** |  | [optional] 
+**MediaType** | Pointer to **string** |  | [optional] 
+**Filename** | Pointer to **string** |  | [optional] 
+**FilePath** | Pointer to **string** | Local server file path where the media was saved | [optional] 
+**FileUrl** | Pointer to **string** | Public URL for downloading the saved media when it is stored under the served statics directory | [optional] 
 **FileSize** | Pointer to **int32** |  | [optional] 
-**FileName** | Pointer to **string** |  | [optional] 
-**Data** | Pointer to **string** | Base64 encoded media data | [optional] 
 
 ## Methods
 
@@ -54,30 +56,130 @@ SetStatus sets Status field to given value.
 
 HasStatus returns a boolean if a field has been set.
 
-### GetMimeType
+### GetMessageId
 
-`func (o *DownloadMessageMedia200ResponseResults) GetMimeType() string`
+`func (o *DownloadMessageMedia200ResponseResults) GetMessageId() string`
 
-GetMimeType returns the MimeType field if non-nil, zero value otherwise.
+GetMessageId returns the MessageId field if non-nil, zero value otherwise.
 
-### GetMimeTypeOk
+### GetMessageIdOk
 
-`func (o *DownloadMessageMedia200ResponseResults) GetMimeTypeOk() (*string, bool)`
+`func (o *DownloadMessageMedia200ResponseResults) GetMessageIdOk() (*string, bool)`
 
-GetMimeTypeOk returns a tuple with the MimeType field if it's non-nil, zero value otherwise
+GetMessageIdOk returns a tuple with the MessageId field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
-### SetMimeType
+### SetMessageId
 
-`func (o *DownloadMessageMedia200ResponseResults) SetMimeType(v string)`
+`func (o *DownloadMessageMedia200ResponseResults) SetMessageId(v string)`
 
-SetMimeType sets MimeType field to given value.
+SetMessageId sets MessageId field to given value.
 
-### HasMimeType
+### HasMessageId
 
-`func (o *DownloadMessageMedia200ResponseResults) HasMimeType() bool`
+`func (o *DownloadMessageMedia200ResponseResults) HasMessageId() bool`
 
-HasMimeType returns a boolean if a field has been set.
+HasMessageId returns a boolean if a field has been set.
+
+### GetMediaType
+
+`func (o *DownloadMessageMedia200ResponseResults) GetMediaType() string`
+
+GetMediaType returns the MediaType field if non-nil, zero value otherwise.
+
+### GetMediaTypeOk
+
+`func (o *DownloadMessageMedia200ResponseResults) GetMediaTypeOk() (*string, bool)`
+
+GetMediaTypeOk returns a tuple with the MediaType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMediaType
+
+`func (o *DownloadMessageMedia200ResponseResults) SetMediaType(v string)`
+
+SetMediaType sets MediaType field to given value.
+
+### HasMediaType
+
+`func (o *DownloadMessageMedia200ResponseResults) HasMediaType() bool`
+
+HasMediaType returns a boolean if a field has been set.
+
+### GetFilename
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFilename() string`
+
+GetFilename returns the Filename field if non-nil, zero value otherwise.
+
+### GetFilenameOk
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFilenameOk() (*string, bool)`
+
+GetFilenameOk returns a tuple with the Filename field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFilename
+
+`func (o *DownloadMessageMedia200ResponseResults) SetFilename(v string)`
+
+SetFilename sets Filename field to given value.
+
+### HasFilename
+
+`func (o *DownloadMessageMedia200ResponseResults) HasFilename() bool`
+
+HasFilename returns a boolean if a field has been set.
+
+### GetFilePath
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFilePath() string`
+
+GetFilePath returns the FilePath field if non-nil, zero value otherwise.
+
+### GetFilePathOk
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFilePathOk() (*string, bool)`
+
+GetFilePathOk returns a tuple with the FilePath field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFilePath
+
+`func (o *DownloadMessageMedia200ResponseResults) SetFilePath(v string)`
+
+SetFilePath sets FilePath field to given value.
+
+### HasFilePath
+
+`func (o *DownloadMessageMedia200ResponseResults) HasFilePath() bool`
+
+HasFilePath returns a boolean if a field has been set.
+
+### GetFileUrl
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFileUrl() string`
+
+GetFileUrl returns the FileUrl field if non-nil, zero value otherwise.
+
+### GetFileUrlOk
+
+`func (o *DownloadMessageMedia200ResponseResults) GetFileUrlOk() (*string, bool)`
+
+GetFileUrlOk returns a tuple with the FileUrl field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFileUrl
+
+`func (o *DownloadMessageMedia200ResponseResults) SetFileUrl(v string)`
+
+SetFileUrl sets FileUrl field to given value.
+
+### HasFileUrl
+
+`func (o *DownloadMessageMedia200ResponseResults) HasFileUrl() bool`
+
+HasFileUrl returns a boolean if a field has been set.
 
 ### GetFileSize
 
@@ -103,56 +205,6 @@ SetFileSize sets FileSize field to given value.
 `func (o *DownloadMessageMedia200ResponseResults) HasFileSize() bool`
 
 HasFileSize returns a boolean if a field has been set.
-
-### GetFileName
-
-`func (o *DownloadMessageMedia200ResponseResults) GetFileName() string`
-
-GetFileName returns the FileName field if non-nil, zero value otherwise.
-
-### GetFileNameOk
-
-`func (o *DownloadMessageMedia200ResponseResults) GetFileNameOk() (*string, bool)`
-
-GetFileNameOk returns a tuple with the FileName field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetFileName
-
-`func (o *DownloadMessageMedia200ResponseResults) SetFileName(v string)`
-
-SetFileName sets FileName field to given value.
-
-### HasFileName
-
-`func (o *DownloadMessageMedia200ResponseResults) HasFileName() bool`
-
-HasFileName returns a boolean if a field has been set.
-
-### GetData
-
-`func (o *DownloadMessageMedia200ResponseResults) GetData() string`
-
-GetData returns the Data field if non-nil, zero value otherwise.
-
-### GetDataOk
-
-`func (o *DownloadMessageMedia200ResponseResults) GetDataOk() (*string, bool)`
-
-GetDataOk returns a tuple with the Data field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetData
-
-`func (o *DownloadMessageMedia200ResponseResults) SetData(v string)`
-
-SetData sets Data field to given value.
-
-### HasData
-
-`func (o *DownloadMessageMedia200ResponseResults) HasData() bool`
-
-HasData returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
