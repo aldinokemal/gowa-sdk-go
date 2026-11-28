@@ -1,0 +1,108 @@
+# NewsletterInfoResponse
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Code** | Pointer to **string** |  | [optional] 
+**Message** | Pointer to **string** |  | [optional] 
+**Results** | Pointer to [**Newsletter**](Newsletter.md) |  | [optional] 
+
+## Methods
+
+### NewNewsletterInfoResponse
+
+`func NewNewsletterInfoResponse() *NewsletterInfoResponse`
+
+NewNewsletterInfoResponse instantiates a new NewsletterInfoResponse object
+This constructor will assign default values to properties that have it defined,
+and makes sure properties required by API are set, but the set of arguments
+will change when the set of required properties is changed
+
+### NewNewsletterInfoResponseWithDefaults
+
+`func NewNewsletterInfoResponseWithDefaults() *NewsletterInfoResponse`
+
+NewNewsletterInfoResponseWithDefaults instantiates a new NewsletterInfoResponse object
+This constructor will only assign default values to properties that have it defined,
+but it doesn't guarantee that properties required by API are set
+
+### GetCode
+
+`func (o *NewsletterInfoResponse) GetCode() string`
+
+GetCode returns the Code field if non-nil, zero value otherwise.
+
+### GetCodeOk
+
+`func (o *NewsletterInfoResponse) GetCodeOk() (*string, bool)`
+
+GetCodeOk returns a tuple with the Code field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCode
+
+`func (o *NewsletterInfoResponse) SetCode(v string)`
+
+SetCode sets Code field to given value.
+
+### HasCode
+
+`func (o *NewsletterInfoResponse) HasCode() bool`
+
+HasCode returns a boolean if a field has been set.
+
+### GetMessage
+
+`func (o *NewsletterInfoResponse) GetMessage() string`
+
+GetMessage returns the Message field if non-nil, zero value otherwise.
+
+### GetMessageOk
+
+`func (o *NewsletterInfoResponse) GetMessageOk() (*string, bool)`
+
+GetMessageOk returns a tuple with the Message field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMessage
+
+`func (o *NewsletterInfoResponse) SetMessage(v string)`
+
+SetMessage sets Message field to given value.
+
+### HasMessage
+
+`func (o *NewsletterInfoResponse) HasMessage() bool`
+
+HasMessage returns a boolean if a field has been set.
+
+### GetResults
+
+`func (o *NewsletterInfoResponse) GetResults() Newsletter`
+
+GetResults returns the Results field if non-nil, zero value otherwise.
+
+### GetResultsOk
+
+`func (o *NewsletterInfoResponse) GetResultsOk() (*Newsletter, bool)`
+
+GetResultsOk returns a tuple with the Results field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetResults
+
+`func (o *NewsletterInfoResponse) SetResults(v Newsletter)`
+
+SetResults sets Results field to given value.
+
+### HasResults
+
+`func (o *NewsletterInfoResponse) HasResults() bool`
+
+HasResults returns a boolean if a field has been set.
+
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+
