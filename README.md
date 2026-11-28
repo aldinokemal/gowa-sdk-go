@@ -1,4 +1,43 @@
-# Go API client for SdkWhatsappWebMultiDevice
+# GOWA Go SDK
+
+Install the SDK with the tag that matches your GOWA server release.
+
+```sh
+go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
+```
+
+```go
+import SdkWhatsappWebMultiDevice "github.com/aldinokemal/gowa-sdk-go/v9"
+```
+
+Each SDK release pairs a generated Go module at `vN/` with the corresponding GOWA
+version tag. See [the v9 API reference](https://github.com/aldinokemal/gowa-sdk-go/tree/v9.11.0/v9)
+for the generated client. The module's `GOWA-SOURCE.txt` records its upstream tag
+and commit. Use that tag when the OpenAPI document's internal API version differs.
+
+## Release workflow
+
+[Release Go SDK](.github/workflows/release.yml) receives a `gowa-release` repository
+dispatch with the stable GOWA tag and its commit SHA. It generates and tests the
+module from the OpenAPI document at that commit, then publishes the SDK by pushing
+the matching Go module tag. The default branch tracks the latest SDK release per
+major. An older release can be published by tag without changing that branch.
+
+Pull requests generate and test against the latest published stable GOWA release
+with read-only permissions.
+
+To verify or retry a specific upstream tag, run **Release Go SDK** manually. It
+generates and tests by default. Enable **publish** from the default branch to
+push the tested module and tag. Rerunning an existing tag for the same upstream
+commit succeeds without changing the published version.
+
+## Legacy SDK
+
+The historical SDK source and its module declaration remain at the repository root.
+Existing projects using the old import can keep their pinned dependency. To upgrade,
+switch to the versioned import shown above and consult the generated API reference.
+
+The remainder of this README documents the legacy client.
 
 This API is used for sending whatsapp via API.
 
