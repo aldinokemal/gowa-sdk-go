@@ -1,0 +1,166 @@
+name: Release Go SDK
+
+on:
+  pull_request:
+  repository_dispatch:
+    types: [gowa-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable GOWA server tag (for example, v9.11.0)
+        required: true
+        type: string
+      publish:
+        description: Push the generated module and version tag
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM_REPOSITORY: aldinokemal/go-whatsapp-web-multidevice
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('release-go-sdk-pr-{0}', github.event.pull_request.number) || 'release-go-sdk' }}
+  queue: max
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      major: ${{ steps.source.outputs.major }}
+      publish: ${{ steps.source.outputs.publish }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Resolve published GOWA release
+        id: source
+        env:
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          EXPECTED_SHA: ${{ github.event.client_payload.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PUBLISH: ${{ github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stable_tag='^v([2-9]|[1-9][0-9]+)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          release_ref=()
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            if [[ ! "$TAG" =~ $stable_tag ]]; then
+              echo "::error::Expected a stable GOWA tag with major version 2 or later"
+              exit 1
+            fi
+            release_ref=("$TAG")
+          fi
+          tag=$(gh release view "${release_ref[@]}" --repo "$UPSTREAM_REPOSITORY" \
+            --json tagName,isDraft,isPrerelease,publishedAt \
+            --jq 'select(.isDraft == false and .isPrerelease == false and .publishedAt != null) | .tagName')
+          if [[ ! "$tag" =~ $stable_tag || ( -n "$TAG" && "$tag" != "$TAG" ) ]]; then
+            echo "::error::Expected a published stable GOWA release with major version 2 or later"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && ! "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::repository_dispatch requires the upstream commit SHA"
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Publish from the default branch"
+            exit 1
+          fi
+          printf 'tag=%s\nmajor=%s\npublish=%s\n' "$tag" "${tag%%.*}" "$PUBLISH" >> "$GITHUB_OUTPUT"
+
+      - name: Check out SDK
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.source.outputs.publish == 'true' && format('refs/heads/{0}', github.event.repository.default_branch) || github.sha }}
+          path: sdk
+          persist-credentials: false
+
+      - name: Check out the tagged GOWA source
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.UPSTREAM_REPOSITORY }}
+          ref: refs/tags/${{ steps.source.outputs.tag }}
+          path: upstream
+          persist-credentials: false
+
+      - name: Verify upstream commit
+        id: upstream
+        env:
+          EXPECTED_SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          sha=$(git -C upstream rev-parse HEAD)
+          if [[ -n "$EXPECTED_SHA" && "$sha" != "$EXPECTED_SHA" ]]; then
+            echo "::error::The GOWA tag no longer points to the dispatched commit"
+            exit 1
+          fi
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.23.x'
+          cache: false
+
+      - name: Generate and test the Go module
+        working-directory: sdk
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          MAJOR: ${{ steps.source.outputs.major }}
+          SOURCE_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          version=7.27.0
+          jar="$RUNNER_TEMP/openapi-generator.jar"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/$version/openapi-generator-cli-$version.jar" \
+            --output "$jar"
+          printf '%s  %s\n' db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba "$jar" | sha256sum --check
+          bash .github/scripts/generate.sh "$GITHUB_WORKSPACE/upstream" "$jar" "$RUNNER_TEMP/go-module"
+
+      - name: Save the tested module
+        if: steps.source.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: go-module
+          path: ${{ runner.temp }}/go-module
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: generate
+    if: github.repository == 'aldinokemal/gowa-sdk-go' && needs.generate.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the SDK default branch
+        uses: actions/checkout@v6
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the tested module
+        uses: actions/download-artifact@v8
+        with:
+          name: go-module
+          path: ${{ runner.temp }}/go-module
+
+      - name: Publish the Go module
+        env:
+          TAG: ${{ needs.generate.outputs.tag }}
+          MAJOR: ${{ needs.generate.outputs.major }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          bash .github/scripts/publish.sh "$RUNNER_TEMP/go-module"
