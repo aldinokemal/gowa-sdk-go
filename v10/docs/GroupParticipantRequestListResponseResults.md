@@ -1,0 +1,72 @@
+# GroupParticipantRequestListResponseResults
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**Data** | [**[]GroupParticipantRequestItem**](GroupParticipantRequestItem.md) |  | 
+**Pagination** | [**OffsetPagination**](OffsetPagination.md) |  | 
+
+## Methods
+
+### NewGroupParticipantRequestListResponseResults
+
+`func NewGroupParticipantRequestListResponseResults(data []GroupParticipantRequestItem, pagination OffsetPagination, ) *GroupParticipantRequestListResponseResults`
+
+NewGroupParticipantRequestListResponseResults instantiates a new GroupParticipantRequestListResponseResults object
+This constructor will assign default values to properties that have it defined,
+and makes sure properties required by API are set, but the set of arguments
+will change when the set of required properties is changed
+
+### NewGroupParticipantRequestListResponseResultsWithDefaults
+
+`func NewGroupParticipantRequestListResponseResultsWithDefaults() *GroupParticipantRequestListResponseResults`
+
+NewGroupParticipantRequestListResponseResultsWithDefaults instantiates a new GroupParticipantRequestListResponseResults object
+This constructor will only assign default values to properties that have it defined,
+but it doesn't guarantee that properties required by API are set
+
+### GetData
+
+`func (o *GroupParticipantRequestListResponseResults) GetData() []GroupParticipantRequestItem`
+
+GetData returns the Data field if non-nil, zero value otherwise.
+
+### GetDataOk
+
+`func (o *GroupParticipantRequestListResponseResults) GetDataOk() (*[]GroupParticipantRequestItem, bool)`
+
+GetDataOk returns a tuple with the Data field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetData
+
+`func (o *GroupParticipantRequestListResponseResults) SetData(v []GroupParticipantRequestItem)`
+
+SetData sets Data field to given value.
+
+
+### GetPagination
+
+`func (o *GroupParticipantRequestListResponseResults) GetPagination() OffsetPagination`
+
+GetPagination returns the Pagination field if non-nil, zero value otherwise.
+
+### GetPaginationOk
+
+`func (o *GroupParticipantRequestListResponseResults) GetPaginationOk() (*OffsetPagination, bool)`
+
+GetPaginationOk returns a tuple with the Pagination field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPagination
+
+`func (o *GroupParticipantRequestListResponseResults) SetPagination(v OffsetPagination)`
+
+SetPagination sets Pagination field to given value.
+
+
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

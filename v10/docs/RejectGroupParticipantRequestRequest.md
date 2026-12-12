@@ -1,0 +1,72 @@
+# RejectGroupParticipantRequestRequest
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**GroupId** | **string** | The group ID | 
+**Participants** | **[]string** | Array of participant WhatsApp IDs to reject | 
+
+## Methods
+
+### NewRejectGroupParticipantRequestRequest
+
+`func NewRejectGroupParticipantRequestRequest(groupId string, participants []string, ) *RejectGroupParticipantRequestRequest`
+
+NewRejectGroupParticipantRequestRequest instantiates a new RejectGroupParticipantRequestRequest object
+This constructor will assign default values to properties that have it defined,
+and makes sure properties required by API are set, but the set of arguments
+will change when the set of required properties is changed
+
+### NewRejectGroupParticipantRequestRequestWithDefaults
+
+`func NewRejectGroupParticipantRequestRequestWithDefaults() *RejectGroupParticipantRequestRequest`
+
+NewRejectGroupParticipantRequestRequestWithDefaults instantiates a new RejectGroupParticipantRequestRequest object
+This constructor will only assign default values to properties that have it defined,
+but it doesn't guarantee that properties required by API are set
+
+### GetGroupId
+
+`func (o *RejectGroupParticipantRequestRequest) GetGroupId() string`
+
+GetGroupId returns the GroupId field if non-nil, zero value otherwise.
+
+### GetGroupIdOk
+
+`func (o *RejectGroupParticipantRequestRequest) GetGroupIdOk() (*string, bool)`
+
+GetGroupIdOk returns a tuple with the GroupId field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGroupId
+
+`func (o *RejectGroupParticipantRequestRequest) SetGroupId(v string)`
+
+SetGroupId sets GroupId field to given value.
+
+
+### GetParticipants
+
+`func (o *RejectGroupParticipantRequestRequest) GetParticipants() []string`
+
+GetParticipants returns the Participants field if non-nil, zero value otherwise.
+
+### GetParticipantsOk
+
+`func (o *RejectGroupParticipantRequestRequest) GetParticipantsOk() (*[]string, bool)`
+
+GetParticipantsOk returns a tuple with the Participants field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetParticipants
+
+`func (o *RejectGroupParticipantRequestRequest) SetParticipants(v []string)`
+
+SetParticipants sets Participants field to given value.
+
+
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

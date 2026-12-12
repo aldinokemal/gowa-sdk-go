@@ -1,0 +1,3 @@
+GOWA tag: v10.0.0
+GOWA commit: 622df66db3af501256cf82661be78e52106fc232
+OpenAPI version: 10.0.0
