@@ -61,6 +61,10 @@ The current v9 SDK is synced to the root of the `v9` branch. Other major
 versions use their versioned directories. `GOWA-SOURCE.txt` records the original
 GOWA tag and commit.
 
+The published v10.2.0 module includes the voice API from [GOWA v10.2.0](https://github.com/aldinokemal/go-whatsapp-web-multidevice/commit/dda4ef2c69873e674444544c77573e9e5b25eaf4).
+Its source marker, some generated comments and the default User-Agent still say
+10.1.0. The branch contains the corrected metadata. The published tag is unchanged.
+
 The legacy tag `v9.11.0` contains OpenAPI `9.7.0`. Pin new OpenAPI-based SDK
 versions explicitly while they sort below that tag. An OpenAPI version
 that collides with an existing legacy tag must advance to an unused version.

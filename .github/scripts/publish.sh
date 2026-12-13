@@ -27,8 +27,9 @@ fi
 
 root_module=$(awk '$1 == "module" { print $2; exit }' go.mod)
 release_module=$(awk '$1 == "module" { print $2; exit }' "$module_dir/go.mod")
+# Checkout and artifact extraction can give different files the same size and timestamp.
 if [[ "$root_module" == "$release_module" ]]; then
-  rsync -a --delete \
+  rsync -ac --delete \
     --include='/*.go' \
     --include='/go.mod' --include='/go.sum' \
     --include='/LICENSE' --include='/GOWA-SOURCE.txt' \
@@ -38,7 +39,7 @@ if [[ "$root_module" == "$release_module" ]]; then
   git add -A
 else
   mkdir -p "$MAJOR"
-  rsync -a --delete --exclude='/.git' --exclude='/.github' "$module_dir/" "$MAJOR/"
+  rsync -ac --delete --exclude='/.git' --exclude='/.github' "$module_dir/" "$MAJOR/"
   git add -- "$MAJOR"
 fi
 printf '%s\n' "$version" > OPENAPI-VERSION
