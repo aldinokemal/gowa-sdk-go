@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **MediaType** | Pointer to **string** |  | [optional] 
 **Filename** | Pointer to **string** |  | [optional] 
 **FilePath** | Pointer to **string** | Local server file path where the media was saved | [optional] 
-**FileUrl** | Pointer to **string** | Public URL for downloading the saved media when it is stored under the served statics directory | [optional] 
+**FileUrl** | Pointer to **string** | URL for the saved file under /statics. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional] 
 **FileSize** | Pointer to **int32** |  | [optional] 
 
 ## Methods

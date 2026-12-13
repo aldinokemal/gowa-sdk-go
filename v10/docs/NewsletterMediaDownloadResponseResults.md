@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **MimeType** | Pointer to **string** |  | [optional] 
 **Filename** | Pointer to **string** |  | [optional] 
 **FilePath** | Pointer to **string** | Local server path where the downloaded media was saved | [optional] 
-**FileUrl** | Pointer to **string** | Public URL for the saved media file | [optional] 
+**FileUrl** | Pointer to **string** | URL for the saved file under /statics. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional] 
 **FileSize** | Pointer to **int64** |  | [optional] 
 
 ## Methods

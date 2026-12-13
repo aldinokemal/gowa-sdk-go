@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **DeviceId** | Pointer to **string** |  | [optional] 
-**QrLink** | Pointer to **string** |  | [optional] 
+**QrLink** | Pointer to **string** | QR image URL. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional] 
 **QrDuration** | Pointer to **int32** |  | [optional] 
 
 ## Methods

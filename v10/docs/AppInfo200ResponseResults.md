@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Version** | Pointer to **string** |  | [optional] 
 **Os** | Pointer to **string** |  | [optional] 
 **BasePath** | Pointer to **string** |  | [optional] 
+**StaticsRequireAuth** | Pointer to **bool** | When true, GET and HEAD requests for QR images and files under /statics require the same Basic Auth credentials as the API. Older servers omit this field. | [optional] [default to false]
 **MaxFileSize** | Pointer to **int64** | Max document upload size in bytes | [optional] 
 **MaxVideoSize** | Pointer to **int64** | Max video upload size in bytes | [optional] 
 **MaxImageSize** | Pointer to **int64** | Max image upload size in bytes | [optional] 
@@ -109,6 +110,31 @@ SetBasePath sets BasePath field to given value.
 `func (o *AppInfo200ResponseResults) HasBasePath() bool`
 
 HasBasePath returns a boolean if a field has been set.
+
+### GetStaticsRequireAuth
+
+`func (o *AppInfo200ResponseResults) GetStaticsRequireAuth() bool`
+
+GetStaticsRequireAuth returns the StaticsRequireAuth field if non-nil, zero value otherwise.
+
+### GetStaticsRequireAuthOk
+
+`func (o *AppInfo200ResponseResults) GetStaticsRequireAuthOk() (*bool, bool)`
+
+GetStaticsRequireAuthOk returns a tuple with the StaticsRequireAuth field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStaticsRequireAuth
+
+`func (o *AppInfo200ResponseResults) SetStaticsRequireAuth(v bool)`
+
+SetStaticsRequireAuth sets StaticsRequireAuth field to given value.
+
+### HasStaticsRequireAuth
+
+`func (o *AppInfo200ResponseResults) HasStaticsRequireAuth() bool`
+
+HasStaticsRequireAuth returns a boolean if a field has been set.
 
 ### GetMaxFileSize
 
