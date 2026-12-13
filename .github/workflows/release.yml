@@ -128,7 +128,7 @@ jobs:
       - uses: actions/setup-go@v6
         if: steps.openapi.outputs.skip_release != 'true'
         with:
-          go-version: '1.23.x'
+          go-version-file: sdk/go.mod
           cache: false
 
       - name: Generate and test the Go module

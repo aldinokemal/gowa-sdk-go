@@ -1,19 +1,29 @@
-# GOWA Go SDK v9
+# GOWA Go SDK
 
-The official Go client for the GOWA REST API.
+The official Go client for the GOWA REST API. SDK builds and release checks
+use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
-[Client source](./client.go) · [OpenAPI contract](./api/openapi.yaml) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v9) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
+[v10 client](./v10/client.go) · [v9 client](./client.go) · [OpenAPI contract](./api/openapi.yaml) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v9) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
 
 ## Install
 
 For new SDK releases, pick the tag matching your server's OpenAPI `info.version`.
+For v10.2 use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.2.0`.
 For the legacy GOWA v9.11.0 package:
 
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
 
-## Quick start
+## Voice calls in v10.2.0
+
+Import `github.com/aldinokemal/gowa-sdk-go/v10` at v10.2.0 with a compatible server. Check the selected device
+with `client.CallAPI.GetVoiceCallStatus(ctx).XDeviceId("desk").Execute()`. The server must have
+`WHATSAPP_VOIP_ENABLED=true` for voice control. Send the media token only
+with commands for the originating call and device. Real-time audio needs a
+WebSocket client. See the [voice guide](https://docs.gowaoss.dev/examples/voice-calls).
+
+## Legacy v9 quick start
 
 ```go
 package main
