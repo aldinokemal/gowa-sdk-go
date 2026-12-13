@@ -4,9 +4,364 @@ All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**AnswerVoiceCall**](CallAPI.md#AnswerVoiceCall) | **Post** /call/answer | Answer a ringing 1:1 voice call (beta)
+[**ControlCallMedia**](CallAPI.md#ControlCallMedia) | **Post** /call/media | Play audio or control recording on an opted-in call (beta)
+[**DownloadCallRecording**](CallAPI.md#DownloadCallRecording) | **Get** /call/recording | Download the completed recording as stereo WAV (beta)
+[**GetVoiceCallStatus**](CallAPI.md#GetVoiceCallStatus) | **Get** /call/status | Inspect the current or last ended voice call (beta)
+[**HangupVoiceCall**](CallAPI.md#HangupVoiceCall) | **Post** /call/hangup | End an answered call or cancel an outgoing call (beta)
 [**ListCallLogs**](CallAPI.md#ListCallLogs) | **Get** /call/logs | Get list of call logs
+[**OpenVoiceCallAudio**](CallAPI.md#OpenVoiceCallAudio) | **Get** /call/audio | Upgrade to a bidirectional voice WebSocket (beta)
 [**RejectCall**](CallAPI.md#RejectCall) | **Post** /call/reject | Reject an incoming call
+[**StartVoiceCall**](CallAPI.md#StartVoiceCall) | **Post** /call/start | Start a 1:1 voice call (beta)
 
+
+
+## AnswerVoiceCall
+
+> VoiceCallResponse AnswerVoiceCall(ctx).AnswerVoiceCallRequest(answerVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+
+Answer a ringing 1:1 voice call (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	answerVoiceCallRequest := *openapiclient.NewAnswerVoiceCallRequest("ABC123DEF456") // AnswerVoiceCallRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.AnswerVoiceCall(context.Background()).AnswerVoiceCallRequest(answerVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.AnswerVoiceCall``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `AnswerVoiceCall`: VoiceCallResponse
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.AnswerVoiceCall`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiAnswerVoiceCallRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **answerVoiceCallRequest** | [**AnswerVoiceCallRequest**](AnswerVoiceCallRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**VoiceCallResponse**](VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ControlCallMedia
+
+> VoiceCallResponse ControlCallMedia(ctx).XCallToken(xCallToken).CallId(callId).Action(action).XDeviceId(xDeviceId).Audio(audio).Consent(consent).Execute()
+
+Play audio or control recording on an opted-in call (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	xCallToken := "xCallToken_example" // string | Private media_token issued to this call's controller
+	callId := "callId_example" // string | 
+	action := "action_example" // string | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+	audio := os.NewFile(1234, "some_file") // *os.File | Required for play. WAV or MP3, up to 8 MiB and 120 seconds. (optional)
+	consent := true // bool | Must be true for start_recording after everyone agrees. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.ControlCallMedia(context.Background()).XCallToken(xCallToken).CallId(callId).Action(action).XDeviceId(xDeviceId).Audio(audio).Consent(consent).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.ControlCallMedia``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ControlCallMedia`: VoiceCallResponse
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.ControlCallMedia`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiControlCallMediaRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xCallToken** | **string** | Private media_token issued to this call&#39;s controller | 
+ **callId** | **string** |  | 
+ **action** | **string** |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+ **audio** | ***os.File** | Required for play. WAV or MP3, up to 8 MiB and 120 seconds. | 
+ **consent** | **bool** | Must be true for start_recording after everyone agrees. | 
+
+### Return type
+
+[**VoiceCallResponse**](VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: multipart/form-data, application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## DownloadCallRecording
+
+> *os.File DownloadCallRecording(ctx).XCallToken(xCallToken).CallId(callId).XDeviceId(xDeviceId).Execute()
+
+Download the completed recording as stereo WAV (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	xCallToken := "xCallToken_example" // string | Private media_token issued to this call's controller
+	callId := "callId_example" // string | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.DownloadCallRecording(context.Background()).XCallToken(xCallToken).CallId(callId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.DownloadCallRecording``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DownloadCallRecording`: *os.File
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.DownloadCallRecording`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDownloadCallRecordingRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xCallToken** | **string** | Private media_token issued to this call&#39;s controller | 
+ **callId** | **string** |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[***os.File**](*os.File.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: audio/wav
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetVoiceCallStatus
+
+> VoiceCallResponse GetVoiceCallStatus(ctx).XDeviceId(xDeviceId).Execute()
+
+Inspect the current or last ended voice call (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.GetVoiceCallStatus(context.Background()).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.GetVoiceCallStatus``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetVoiceCallStatus`: VoiceCallResponse
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.GetVoiceCallStatus`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetVoiceCallStatusRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**VoiceCallResponse**](VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## HangupVoiceCall
+
+> VoiceCallResponse HangupVoiceCall(ctx).HangupVoiceCallRequest(hangupVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+
+End an answered call or cancel an outgoing call (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	hangupVoiceCallRequest := *openapiclient.NewHangupVoiceCallRequest("ABC123DEF456") // HangupVoiceCallRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.HangupVoiceCall(context.Background()).HangupVoiceCallRequest(hangupVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.HangupVoiceCall``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `HangupVoiceCall`: VoiceCallResponse
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.HangupVoiceCall`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiHangupVoiceCallRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **hangupVoiceCallRequest** | [**HangupVoiceCallRequest**](HangupVoiceCallRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**VoiceCallResponse**](VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## ListCallLogs
@@ -81,6 +436,72 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## OpenVoiceCallAudio
+
+> OpenVoiceCallAudio(ctx).DeviceId(deviceId).CallId(callId).Execute()
+
+Upgrade to a bidirectional voice WebSocket (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "deviceId_example" // string | Exact device slot that started or answered this call
+	callId := "callId_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.CallAPI.OpenVoiceCallAudio(context.Background()).DeviceId(deviceId).CallId(callId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.OpenVoiceCallAudio``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOpenVoiceCallAudioRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **deviceId** | **string** | Exact device slot that started or answered this call | 
+ **callId** | **string** |  | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## RejectCall
 
 > GenericResponse RejectCall(ctx).RejectCallRequest(rejectCallRequest).XDeviceId(xDeviceId).Execute()
@@ -134,6 +555,74 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## StartVoiceCall
+
+> VoiceCallResponse StartVoiceCall(ctx).StartVoiceCallRequest(startVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+
+Start a 1:1 voice call (beta)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	startVoiceCallRequest := *openapiclient.NewStartVoiceCallRequest("+15550100101") // StartVoiceCallRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CallAPI.StartVoiceCall(context.Background()).StartVoiceCallRequest(startVoiceCallRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.StartVoiceCall``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `StartVoiceCall`: VoiceCallResponse
+	fmt.Fprintf(os.Stdout, "Response from `CallAPI.StartVoiceCall`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiStartVoiceCallRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **startVoiceCallRequest** | [**StartVoiceCallRequest**](StartVoiceCallRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter.  | 
+
+### Return type
+
+[**VoiceCallResponse**](VoiceCallResponse.md)
 
 ### Authorization
 

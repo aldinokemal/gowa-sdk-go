@@ -15,6 +15,9 @@ Name | Type | Description | Notes
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
+**Voip** | Pointer to [**AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional] 
+**VoiceCalls** | Pointer to **bool** | Direct voice controls and browser audio are available on this server. Each device must also meet the proxy and login requirements. | [optional] [default to false]
+**CallMedia** | Pointer to **bool** | Playback and recording are available for opted-in calls. | [optional] [default to false]
 **WebhookHeaders** | Pointer to **bool** | Whether device webhooks accept webhook_headers and several comma-separated URLs. Absent before v10. | [optional] 
 
 ## Methods
@@ -310,6 +313,81 @@ SetLoginCodeBody sets LoginCodeBody field to given value.
 `func (o *AppInfo200ResponseResults) HasLoginCodeBody() bool`
 
 HasLoginCodeBody returns a boolean if a field has been set.
+
+### GetVoip
+
+`func (o *AppInfo200ResponseResults) GetVoip() AppInfo200ResponseResultsVoip`
+
+GetVoip returns the Voip field if non-nil, zero value otherwise.
+
+### GetVoipOk
+
+`func (o *AppInfo200ResponseResults) GetVoipOk() (*AppInfo200ResponseResultsVoip, bool)`
+
+GetVoipOk returns a tuple with the Voip field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVoip
+
+`func (o *AppInfo200ResponseResults) SetVoip(v AppInfo200ResponseResultsVoip)`
+
+SetVoip sets Voip field to given value.
+
+### HasVoip
+
+`func (o *AppInfo200ResponseResults) HasVoip() bool`
+
+HasVoip returns a boolean if a field has been set.
+
+### GetVoiceCalls
+
+`func (o *AppInfo200ResponseResults) GetVoiceCalls() bool`
+
+GetVoiceCalls returns the VoiceCalls field if non-nil, zero value otherwise.
+
+### GetVoiceCallsOk
+
+`func (o *AppInfo200ResponseResults) GetVoiceCallsOk() (*bool, bool)`
+
+GetVoiceCallsOk returns a tuple with the VoiceCalls field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVoiceCalls
+
+`func (o *AppInfo200ResponseResults) SetVoiceCalls(v bool)`
+
+SetVoiceCalls sets VoiceCalls field to given value.
+
+### HasVoiceCalls
+
+`func (o *AppInfo200ResponseResults) HasVoiceCalls() bool`
+
+HasVoiceCalls returns a boolean if a field has been set.
+
+### GetCallMedia
+
+`func (o *AppInfo200ResponseResults) GetCallMedia() bool`
+
+GetCallMedia returns the CallMedia field if non-nil, zero value otherwise.
+
+### GetCallMediaOk
+
+`func (o *AppInfo200ResponseResults) GetCallMediaOk() (*bool, bool)`
+
+GetCallMediaOk returns a tuple with the CallMedia field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCallMedia
+
+`func (o *AppInfo200ResponseResults) SetCallMedia(v bool)`
+
+SetCallMedia sets CallMedia field to given value.
+
+### HasCallMedia
+
+`func (o *AppInfo200ResponseResults) HasCallMedia() bool`
+
+HasCallMedia returns a boolean if a field has been set.
 
 ### GetWebhookHeaders
 
