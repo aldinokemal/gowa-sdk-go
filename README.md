@@ -15,6 +15,15 @@ For the legacy GOWA v9.11.0 package:
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
 
+## CSV Blast with OpenAPI 10.3.0
+
+Clients generated from OpenAPI 10.3.0 expose `client.SendAPI.PreviewBlast(ctx)` and
+`client.SendAPI.CreateBlast(ctx)`. Check `blast_sends` in `/app/info` first. For column
+discovery, pass only the CSV and device header. Reopen the CSV for each request
+because the Go client closes uploaded files. After a full preview, verify the
+device's `sender_ref`, pass it to `SenderRef` on create and reuse the same
+`IdempotencyKey` only for identical retries on that device.
+
 ## Voice calls in v10.2.0
 
 Import `github.com/aldinokemal/gowa-sdk-go/v10` at v10.2.0 with a compatible server. Check the selected device

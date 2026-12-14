@@ -37,6 +37,10 @@ fi
 if rg -q 'func \(r ApiSendAudioRequest\) Weekdays\(' "$generated/api_send.go"; then
   cp .github/scripts/release_smoke_test.go "$module_dir/"
 fi
+# Gate on the server contract so a missing generated Blast operation fails the build.
+if rg -q '^  /send/blasts:' "$upstream/docs/openapi.yaml"; then
+  cp .github/scripts/blast_smoke_test.go "$module_dir/"
+fi
 (
   cd "$module_dir"
   test "$(go list -m)" = "$module_path"
@@ -44,4 +48,4 @@ fi
   go mod tidy
   go test ./...
 )
-rm -f "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go"
+rm -f "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go" "$module_dir/blast_smoke_test.go"
