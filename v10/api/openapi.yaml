@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.2.0
+  version: 10.3.0
 servers:
 - url: http://localhost:3000
 security:
@@ -133,6 +133,9 @@ paths:
         Returns registered slots and their connection state, including slots
         that have never been paired. This management route requires no device selector.
         Slots are ordered by creation time, oldest first, then by device ID.
+        The default list omits `sender_ref` for compatibility with older clients.
+        Request `GET /devices?include_sender_ref=true` to include it for paired slots,
+        or use `GET /devices/{device_id}` to check one sender.
       operationId: listDevices
       parameters:
       - description: Maximum number of matching items to return. Omit it or send 0
@@ -802,7 +805,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -847,7 +854,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -894,7 +905,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -989,7 +1004,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1034,7 +1053,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1078,7 +1101,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1115,7 +1142,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1188,7 +1219,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1253,7 +1288,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1320,7 +1359,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1386,7 +1429,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1447,7 +1494,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1491,7 +1542,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1535,7 +1590,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1584,7 +1643,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1631,7 +1694,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1641,6 +1708,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1691,7 +1761,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1701,6 +1775,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1751,7 +1828,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1761,6 +1842,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1811,7 +1895,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1821,6 +1909,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1876,7 +1967,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1886,6 +1981,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1936,7 +2034,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -1946,6 +2048,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -1996,7 +2101,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2006,6 +2115,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -2056,7 +2168,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2066,6 +2182,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -2116,7 +2235,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2126,6 +2249,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -2176,7 +2302,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2186,6 +2316,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -2237,7 +2370,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2284,7 +2421,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2330,7 +2471,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2434,7 +2579,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2482,7 +2631,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2538,7 +2691,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2592,7 +2749,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2638,6 +2799,752 @@ paths:
       summary: Cancel a scheduled send
       tags:
       - send
+  /send/blasts/preview:
+    post:
+      description: |
+        Check the CSV and discover template variables, or validate the full Blast
+        request before creating it. Send only `recipients_csv` for the initial
+        check. This mode uses the default interval and returns an empty `previews`
+        array. A full preview renders the first three valid rows at most and
+        validates every row, including rows outside the preview. Preview checks
+        the number format without contacting WhatsApp or storing the upload.
+        Before confirming consent, compare the full preview's `sender_ref` with
+        the selected device's value from `GET /devices?include_sender_ref=true` or `GET /devices/{device_id}`.
+        If either is missing or they differ, refresh the device and preview again.
+        GOWA checks that it can decode images or extract a video frame.
+      operationId: previewBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding:
+              recipients_csv:
+                contentType: text/csv
+                style: form
+              image:
+                contentType: "image/jpeg, image/jpg, image/png"
+                style: form
+              video:
+                contentType: "video/mp4, video/x-matroska, video/avi, video/x-msvideo"
+                style: form
+            schema:
+              $ref: "#/components/schemas/BlastUpload"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastPreviewResponse"
+          description: "Counts, variables, up to three rendered messages, and up to\
+            \ twenty row errors"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "403":
+          content:
+            application/json:
+              example:
+                code: CROSS_SITE_REQUEST_BLOCKED
+                message: browser request origin is not allowed
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+        "404":
+          content:
+            application/json:
+              example:
+                code: DEVICE_NOT_FOUND
+                message: device not found
+                results:
+                  device_id: my-device
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: The requested device slot does not exist (DEVICE_NOT_FOUND).
+        "413":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: The entire multipart body exceeds `max_video_size` in bytes.
+        "500":
+          content:
+            application/json:
+              example:
+                code: INTERNAL_SERVER_ERROR
+                message: ffmpeg not installed
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: "Storage or media processing failure, including missing FFmpeg."
+        "504":
+          description: The request deadline expired (GATEWAY_TIMEOUT). Retry an identical
+            submission with the same key.
+      summary: Preview a Blast
+      tags:
+      - send
+      x-codeSamples:
+      - lang: bash
+        label: cURL
+        source: |
+          curl -u "$APP_BASIC_AUTH" http://localhost:3000/send/blasts/preview \
+            -H "X-Device-Id: my-device" \
+            -F "recipients_csv=@recipients.csv;type=text/csv" \
+            -F "name=Appointments" \
+            -F "message_type=text" \
+            -F "template=Hi {{name}}, see you at {{time}}." \
+            -F "interval_seconds=5"
+  /send/blasts:
+    get:
+      description: Lists Blasts for the selected device slot.
+      operationId: listBlasts
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: Filter by Blast status.
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/BlastStatus"
+        style: form
+      - description: Maximum number of matching items to return.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 25
+          maximum: 1000
+          minimum: 1
+          type: integer
+        style: form
+      - description: Number of matching items to skip.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          format: int64
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastListResponse"
+          description: Page of Blasts
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "404":
+          content:
+            application/json:
+              example:
+                code: DEVICE_NOT_FOUND
+                message: device not found
+                results:
+                  device_id: my-device
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: The requested device slot does not exist (DEVICE_NOT_FOUND).
+      summary: List Blasts
+      tags:
+      - send
+    post:
+      description: |
+        Queue a one-time Blast to private WhatsApp recipients who have consented
+        to receive the message. The server revalidates the entire request and
+        rejects it if any row is invalid or if there are no valid recipients.
+        Sends start when due and the original account is online. The original
+        CSV file is discarded after processing. Pass the `sender_ref` returned
+        by a full preview to require the same sending account. Without it,
+        direct REST creation uses the account paired at submission time.
+      operationId: createBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: |
+          Omit this header or send it once with 1 to 255 printable ASCII characters.
+          Empty or repeated headers return 400 INVALID_IDEMPOTENCY_KEY.
+          Retrying the same request with the same key, account and slot returns the
+          stored Blast even after a restart, cancellation or the scheduled time.
+          Deleting the slot clears this record and invalidates old Blast IDs and
+          sender references even if you reuse the alias. An unpaired slot returns 409 DEVICE_NOT_READY.
+          Reusing the key in that slot with different content or a different
+          paired account returns 409 IDEMPOTENCY_KEY_REUSED.
+        example: sdk-blast-appointments-01
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 255
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding:
+              recipients_csv:
+                contentType: text/csv
+                style: form
+              image:
+                contentType: "image/jpeg, image/jpg, image/png"
+                style: form
+              video:
+                contentType: "video/mp4, video/x-matroska, video/avi, video/x-msvideo"
+                style: form
+            schema:
+              $ref: "#/components/schemas/BlastCreateUpload"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastSummaryResponse"
+          description: "Blast queued, or the existing Blast returned for an identical\
+            \ replay"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "403":
+          content:
+            application/json:
+              example:
+                code: CROSS_SITE_REQUEST_BLOCKED
+                message: browser request origin is not allowed
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown slot. NOT_FOUND if the slot changes
+            during submission without a `sender_ref` precondition.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastConflictError"
+          description: |
+            DEVICE_NOT_READY if the slot is unpaired or the supplied `sender_ref`
+            no longer matches. IDEMPOTENCY_KEY_REUSED if a stored Blast in this
+            slot uses the key for another account or different content.
+        "413":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: The entire multipart body exceeds `max_video_size` in bytes.
+        "500":
+          content:
+            application/json:
+              example:
+                code: INTERNAL_SERVER_ERROR
+                message: ffmpeg not installed
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: "Storage or media processing failure, including missing FFmpeg."
+        "504":
+          description: The request deadline expired (GATEWAY_TIMEOUT). Retry an identical
+            submission with the same key.
+      summary: Create a Blast
+      tags:
+      - send
+      x-codeSamples:
+      - lang: bash
+        label: cURL
+        source: |
+          curl -u "$APP_BASIC_AUTH" http://localhost:3000/send/blasts \
+            -H "X-Device-Id: my-device" \
+            -H "Idempotency-Key: api-blast-appointments-01" \
+            -F "recipients_csv=@recipients.csv;type=text/csv" \
+            -F "name=Appointments" \
+            -F "message_type=text" \
+            -F "template=Hi {{name}}, see you at {{time}}." \
+            -F "interval_seconds=5"
+  /send/blasts/{id}:
+    get:
+      operationId: getBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: ID returned in the Blast summary.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastSummaryResponse"
+          description: Blast summary including counts by recipient status
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "404":
+          content:
+            application/json:
+              example:
+                code: NOT_FOUND
+                message: blast not found
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+            slot has no Blast with this ID.
+      summary: Get a Blast
+      tags:
+      - send
+  /send/blasts/{id}/recipients:
+    get:
+      operationId: listBlastRecipients
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: ID returned in the Blast summary.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      - description: Filter by recipient status.
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/BlastRecipientStatus"
+        style: form
+      - description: Maximum number of matching items to return.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 25
+          maximum: 1000
+          minimum: 1
+          type: integer
+        style: form
+      - description: Number of matching items to skip.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          format: int64
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastRecipientListResponse"
+          description: Page of recipient messages and outcomes
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "404":
+          content:
+            application/json:
+              example:
+                code: NOT_FOUND
+                message: blast not found
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+            slot has no Blast with this ID.
+      summary: List Blast recipients
+      tags:
+      - send
+  /send/blasts/{id}/pause:
+    post:
+      description: |
+        Pauses a queued or running Blast. A send already in flight can finish.
+        Once due, a paused Blast at the head of the queue blocks the next due
+        Blast in the same slot until it is resumed or cancelled.
+      operationId: pauseBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: ID returned in the Blast summary.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastSummaryResponse"
+          description: Updated Blast summary
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "403":
+          content:
+            application/json:
+              example:
+                code: CROSS_SITE_REQUEST_BLOCKED
+                message: browser request origin is not allowed
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+        "404":
+          content:
+            application/json:
+              example:
+                code: NOT_FOUND
+                message: blast not found
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+            slot has no Blast with this ID.
+      summary: Pause a Blast
+      tags:
+      - send
+  /send/blasts/{id}/resume:
+    post:
+      description: Resumes a paused Blast for the original sending account.
+      operationId: resumeBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: ID returned in the Blast summary.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastSummaryResponse"
+          description: Updated Blast summary
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "403":
+          content:
+            application/json:
+              example:
+                code: CROSS_SITE_REQUEST_BLOCKED
+                message: browser request origin is not allowed
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+        "404":
+          content:
+            application/json:
+              example:
+                code: NOT_FOUND
+                message: blast not found
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+            slot has no Blast with this ID.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastConflictError"
+          description: The original account is no longer paired in this slot (DEVICE_NOT_READY)
+      summary: Resume a Blast
+      tags:
+      - send
+  /send/blasts/{id}/cancel:
+    post:
+      description: |
+        Cancels a queued, running, or paused Blast and marks pending rows
+        cancelled immediately. A row already marked `sending` can still finish,
+        even if its attachment is still uploading. Poll the summary until
+        `sending` reaches zero.
+      operationId: cancelBlast
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: ID returned in the Blast summary.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastSummaryResponse"
+          description: Updated Blast summary
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlastValidationError"
+          description: |
+            DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+            for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Unauthorized
+                type: string
+          description: Basic Auth credentials are missing or invalid.
+        "403":
+          content:
+            application/json:
+              example:
+                code: CROSS_SITE_REQUEST_BLOCKED
+                message: browser request origin is not allowed
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+        "404":
+          content:
+            application/json:
+              example:
+                code: NOT_FOUND
+                message: blast not found
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: |
+            DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+            slot has no Blast with this ID.
+      summary: Cancel a Blast
+      tags:
+      - send
   /message/{message_id}/revoke:
     post:
       description: |
@@ -2651,7 +3558,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2704,7 +3615,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2756,7 +3671,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2807,7 +3726,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2858,7 +3781,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2912,7 +3839,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -2966,7 +3897,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3020,7 +3955,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3075,7 +4014,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3129,7 +4072,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3177,7 +4124,7 @@ paths:
   /message/{message_id}/forward:
     post:
       description: |
-        Forward a message that exists in local chat storage to another chat by message ID.
+        Forward a message that exists in GOWA's chat storage to another chat by message ID.
         Text and standard media types (image, video, video note, audio, document, sticker) are supported.
         Media references are reused by default. Set `force_reupload` before sending if the references are stale.
         Forwarding media to a newsletter always re-uploads it. The forward handler does not retry with a new message ID after a missing acknowledgement.
@@ -3188,7 +4135,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3198,6 +4149,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -3259,7 +4213,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3325,7 +4283,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3367,7 +4329,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3409,7 +4375,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3452,7 +4422,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3487,7 +4461,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3541,7 +4519,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3641,7 +4623,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3692,7 +4678,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3768,7 +4758,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3862,7 +4856,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -3987,7 +4985,7 @@ paths:
     post:
       description: "Asks the phone for older messages of a chat on demand (what WhatsApp\
         \ Web does when you scroll up / \"load older messages\"). The request is anchored\
-        \ at the oldest message currently stored locally for that chat, so the chat\
+        \ at the oldest message currently stored by GOWA for that chat, so the chat\
         \ must already have at least one stored message. The phone answers asynchronously\
         \ with a history sync event that gets persisted into chat storage; this endpoint\
         \ only confirms the request was sent, it does not return the older messages\
@@ -3997,7 +4995,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4058,7 +5060,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4125,7 +5131,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4180,7 +5190,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4249,7 +5263,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4309,7 +5327,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4356,7 +5378,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4401,7 +5427,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4470,7 +5500,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4515,7 +5549,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4563,7 +5601,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4606,7 +5648,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4649,7 +5695,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4692,7 +5742,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4737,7 +5791,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4786,7 +5844,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4856,7 +5918,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4899,7 +5965,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4942,7 +6012,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -4985,7 +6059,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5028,7 +6106,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5072,7 +6154,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5116,7 +6202,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5160,7 +6250,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5203,7 +6297,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5259,7 +6357,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5302,7 +6404,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5350,7 +6456,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5414,7 +6524,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5530,7 +6644,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5604,7 +6722,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5682,7 +6804,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5731,7 +6857,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5797,7 +6927,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -5845,7 +6979,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -6250,7 +7388,11 @@ paths:
       - description: |
           Device identifier for multi-device support. Required when multiple devices are registered.
           If only one device is registered, it will be used as the default.
-          Can also be provided as `device_id` query parameter.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
         explode: false
         in: header
         name: X-Device-Id
@@ -6260,6 +7402,9 @@ paths:
           type: string
         style: simple
       - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
           Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
           ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
           without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -6316,6 +7461,9 @@ components:
   parameters:
     IdempotencyKey:
       description: |
+        Omit this header or send it once. For compatibility, one empty value
+        counts as omitted and identical nonempty values count as one key.
+        Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
         Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
         ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
         without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
@@ -6382,7 +7530,11 @@ components:
       description: |
         Device identifier for multi-device support. Required when multiple devices are registered.
         If only one device is registered, it will be used as the default.
-        Can also be provided as `device_id` query parameter.
+        The header takes precedence over the `device_id` query parameter.
+        Use `%20` for a space and `%2B` for a plus in both the header and query.
+        A raw `+` in the header means a space on existing REST routes and
+        a literal plus on `/send/blasts` and its subroutes. Query strings
+        always interpret a raw `+` as a space.
       explode: false
       in: header
       name: X-Device-Id
@@ -6391,6 +7543,47 @@ components:
         example: my-device-id
         type: string
       style: simple
+    BlastIdPath:
+      description: ID returned in the Blast summary.
+      explode: false
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+      style: simple
+    BlastIdempotencyKey:
+      description: |
+        Omit this header or send it once with 1 to 255 printable ASCII characters.
+        Empty or repeated headers return 400 INVALID_IDEMPOTENCY_KEY.
+        Retrying the same request with the same key, account and slot returns the
+        stored Blast even after a restart, cancellation or the scheduled time.
+        Deleting the slot clears this record and invalidates old Blast IDs and
+        sender references even if you reuse the alias. An unpaired slot returns 409 DEVICE_NOT_READY.
+        Reusing the key in that slot with different content or a different
+        paired account returns 409 IDEMPOTENCY_KEY_REUSED.
+      example: sdk-blast-appointments-01
+      explode: false
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema:
+        maxLength: 255
+        minLength: 1
+        type: string
+      style: simple
+    BlastPageLimit:
+      description: Maximum number of matching items to return.
+      explode: true
+      in: query
+      name: limit
+      required: false
+      schema:
+        default: 25
+        maximum: 1000
+        minimum: 1
+        type: integer
+      style: form
     ScheduleIdPath:
       description: Schedule ID returned as `schedule_id` by a scheduled send
       explode: false
@@ -6411,6 +7604,76 @@ components:
         type: string
       style: simple
   responses:
+    BlastUpdated:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BlastSummaryResponse"
+      description: Updated Blast summary
+    BlastBadRequest:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BlastValidationError"
+      description: |
+        DEVICE_ID_REQUIRED when GOWA cannot select a single slot. INVALID_IDEMPOTENCY_KEY
+        for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
+    BlastUnauthorized:
+      content:
+        text/plain:
+          schema:
+            example: Unauthorized
+            type: string
+      description: Basic Auth credentials are missing or invalid.
+    BlastForbidden:
+      content:
+        application/json:
+          example:
+            code: CROSS_SITE_REQUEST_BLOCKED
+            message: browser request origin is not allowed
+          schema:
+            $ref: "#/components/schemas/ErrorForbidden"
+      description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+    BlastDeviceNotFound:
+      content:
+        application/json:
+          example:
+            code: DEVICE_NOT_FOUND
+            message: device not found
+            results:
+              device_id: my-device
+          schema:
+            $ref: "#/components/schemas/ErrorNotFound"
+      description: The requested device slot does not exist (DEVICE_NOT_FOUND).
+    BlastNotFound:
+      content:
+        application/json:
+          example:
+            code: NOT_FOUND
+            message: blast not found
+          schema:
+            $ref: "#/components/schemas/ErrorNotFound"
+      description: |
+        DEVICE_NOT_FOUND for an unknown device slot. NOT_FOUND when the selected
+        slot has no Blast with this ID.
+    BlastTooLarge:
+      content:
+        text/plain:
+          schema:
+            type: string
+      description: The entire multipart body exceeds `max_video_size` in bytes.
+    BlastProcessingError:
+      content:
+        application/json:
+          example:
+            code: INTERNAL_SERVER_ERROR
+            message: ffmpeg not installed
+          schema:
+            $ref: "#/components/schemas/ErrorInternalServer"
+      description: "Storage or media processing failure, including missing FFmpeg."
+    BlastTimeout:
+      description: The request deadline expired (GATEWAY_TIMEOUT). Retry an identical
+        submission with the same key.
     VoiceCallStatus:
       content:
         application/json:
@@ -6894,8 +8157,8 @@ components:
           message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
           status: <feature> success ....
           schedule_id: 0b5c3a8e-7f5d-4d6f-9d1e-2f8c1a7b9e10
-          scheduled_at: 2026-10-01T02:00:00Z
-          next_run_at: 2026-10-01T02:00:00Z
+          scheduled_at: 2027-10-01T02:00:00Z
+          next_run_at: 2027-10-01T02:00:00Z
       properties:
         code:
           example: SUCCESS
@@ -6906,8 +8169,628 @@ components:
         results:
           $ref: "#/components/schemas/SendResponse_results"
       type: object
+    BlastCreateUpload:
+      description: |
+        Uses the same CSV, template, media and size rules as BlastUpload.
+        The name and message type are always required when queuing.
+        Set the correct image or video part Content-Type. `application/octet-stream`
+        returns HTTP 400 for these parts. Videos require FFmpeg on the server.
+      properties:
+        recipients_csv:
+          format: binary
+          type: string
+        sender_ref:
+          description: Optional sender check. Copy `results.sender_ref` from the full
+            preview unchanged.
+          minLength: 1
+          type: string
+        name:
+          type: string
+        message_type:
+          enum:
+          - text
+          - image
+          - video
+          - file
+          type: string
+        template:
+          type: string
+        interval_seconds:
+          default: 2
+          maximum: 60
+          minimum: 2
+          type: integer
+        scheduled_at:
+          description: Future RFC 3339 start time through year 9999 UTC. Omit to queue
+            for sending now.
+          format: date-time
+          type: string
+        timezone:
+          type: string
+        image:
+          format: binary
+          type: string
+        video:
+          format: binary
+          type: string
+        file:
+          format: binary
+          type: string
+      required:
+      - message_type
+      - name
+      - recipients_csv
+      type: object
+    BlastUpload:
+      description: |
+        The CSV, Blast name and template must be UTF-8 without NUL bytes.
+        The entire multipart body, including the CSV, shared attachment, form
+        fields, and multipart framing, must fit within the `max_video_size` in
+        bytes reported by `GET /app/info`.
+        Set the correct image or video part Content-Type. `application/octet-stream`
+        returns HTTP 400 for these parts. Videos require FFmpeg on the server.
+      properties:
+        recipients_csv:
+          description: |
+            Comma-delimited UTF-8 CSV, up to 10 MiB. A UTF-8 BOM and quoted
+            multiline fields are accepted. A `phone` header is required.
+            Use international private numbers with 4 to 15 digits, a nonzero
+            first digit and an optional leading plus. Duplicate digit strings
+            are invalid. With account validation enabled, if WhatsApp resolves
+            two inputs to the same phone number at send time, the later row
+            fails without another send to that number.
+            Limits are 100,000 recipient rows, 256 columns, and 256 KiB per record.
+          format: binary
+          type: string
+        name:
+          description: Blast name. Required for a full preview and for creation.
+          example: Sample appointment reminders
+          type: string
+        message_type:
+          description: Required for a full preview and for creation.
+          enum:
+          - text
+          - image
+          - video
+          - file
+          example: text
+          type: string
+        template:
+          description: |
+            Required for text, optional caption for media. Refer to CSV headers
+            using `{{name}}` or `{{phone}}`. Substitution runs once for each
+            recipient. The template and each rendered message are limited to
+            64 KiB. The total rendered content is limited to 32 MiB.
+          example: "Hi {{name}}, your appointment is at {{time}}."
+          type: string
+        interval_seconds:
+          description: |
+            Minimum seconds before the next attempt (default 2), measured from the end of
+            the previous attempt, including failures. That attempt's interval
+            applies even if the next Blast uses a different interval. The
+            sending account shares this timing across Blasts and sibling slots.
+          maximum: 60
+          minimum: 2
+          type: integer
+        scheduled_at:
+          description: Future RFC 3339 start time through year 9999 UTC. Omit to queue
+            for sending now.
+          example: 2027-01-15T09:00:00+07:00
+          format: date-time
+          type: string
+        timezone:
+          description: IANA timezone required when scheduling a Blast.
+          example: Asia/Jakarta
+          type: string
+        image:
+          description: "One shared upload, required for image Blasts."
+          format: binary
+          type: string
+        video:
+          description: "One shared upload, required for video Blasts."
+          format: binary
+          type: string
+        file:
+          description: "One shared upload, required for file Blasts."
+          format: binary
+          type: string
+      required:
+      - recipients_csv
+      type: object
+    BlastPreview:
+      example:
+        sender_ref: sender_ref
+        total: 2
+        valid: 2
+        invalid: 0
+        estimated_duration_seconds: 5
+        variables:
+        - phone
+        - name
+        - time
+        previews:
+        - phone: "12025550101"
+          message: "Hi Sam, your appointment is at 09:30."
+        - phone: "12025550101"
+          message: "Hi Sam, your appointment is at 09:30."
+        - phone: "12025550101"
+          message: "Hi Sam, your appointment is at 09:30."
+        errors:
+        - row: 2
+          message: invalid phone number
+        - row: 2
+          message: invalid phone number
+        - row: 2
+          message: invalid phone number
+        - row: 2
+          message: invalid phone number
+        - row: 2
+          message: invalid phone number
+      properties:
+        sender_ref:
+          description: Opaque reference to the sending account in this slot. Only
+            a full preview on a paired slot returns it. It grants no access.
+          type: string
+        total:
+          example: 2
+          minimum: 0
+          type: integer
+        valid:
+          example: 2
+          minimum: 0
+          type: integer
+        invalid:
+          example: 0
+          minimum: 0
+          type: integer
+        estimated_duration_seconds:
+          description: |
+            Minimum estimate from intervals alone, calculated as
+            `max(0, valid - 1) * interval_seconds`.
+          example: 5
+          minimum: 0
+          type: integer
+        variables:
+          description: "CSV headers available as template variables, including phone."
+          example:
+          - phone
+          - name
+          - time
+          items:
+            type: string
+          type: array
+        previews:
+          description: Rendered messages for the first valid rows. Empty for a CSV-only
+            preview.
+          items:
+            $ref: "#/components/schemas/BlastPreview_previews_inner"
+          maxItems: 3
+          type: array
+        errors:
+          description: First 20 row errors. All invalid rows count toward `invalid`.
+          items:
+            $ref: "#/components/schemas/BlastPreview_errors_inner"
+          maxItems: 20
+          type: array
+      required:
+      - errors
+      - estimated_duration_seconds
+      - invalid
+      - previews
+      - total
+      - valid
+      - variables
+      type: object
+    BlastPreviewResponse:
+      allOf:
+      - $ref: "#/components/schemas/BlastSuccess"
+      - properties:
+          results:
+            $ref: "#/components/schemas/BlastPreview"
+        required:
+        - results
+        type: object
+      example:
+        code: SUCCESS
+        message: message
+        results:
+          sender_ref: sender_ref
+          total: 2
+          valid: 2
+          invalid: 0
+          estimated_duration_seconds: 5
+          variables:
+          - phone
+          - name
+          - time
+          previews:
+          - phone: "12025550101"
+            message: "Hi Sam, your appointment is at 09:30."
+          - phone: "12025550101"
+            message: "Hi Sam, your appointment is at 09:30."
+          - phone: "12025550101"
+            message: "Hi Sam, your appointment is at 09:30."
+          errors:
+          - row: 2
+            message: invalid phone number
+          - row: 2
+            message: invalid phone number
+          - row: 2
+            message: invalid phone number
+          - row: 2
+            message: invalid phone number
+          - row: 2
+            message: invalid phone number
+    BlastStatus:
+      description: A completed Blast can include failed or unknown recipient outcomes.
+      enum:
+      - queued
+      - running
+      - paused
+      - completed
+      - cancelled
+      type: string
+      x-enum-varnames:
+      - BLAST_QUEUED
+      - BLAST_RUNNING
+      - BLAST_PAUSED
+      - BLAST_COMPLETED
+      - BLAST_CANCELLED
+    BlastRecipientStatus:
+      description: |
+        `sent` means the WhatsApp server acknowledged the send. `unknown` means
+        the outcome could not be confirmed. Unknown rows are never resent
+        automatically.
+      enum:
+      - pending
+      - sending
+      - sent
+      - failed
+      - unknown
+      - cancelled
+      type: string
+      x-enum-varnames:
+      - RECIPIENT_PENDING
+      - RECIPIENT_SENDING
+      - RECIPIENT_SENT
+      - RECIPIENT_FAILED
+      - RECIPIENT_UNKNOWN
+      - RECIPIENT_CANCELLED
+    BlastSummary:
+      example:
+        id: 18df7328-9209-46d1-8bf5-220cb1312098
+        name: Sample appointment reminders
+        message_type: text
+        interval_seconds: 5
+        scheduled_at: 2027-01-15T02:00:00Z
+        created_at: 2027-01-12T03:00:00Z
+        updated_at: 2027-01-12T03:00:00Z
+        status: queued
+        total: 2
+        pending: 2
+        sending: 0
+        sent: 0
+        failed: 0
+        unknown: 0
+        cancelled: 0
+        last_error: last_error
+      properties:
+        id:
+          example: 18df7328-9209-46d1-8bf5-220cb1312098
+          type: string
+        name:
+          example: Sample appointment reminders
+          type: string
+        message_type:
+          enum:
+          - text
+          - image
+          - video
+          - file
+          example: text
+          type: string
+        interval_seconds:
+          example: 5
+          maximum: 60
+          minimum: 2
+          type: integer
+        scheduled_at:
+          description: "Scheduled start time, or creation time when queued to send\
+            \ now."
+          example: 2027-01-15T02:00:00Z
+          format: date-time
+          type: string
+        created_at:
+          example: 2027-01-12T03:00:00Z
+          format: date-time
+          type: string
+        updated_at:
+          example: 2027-01-12T03:00:00Z
+          format: date-time
+          type: string
+        status:
+          $ref: "#/components/schemas/BlastStatus"
+        total:
+          example: 2
+          minimum: 0
+          type: integer
+        pending:
+          example: 2
+          minimum: 0
+          type: integer
+        sending:
+          example: 0
+          minimum: 0
+          type: integer
+        sent:
+          example: 0
+          minimum: 0
+          type: integer
+        failed:
+          example: 0
+          minimum: 0
+          type: integer
+        unknown:
+          example: 0
+          minimum: 0
+          type: integer
+        cancelled:
+          example: 0
+          minimum: 0
+          type: integer
+        last_error:
+          description: "Most recent error associated with the Blast, when present."
+          type: string
+      required:
+      - cancelled
+      - created_at
+      - failed
+      - id
+      - interval_seconds
+      - message_type
+      - name
+      - pending
+      - scheduled_at
+      - sending
+      - sent
+      - status
+      - total
+      - unknown
+      - updated_at
+      type: object
+    BlastRecipient:
+      example:
+        row: 2
+        phone: "12025550101"
+        message: "Hi Sam, your appointment is at 09:30."
+        status: pending
+        message_id: message_id
+        last_error: last_error
+        sent_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        row:
+          description: The physical CSV line where the row starts.
+          example: 2
+          minimum: 1
+          type: integer
+        phone:
+          description: International phone number normalized to digits.
+          example: "12025550101"
+          type: string
+        message:
+          description: Rendered message or caption.
+          example: "Hi Sam, your appointment is at 09:30."
+          type: string
+        status:
+          $ref: "#/components/schemas/BlastRecipientStatus"
+        message_id:
+          description: "WhatsApp message ID, when available."
+          type: string
+        last_error:
+          description: "Most recent recipient error, when present."
+          type: string
+        sent_at:
+          description: UTC time on the GOWA server when the send finished with a WhatsApp
+            acknowledgement. Only present for `sent` rows. Delivery and read receipts
+            are separate.
+          format: date-time
+          type: string
+      required:
+      - message
+      - phone
+      - row
+      - status
+      type: object
+    BlastPagination:
+      example:
+        total: 2
+        limit: 25
+        offset: 0
+      properties:
+        total:
+          description: Number of matching results across all pages.
+          example: 2
+          format: int64
+          minimum: 0
+          type: integer
+        limit:
+          example: 25
+          maximum: 1000
+          minimum: 1
+          type: integer
+        offset:
+          example: 0
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - limit
+      - offset
+      - total
+      type: object
+    BlastSuccess:
+      properties:
+        code:
+          enum:
+          - SUCCESS
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+      type: object
+    BlastSummaryResponse:
+      allOf:
+      - $ref: "#/components/schemas/BlastSuccess"
+      - properties:
+          results:
+            $ref: "#/components/schemas/BlastSummary"
+        required:
+        - results
+        type: object
+      example:
+        code: SUCCESS
+        message: message
+        results:
+          id: 18df7328-9209-46d1-8bf5-220cb1312098
+          name: Sample appointment reminders
+          message_type: text
+          interval_seconds: 5
+          scheduled_at: 2027-01-15T02:00:00Z
+          created_at: 2027-01-12T03:00:00Z
+          updated_at: 2027-01-12T03:00:00Z
+          status: queued
+          total: 2
+          pending: 2
+          sending: 0
+          sent: 0
+          failed: 0
+          unknown: 0
+          cancelled: 0
+          last_error: last_error
+    BlastListResponse:
+      allOf:
+      - $ref: "#/components/schemas/BlastSuccess"
+      - properties:
+          results:
+            $ref: "#/components/schemas/BlastListResponse_allOf_results"
+        required:
+        - results
+        type: object
+      example:
+        code: SUCCESS
+        message: message
+        results:
+          data:
+          - id: 18df7328-9209-46d1-8bf5-220cb1312098
+            name: Sample appointment reminders
+            message_type: text
+            interval_seconds: 5
+            scheduled_at: 2027-01-15T02:00:00Z
+            created_at: 2027-01-12T03:00:00Z
+            updated_at: 2027-01-12T03:00:00Z
+            status: queued
+            total: 2
+            pending: 2
+            sending: 0
+            sent: 0
+            failed: 0
+            unknown: 0
+            cancelled: 0
+            last_error: last_error
+          - id: 18df7328-9209-46d1-8bf5-220cb1312098
+            name: Sample appointment reminders
+            message_type: text
+            interval_seconds: 5
+            scheduled_at: 2027-01-15T02:00:00Z
+            created_at: 2027-01-12T03:00:00Z
+            updated_at: 2027-01-12T03:00:00Z
+            status: queued
+            total: 2
+            pending: 2
+            sending: 0
+            sent: 0
+            failed: 0
+            unknown: 0
+            cancelled: 0
+            last_error: last_error
+          pagination:
+            total: 2
+            limit: 25
+            offset: 0
+    BlastRecipientListResponse:
+      allOf:
+      - $ref: "#/components/schemas/BlastSuccess"
+      - properties:
+          results:
+            $ref: "#/components/schemas/BlastRecipientListResponse_allOf_results"
+        required:
+        - results
+        type: object
+      example:
+        code: SUCCESS
+        message: message
+        results:
+          data:
+          - row: 2
+            phone: "12025550101"
+            message: "Hi Sam, your appointment is at 09:30."
+            status: pending
+            message_id: message_id
+            last_error: last_error
+            sent_at: 2000-01-23T04:56:07.000+00:00
+          - row: 2
+            phone: "12025550101"
+            message: "Hi Sam, your appointment is at 09:30."
+            status: pending
+            message_id: message_id
+            last_error: last_error
+            sent_at: 2000-01-23T04:56:07.000+00:00
+          pagination:
+            total: 2
+            limit: 25
+            offset: 0
+    BlastValidationError:
+      example:
+        code: VALIDATION_ERROR
+        message: "cannot start blast: 1 valid, 1 invalid recipients. Check the CSV\
+          \ preview"
+      properties:
+        code:
+          enum:
+          - VALIDATION_ERROR
+          - DEVICE_ID_REQUIRED
+          - INVALID_IDEMPOTENCY_KEY
+          example: VALIDATION_ERROR
+          type: string
+        message:
+          example: "cannot start blast: 1 valid, 1 invalid recipients. Check the CSV\
+            \ preview"
+          type: string
+      required:
+      - code
+      - message
+      type: object
+    BlastConflictError:
+      example:
+        code: DEVICE_NOT_READY
+        message: message
+      properties:
+        code:
+          enum:
+          - DEVICE_NOT_READY
+          - IDEMPOTENCY_KEY_REUSED
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+      type: object
     ScheduleOptions:
       description: |
+        After conversion to UTC, the year of `scheduled_at` and `end_at` must not exceed 9999.
         Optional fields that schedule the message instead of sending it now. Set
         `scheduled_at` to schedule; without it the message is sent immediately.
         A background worker sends it at the scheduled time, retrying while the
@@ -6920,7 +8803,7 @@ components:
           description: "RFC3339 time of the first send. Must be in the future. The\
             \ first send always happens at this time, even if it falls outside `weekdays`\
             \ or `day_of_month`; those set the repeats that follow."
-          example: 2026-10-01T09:00:00+07:00
+          example: 2027-10-01T09:00:00+07:00
           format: date-time
           type: string
         timezone:
@@ -6960,7 +8843,7 @@ components:
         end_at:
           description: Recurring only. No sends happen after this time; must be after
             scheduled_at.
-          example: 2026-12-31T23:59:59+07:00
+          example: 2027-12-31T23:59:59+07:00
           format: date-time
           type: string
         occurrence_limit:
@@ -6976,8 +8859,8 @@ components:
         phone: 6289685028129@s.whatsapp.net
         summary: selamat pagi
         status: active
-        scheduled_at: 2026-10-01T02:00:00Z
-        next_run_at: 2026-10-01T02:00:00Z
+        scheduled_at: 2027-10-01T02:00:00Z
+        next_run_at: 2027-10-01T02:00:00Z
         timezone: Asia/Jakarta
         recurrence: once
         weekdays:
@@ -7038,12 +8921,12 @@ components:
           example: active
           type: string
         scheduled_at:
-          example: 2026-10-01T02:00:00Z
+          example: 2027-10-01T02:00:00Z
           format: date-time
           type: string
         next_run_at:
           description: Omitted when no run is left
-          example: 2026-10-01T02:00:00Z
+          example: 2027-10-01T02:00:00Z
           format: date-time
           type: string
         timezone:
@@ -7109,8 +8992,8 @@ components:
           phone: 6289685028129@s.whatsapp.net
           summary: selamat pagi
           status: active
-          scheduled_at: 2026-10-01T02:00:00Z
-          next_run_at: 2026-10-01T02:00:00Z
+          scheduled_at: 2027-10-01T02:00:00Z
+          next_run_at: 2027-10-01T02:00:00Z
           timezone: Asia/Jakarta
           recurrence: once
           weekdays:
@@ -7148,8 +9031,8 @@ components:
             phone: 6289685028129@s.whatsapp.net
             summary: selamat pagi
             status: active
-            scheduled_at: 2026-10-01T02:00:00Z
-            next_run_at: 2026-10-01T02:00:00Z
+            scheduled_at: 2027-10-01T02:00:00Z
+            next_run_at: 2027-10-01T02:00:00Z
             timezone: Asia/Jakarta
             recurrence: once
             weekdays:
@@ -7171,8 +9054,8 @@ components:
             phone: 6289685028129@s.whatsapp.net
             summary: selamat pagi
             status: active
-            scheduled_at: 2026-10-01T02:00:00Z
-            next_run_at: 2026-10-01T02:00:00Z
+            scheduled_at: 2027-10-01T02:00:00Z
+            next_run_at: 2027-10-01T02:00:00Z
             timezone: Asia/Jakarta
             recurrence: once
             weekdays:
@@ -7214,12 +9097,14 @@ components:
             display_name: John Doe
             state: logged_in
             jid: 628123456789@s.whatsapp.net
+            sender_ref: sender_ref
             created_at: 2024-01-01T00:00:00Z
           - id: my-device-id
             phone_number: "628123456789"
             display_name: John Doe
             state: logged_in
             jid: 628123456789@s.whatsapp.net
+            sender_ref: sender_ref
             created_at: 2024-01-01T00:00:00Z
           pagination:
             limit: 25
@@ -7292,6 +9177,7 @@ components:
           display_name: John Doe
           state: logged_in
           jid: 628123456789@s.whatsapp.net
+          sender_ref: sender_ref
           created_at: 2024-01-01T00:00:00Z
       properties:
         code:
@@ -7364,6 +9250,7 @@ components:
         display_name: John Doe
         state: logged_in
         jid: 628123456789@s.whatsapp.net
+        sender_ref: sender_ref
         created_at: 2024-01-01T00:00:00Z
       properties:
         id:
@@ -7386,7 +9273,14 @@ components:
         jid:
           example: 628123456789@s.whatsapp.net
           type: string
+        sender_ref:
+          description: |
+            Opaque reference to the confirmed sending account in this slot.
+            Matches the full Blast preview and survives restarts. Omitted when
+            the sender is unconfirmed. Deleting the slot invalidates the reference.
+          type: string
         created_at:
+          description: "Slot creation time, preserved across server restarts."
           example: 2024-01-01T00:00:00Z
           format: date-time
           type: string
@@ -9388,7 +11282,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.2.0
+        version: v10.3.0
         session_store: sqlite
         devices:
           total: 5
@@ -9416,7 +11310,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.2.0
+          example: v10.3.0
           type: string
         session_store:
           enum:
@@ -9433,7 +11327,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.2.0
+          version: v10.3.0
           session_store: sqlite
           devices:
             total: 5
@@ -9498,7 +11392,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.2.0
+        version: v10.3.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -9506,6 +11400,7 @@ components:
         max_video_size: 100000000
         max_image_size: 20000000
         chatwoot_enabled: true
+        blast_sends: true
         scheduled_sends: true
         device_proxy: true
         login_code_body: true
@@ -9519,7 +11414,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.2.0
+          example: v10.3.0
           type: string
         os:
           example: GOWA
@@ -9550,6 +11445,11 @@ components:
           type: integer
         chatwoot_enabled:
           description: Whether Chatwoot integration routes are registered
+          type: boolean
+        blast_sends:
+          description: Whether the REST Blast endpoints are available. Use this to
+            enable Blast in the dashboard.
+          example: true
           type: boolean
         scheduled_sends:
           description: Whether send endpoints accept schedule fields and the /send/schedules
@@ -9584,7 +11484,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.2.0
+          version: v10.3.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -9592,6 +11492,7 @@ components:
           max_video_size: 100000000
           max_image_size: 20000000
           chatwoot_enabled: true
+          blast_sends: true
           scheduled_sends: true
           device_proxy: true
           login_code_body: true
@@ -11323,8 +13224,8 @@ components:
         message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
         status: <feature> success ....
         schedule_id: 0b5c3a8e-7f5d-4d6f-9d1e-2f8c1a7b9e10
-        scheduled_at: 2026-10-01T02:00:00Z
-        next_run_at: 2026-10-01T02:00:00Z
+        scheduled_at: 2027-10-01T02:00:00Z
+        next_run_at: 2027-10-01T02:00:00Z
       properties:
         message_id:
           description: Omitted for scheduled sends
@@ -11339,14 +13240,128 @@ components:
           type: string
         scheduled_at:
           description: Scheduled sends only. The first send time.
-          example: 2026-10-01T02:00:00Z
+          example: 2027-10-01T02:00:00Z
           format: date-time
           type: string
         next_run_at:
           description: Scheduled sends only. When the worker sends next.
-          example: 2026-10-01T02:00:00Z
+          example: 2027-10-01T02:00:00Z
           format: date-time
           type: string
+      type: object
+    BlastPreview_previews_inner:
+      example:
+        phone: "12025550101"
+        message: "Hi Sam, your appointment is at 09:30."
+      properties:
+        phone:
+          example: "12025550101"
+          type: string
+        message:
+          example: "Hi Sam, your appointment is at 09:30."
+          type: string
+      required:
+      - message
+      - phone
+      type: object
+    BlastPreview_errors_inner:
+      example:
+        row: 2
+        message: invalid phone number
+      properties:
+        row:
+          description: The physical CSV line where the row starts.
+          example: 2
+          minimum: 1
+          type: integer
+        message:
+          example: invalid phone number
+          type: string
+      required:
+      - message
+      - row
+      type: object
+    BlastListResponse_allOf_results:
+      example:
+        data:
+        - id: 18df7328-9209-46d1-8bf5-220cb1312098
+          name: Sample appointment reminders
+          message_type: text
+          interval_seconds: 5
+          scheduled_at: 2027-01-15T02:00:00Z
+          created_at: 2027-01-12T03:00:00Z
+          updated_at: 2027-01-12T03:00:00Z
+          status: queued
+          total: 2
+          pending: 2
+          sending: 0
+          sent: 0
+          failed: 0
+          unknown: 0
+          cancelled: 0
+          last_error: last_error
+        - id: 18df7328-9209-46d1-8bf5-220cb1312098
+          name: Sample appointment reminders
+          message_type: text
+          interval_seconds: 5
+          scheduled_at: 2027-01-15T02:00:00Z
+          created_at: 2027-01-12T03:00:00Z
+          updated_at: 2027-01-12T03:00:00Z
+          status: queued
+          total: 2
+          pending: 2
+          sending: 0
+          sent: 0
+          failed: 0
+          unknown: 0
+          cancelled: 0
+          last_error: last_error
+        pagination:
+          total: 2
+          limit: 25
+          offset: 0
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/BlastSummary"
+          type: array
+        pagination:
+          $ref: "#/components/schemas/BlastPagination"
+      required:
+      - data
+      - pagination
+      type: object
+    BlastRecipientListResponse_allOf_results:
+      example:
+        data:
+        - row: 2
+          phone: "12025550101"
+          message: "Hi Sam, your appointment is at 09:30."
+          status: pending
+          message_id: message_id
+          last_error: last_error
+          sent_at: 2000-01-23T04:56:07.000+00:00
+        - row: 2
+          phone: "12025550101"
+          message: "Hi Sam, your appointment is at 09:30."
+          status: pending
+          message_id: message_id
+          last_error: last_error
+          sent_at: 2000-01-23T04:56:07.000+00:00
+        pagination:
+          total: 2
+          limit: 25
+          offset: 0
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/BlastRecipient"
+          type: array
+        pagination:
+          $ref: "#/components/schemas/BlastPagination"
+      required:
+      - data
+      - pagination
       type: object
     ScheduleListResponse_results:
       example:
@@ -11356,8 +13371,8 @@ components:
           phone: 6289685028129@s.whatsapp.net
           summary: selamat pagi
           status: active
-          scheduled_at: 2026-10-01T02:00:00Z
-          next_run_at: 2026-10-01T02:00:00Z
+          scheduled_at: 2027-10-01T02:00:00Z
+          next_run_at: 2027-10-01T02:00:00Z
           timezone: Asia/Jakarta
           recurrence: once
           weekdays:
@@ -11379,8 +13394,8 @@ components:
           phone: 6289685028129@s.whatsapp.net
           summary: selamat pagi
           status: active
-          scheduled_at: 2026-10-01T02:00:00Z
-          next_run_at: 2026-10-01T02:00:00Z
+          scheduled_at: 2027-10-01T02:00:00Z
+          next_run_at: 2027-10-01T02:00:00Z
           timezone: Asia/Jakarta
           recurrence: once
           weekdays:
@@ -11420,12 +13435,14 @@ components:
           display_name: John Doe
           state: logged_in
           jid: 628123456789@s.whatsapp.net
+          sender_ref: sender_ref
           created_at: 2024-01-01T00:00:00Z
         - id: my-device-id
           phone_number: "628123456789"
           display_name: John Doe
           state: logged_in
           jid: 628123456789@s.whatsapp.net
+          sender_ref: sender_ref
           created_at: 2024-01-01T00:00:00Z
         pagination:
           limit: 25

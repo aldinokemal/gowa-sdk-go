@@ -1,3 +1,3 @@
-GOWA tag: v10.2.0
-GOWA commit: dda4ef2c69873e674444544c77573e9e5b25eaf4
-OpenAPI version: 10.2.0
+GOWA tag: v10.3.0
+GOWA commit: ba7fad1df2909254ca9e81fc891a0e0ac8c9a5ae
+OpenAPI version: 10.3.0

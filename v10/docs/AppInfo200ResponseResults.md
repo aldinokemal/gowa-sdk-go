@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **MaxVideoSize** | Pointer to **int64** | Max video upload size in bytes | [optional] 
 **MaxImageSize** | Pointer to **int64** | Max image upload size in bytes | [optional] 
 **ChatwootEnabled** | Pointer to **bool** | Whether Chatwoot integration routes are registered | [optional] 
+**BlastSends** | Pointer to **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional] 
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
@@ -238,6 +239,31 @@ SetChatwootEnabled sets ChatwootEnabled field to given value.
 `func (o *AppInfo200ResponseResults) HasChatwootEnabled() bool`
 
 HasChatwootEnabled returns a boolean if a field has been set.
+
+### GetBlastSends
+
+`func (o *AppInfo200ResponseResults) GetBlastSends() bool`
+
+GetBlastSends returns the BlastSends field if non-nil, zero value otherwise.
+
+### GetBlastSendsOk
+
+`func (o *AppInfo200ResponseResults) GetBlastSendsOk() (*bool, bool)`
+
+GetBlastSendsOk returns a tuple with the BlastSends field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBlastSends
+
+`func (o *AppInfo200ResponseResults) SetBlastSends(v bool)`
+
+SetBlastSends sets BlastSends field to given value.
+
+### HasBlastSends
+
+`func (o *AppInfo200ResponseResults) HasBlastSends() bool`
+
+HasBlastSends returns a boolean if a field has been set.
 
 ### GetScheduledSends
 

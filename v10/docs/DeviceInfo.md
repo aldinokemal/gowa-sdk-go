@@ -9,7 +9,8 @@ Name | Type | Description | Notes
 **DisplayName** | Pointer to **string** |  | [optional] 
 **State** | Pointer to **string** |  | [optional] 
 **Jid** | Pointer to **string** |  | [optional] 
-**CreatedAt** | Pointer to **time.Time** |  | [optional] 
+**SenderRef** | Pointer to **string** | Opaque reference to the confirmed sending account in this slot. Matches the full Blast preview and survives restarts. Omitted when the sender is unconfirmed. Deleting the slot invalidates the reference.  | [optional] 
+**CreatedAt** | Pointer to **time.Time** | Slot creation time, preserved across server restarts. | [optional] 
 
 ## Methods
 
@@ -154,6 +155,31 @@ SetJid sets Jid field to given value.
 `func (o *DeviceInfo) HasJid() bool`
 
 HasJid returns a boolean if a field has been set.
+
+### GetSenderRef
+
+`func (o *DeviceInfo) GetSenderRef() string`
+
+GetSenderRef returns the SenderRef field if non-nil, zero value otherwise.
+
+### GetSenderRefOk
+
+`func (o *DeviceInfo) GetSenderRefOk() (*string, bool)`
+
+GetSenderRefOk returns a tuple with the SenderRef field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSenderRef
+
+`func (o *DeviceInfo) SetSenderRef(v string)`
+
+SetSenderRef sets SenderRef field to given value.
+
+### HasSenderRef
+
+`func (o *DeviceInfo) HasSenderRef() bool`
+
+HasSenderRef returns a boolean if a field has been set.
 
 ### GetCreatedAt
 
