@@ -7,7 +7,17 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
-For new SDK releases, pick the tag matching your server's OpenAPI `info.version`.
+For GOWA v10.3.0, install the Go SDK patch for OpenAPI 10.3.0.
+
+```sh
+go get github.com/aldinokemal/gowa-sdk-go/v10@v10.3.1
+```
+
+Go SDK v10.3.1 sends the correct MIME type for Blast images and videos.
+The original v10.3.0 client sends these files as `application/octet-stream`,
+which the server rejects.
+
+For other releases, select the SDK matching your server's OpenAPI `info.version`.
 For v10.2 use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.2.0`.
 For the legacy GOWA v9.11.0 package:
 
@@ -74,6 +84,10 @@ GOWA release with an OpenAPI version already covered by the SDK skips publishing
 The current v9 SDK is synced to the root of the `v9` branch. Other major
 versions use their versioned directories. `GOWA-SOURCE.txt` records the original
 GOWA tag and commit.
+
+To reproduce the Go-only v10.3.1 patch, run the generator with
+`TAG=v10.3.0`, `GOWA_TAG=v10.3.0` and `SDK_VERSION=10.3.1`.
+The next changed OpenAPI contract must use an unused version above 10.3.1.
 
 The published v10.2.0 module includes the voice API from [GOWA v10.2.0](https://github.com/aldinokemal/go-whatsapp-web-multidevice/commit/dda4ef2c69873e674444544c77573e9e5b25eaf4).
 Its source marker, some generated comments and the default User-Agent still say

@@ -396,7 +396,7 @@ func (c *APIClient) prepareRequest(
 		for _, formFile := range formFiles {
 			if len(formFile.fileBytes) > 0 && formFile.fileName != "" {
 				w.Boundary()
-				part, err := w.CreateFormFile(formFile.formFileName, filepath.Base(formFile.fileName))
+				part, err := createUploadPart(w, path, formFile)
 				if err != nil {
 						return nil, err
 				}

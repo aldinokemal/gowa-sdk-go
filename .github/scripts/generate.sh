@@ -5,6 +5,18 @@ upstream=$1
 jar=$2
 module_dir=$3
 module_path="github.com/$GITHUB_REPOSITORY/$MAJOR"
+# An SDK-only patch keeps the original OpenAPI version in GOWA-SOURCE.txt.
+package_version=${SDK_VERSION:-${TAG#v}}
+
+# GitHub-hosted runners may not include ripgrep. Treat a failed feature
+# check as an error unless grep confirmed the pattern was absent.
+has_feature() {
+  grep -Fq -- "$@" || {
+    local status=$?
+    if [[ "$status" -ne 1 ]]; then exit "$status"; fi
+    return 1
+  }
+}
 
 generated=$(mktemp -d)
 trap 'rm -rf "$generated"' EXIT
@@ -13,7 +25,7 @@ java -jar "$jar" generate -i "$upstream/docs/openapi.yaml" -g go -o "$generated"
   --git-host github.com \
   --git-user-id "${GITHUB_REPOSITORY%%/*}" \
   --git-repo-id "${GITHUB_REPOSITORY#*/}/$MAJOR" \
-  --additional-properties "packageName=SdkWhatsappWebMultiDevice,packageVersion=${TAG#v}" \
+  --additional-properties "packageName=SdkWhatsappWebMultiDevice,packageVersion=$package_version" \
   --global-property apiTests=false,modelTests=false
 
 # OpenAPI Generator serializes arrays in multipart bodies as CSV by default.
@@ -26,7 +38,7 @@ sed -i.bak '/func (a .* ControlCallMediaExecute(/,/^}/s|"multipart/form-data", "
 
 mkdir -p "$module_dir"
 # Gate on the server contract so a missing generated Blast operation fails the build.
-if rg -q '^  /send/blasts:' "$upstream/docs/openapi.yaml"; then
+if has_feature '  /send/blasts:' "$upstream/docs/openapi.yaml"; then
   # CreateFormFile always sends application/octet-stream, which GOWA rejects
   # for image and video parts. Apply the helper only to builds with Blast.
   sed -i.bak 's/w.CreateFormFile(formFile.formFileName, filepath.Base(formFile.fileName))/createUploadPart(w, path, formFile)/' "$generated/client.go"
@@ -37,11 +49,11 @@ cp -R "$generated"/api "$generated"/docs "$module_dir/"
 cp "$upstream/LICENCE.txt" "$module_dir/LICENSE"
 printf 'GOWA tag: %s\nGOWA commit: %s\nOpenAPI version: %s\n' "$GOWA_TAG" "$SOURCE_SHA" "${TAG#v}" > "$module_dir/GOWA-SOURCE.txt"
 
-if rg -q 'func \(r ApiControlCallMediaRequest\) Action\(' "$generated"/api_*.go; then
+if has_feature 'func (r ApiControlCallMediaRequest) Action(' "$generated"/api_*.go; then
   cp .github/scripts/voice_smoke_test.go "$module_dir/"
 fi
 # Earlier server tags predate recurring sends.
-if rg -q 'func \(r ApiSendAudioRequest\) Weekdays\(' "$generated/api_send.go"; then
+if has_feature 'func (r ApiSendAudioRequest) Weekdays(' "$generated/api_send.go"; then
   cp .github/scripts/release_smoke_test.go "$module_dir/"
 fi
 (
@@ -49,6 +61,6 @@ fi
   test "$(go list -m)" = "$module_path"
   go mod edit -toolchain="$(go env GOVERSION)"
   go mod tidy
-  go test ./...
+  go test -v ./...
 )
 rm -f "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go" "$module_dir/blast_smoke_test.go"
