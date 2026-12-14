@@ -25,6 +25,13 @@ sed -i.bak 's/\(parameterAddToHeaderOrQuery(localVarFormParams, "weekdays", r.we
 sed -i.bak '/func (a .* ControlCallMediaExecute(/,/^}/s|"multipart/form-data", "application/json"|"multipart/form-data"|' "$generated"/api_*.go
 
 mkdir -p "$module_dir"
+# Gate on the server contract so a missing generated Blast operation fails the build.
+if rg -q '^  /send/blasts:' "$upstream/docs/openapi.yaml"; then
+  # CreateFormFile always sends application/octet-stream, which GOWA rejects
+  # for image and video parts. Apply the helper only to builds with Blast.
+  sed -i.bak 's/w.CreateFormFile(formFile.formFileName, filepath.Base(formFile.fileName))/createUploadPart(w, path, formFile)/' "$generated/client.go"
+  cp .github/scripts/blast_multipart.go .github/scripts/blast_smoke_test.go "$module_dir/"
+fi
 cp "$generated"/*.go "$generated"/README.md "$generated"/go.mod "$module_dir/"
 cp -R "$generated"/api "$generated"/docs "$module_dir/"
 cp "$upstream/LICENCE.txt" "$module_dir/LICENSE"
@@ -36,10 +43,6 @@ fi
 # Earlier server tags predate recurring sends.
 if rg -q 'func \(r ApiSendAudioRequest\) Weekdays\(' "$generated/api_send.go"; then
   cp .github/scripts/release_smoke_test.go "$module_dir/"
-fi
-# Gate on the server contract so a missing generated Blast operation fails the build.
-if rg -q '^  /send/blasts:' "$upstream/docs/openapi.yaml"; then
-  cp .github/scripts/blast_smoke_test.go "$module_dir/"
 fi
 (
   cd "$module_dir"

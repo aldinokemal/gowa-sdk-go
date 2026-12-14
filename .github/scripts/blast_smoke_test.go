@@ -106,3 +106,61 @@ func TestReleaseBlastQueriesAndActions(t *testing.T) {
 		t.Fatalf("Blast requests = %q, want %q", got, want)
 	}
 }
+
+func TestReleaseBlastMediaParts(t *testing.T) {
+	open := func(name, contents string) *os.File {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), name)
+		if err := os.WriteFile(path, []byte(contents), 0600); err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	// Sniff an extensionless PNG and recognize an MKV despite the WebM signature.
+	cfg := NewConfiguration()
+	cfg.Servers[0].URL = "https://example.invalid/gowa"
+	want := map[string]string{
+		"recipients_csv": "text/csv", "image": "image/png",
+		"video": "video/x-matroska", "file": "application/octet-stream",
+	}
+	cfg.HTTPClient = &http.Client{Transport: releaseTransport(func(r *http.Request) (*http.Response, error) {
+		if err := r.ParseMultipartForm(1024); err != nil {
+			t.Fatal(err)
+		}
+		kind := r.FormValue("message_type")
+		for _, field := range []string{"recipients_csv", kind} {
+			files := r.MultipartForm.File[field]
+			if len(files) != 1 || files[0].Header.Get("Content-Type") != want[field] {
+				t.Errorf("%s expected one %s part of type %s", r.URL.Path, field, want[field])
+			}
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil
+	})}
+	send := NewAPIClient(cfg).SendAPI
+	ctx := context.Background()
+	for _, kind := range []string{"image", "video", "file"} {
+		const csv = "phone\n12025550100\n"
+		preview := send.PreviewBlast(ctx).Name("Media").MessageType(kind).RecipientsCsv(open("list.csv", csv))
+		create := send.CreateBlast(ctx).Name("Media").MessageType(kind).RecipientsCsv(open("list.csv", csv))
+		switch kind {
+		case "image":
+			const png = "\x89PNG\r\n\x1a\n"
+			preview, create = preview.Image(open("photo", png)), create.Image(open("photo", png))
+		case "video":
+			const mkv = "\x1a\x45\xdf\xa3"
+			preview, create = preview.Video(open("clip.MKV", mkv)), create.Video(open("clip.MKV", mkv))
+		case "file":
+			preview, create = preview.File(open("doc.txt", "fixture")), create.File(open("doc.txt", "fixture"))
+		}
+		if _, _, err := preview.Execute(); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := create.Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

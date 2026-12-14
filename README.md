@@ -20,9 +20,14 @@ go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 Clients generated from OpenAPI 10.3.0 expose `client.SendAPI.PreviewBlast(ctx)` and
 `client.SendAPI.CreateBlast(ctx)`. Check `blast_sends` in `/app/info` first. For column
 discovery, pass only the CSV and device header. Reopen the CSV for each request
-because the Go client closes uploaded files. After a full preview, verify the
-device's `sender_ref`, pass it to `SenderRef` on create and reuse the same
-`IdempotencyKey` only for identical retries on that device.
+because the Go client closes uploaded files. For image or video messages, attach
+the same media to preview and creation. Keep the `.mkv` or `.mp4` filename
+extension so the client can identify these containers reliably.
+
+After a full preview, match `sender_ref` with `GET /devices/{device_id}`.
+The default device list omits this field for compatibility. Pass it to `SenderRef`
+on create and reuse the same `IdempotencyKey` only for identical retries on
+that device.
 
 ## Voice calls in v10.2.0
 
