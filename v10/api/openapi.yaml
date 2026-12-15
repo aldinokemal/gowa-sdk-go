@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.3.0
+  version: 10.4.0
 servers:
 - url: http://localhost:3000
 security:
@@ -1185,6 +1185,18 @@ paths:
           format: int64
           minimum: 0
           type: integer
+        style: form
+      - description: |
+          Add each group's `participants` (`jid`, `phone_number`, `lid`, `is_admin`,
+          `is_super_admin`). They come from the same WhatsApp query, so this costs no
+          request per group. `display_name` is left out.
+        explode: true
+        in: query
+        name: participants
+        required: false
+        schema:
+          default: false
+          type: boolean
         style: form
       responses:
         "200":
@@ -6971,7 +6983,7 @@ paths:
     get:
       description: |
         Fetches one newsletter message directly from WhatsApp by server ID,
-        downloads its media to the server's statics directory, and returns the
+        saves its media to the configured local or S3 storage, and returns the
         saved file metadata and download URL. Supported media types are images,
         videos, video notes, audio, documents, and stickers.
       operationId: downloadNewsletterMessageMedia
@@ -8011,6 +8023,19 @@ components:
         name: Operations
         participant_count: 42
         created_at: 2000-01-23T04:56:07.000+00:00
+        participants:
+        - jid: 6289987391723@s.whatsapp.net
+          phone_number: "6289987391723"
+          lid: 12345@lid
+          display_name: Anonymous Member
+          is_admin: true
+          is_super_admin: false
+        - jid: 6289987391723@s.whatsapp.net
+          phone_number: "6289987391723"
+          lid: 12345@lid
+          display_name: Anonymous Member
+          is_admin: true
+          is_super_admin: false
       properties:
         jid:
           example: 120363416355796813@g.us
@@ -8025,6 +8050,11 @@ components:
         created_at:
           format: date-time
           type: string
+        participants:
+          description: Only with `participants=true`. Omits `display_name`.
+          items:
+            $ref: "#/components/schemas/GroupParticipantItem"
+          type: array
       required:
       - created_at
       - jid
@@ -8045,10 +8075,36 @@ components:
             name: Operations
             participant_count: 42
             created_at: 2000-01-23T04:56:07.000+00:00
+            participants:
+            - jid: 6289987391723@s.whatsapp.net
+              phone_number: "6289987391723"
+              lid: 12345@lid
+              display_name: Anonymous Member
+              is_admin: true
+              is_super_admin: false
+            - jid: 6289987391723@s.whatsapp.net
+              phone_number: "6289987391723"
+              lid: 12345@lid
+              display_name: Anonymous Member
+              is_admin: true
+              is_super_admin: false
           - jid: 120363416355796813@g.us
             name: Operations
             participant_count: 42
             created_at: 2000-01-23T04:56:07.000+00:00
+            participants:
+            - jid: 6289987391723@s.whatsapp.net
+              phone_number: "6289987391723"
+              lid: 12345@lid
+              display_name: Anonymous Member
+              is_admin: true
+              is_super_admin: false
+            - jid: 6289987391723@s.whatsapp.net
+              phone_number: "6289987391723"
+              lid: 12345@lid
+              display_name: Anonymous Member
+              is_admin: true
+              is_super_admin: false
       properties:
         code:
           example: SUCCESS
@@ -11282,7 +11338,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.3.0
+        version: v10.4.0
         session_store: sqlite
         devices:
           total: 5
@@ -11310,7 +11366,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.3.0
+          example: v10.4.0
           type: string
         session_store:
           enum:
@@ -11327,7 +11383,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.3.0
+          version: v10.4.0
           session_store: sqlite
           devices:
             total: 5
@@ -11392,7 +11448,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.3.0
+        version: v10.4.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -11414,7 +11470,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.3.0
+          example: v10.4.0
           type: string
         os:
           example: GOWA
@@ -11484,7 +11540,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.3.0
+          version: v10.4.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -12384,7 +12440,8 @@ components:
           example: audio.ogg
           type: string
         file_path:
-          description: Local server file path where the media was saved
+          description: Relative GOWA path under statics/media for local or S3 storage.
+            Use file_url to fetch the file.
           example: statics/media/6289685028129/2026-06-09/audio.ogg
           type: string
         file_url:
@@ -13038,10 +13095,36 @@ components:
           name: Operations
           participant_count: 42
           created_at: 2000-01-23T04:56:07.000+00:00
+          participants:
+          - jid: 6289987391723@s.whatsapp.net
+            phone_number: "6289987391723"
+            lid: 12345@lid
+            display_name: Anonymous Member
+            is_admin: true
+            is_super_admin: false
+          - jid: 6289987391723@s.whatsapp.net
+            phone_number: "6289987391723"
+            lid: 12345@lid
+            display_name: Anonymous Member
+            is_admin: true
+            is_super_admin: false
         - jid: 120363416355796813@g.us
           name: Operations
           participant_count: 42
           created_at: 2000-01-23T04:56:07.000+00:00
+          participants:
+          - jid: 6289987391723@s.whatsapp.net
+            phone_number: "6289987391723"
+            lid: 12345@lid
+            display_name: Anonymous Member
+            is_admin: true
+            is_super_admin: false
+          - jid: 6289987391723@s.whatsapp.net
+            phone_number: "6289987391723"
+            lid: 12345@lid
+            display_name: Anonymous Member
+            is_admin: true
+            is_super_admin: false
       properties:
         pagination:
           $ref: "#/components/schemas/OffsetPagination"
@@ -14222,7 +14305,8 @@ components:
           example: image.jpg
           type: string
         file_path:
-          description: Local server path where the downloaded media was saved
+          description: Relative GOWA path under statics/media for local or S3 storage.
+            Use file_url to fetch the file.
           example: statics/media/120363024512399999/2026-08-28/image.jpg
           type: string
         file_url:

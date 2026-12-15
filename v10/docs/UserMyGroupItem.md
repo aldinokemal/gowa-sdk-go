@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Name** | **string** |  | 
 **ParticipantCount** | **int32** |  | 
 **CreatedAt** | **time.Time** |  | 
+**Participants** | Pointer to [**[]GroupParticipantItem**](GroupParticipantItem.md) | Only with &#x60;participants&#x3D;true&#x60;. Omits &#x60;display_name&#x60;. | [optional] 
 
 ## Methods
 
@@ -107,6 +108,31 @@ and a boolean to check if the value has been set.
 
 SetCreatedAt sets CreatedAt field to given value.
 
+
+### GetParticipants
+
+`func (o *UserMyGroupItem) GetParticipants() []GroupParticipantItem`
+
+GetParticipants returns the Participants field if non-nil, zero value otherwise.
+
+### GetParticipantsOk
+
+`func (o *UserMyGroupItem) GetParticipantsOk() (*[]GroupParticipantItem, bool)`
+
+GetParticipantsOk returns a tuple with the Participants field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetParticipants
+
+`func (o *UserMyGroupItem) SetParticipants(v []GroupParticipantItem)`
+
+SetParticipants sets Participants field to given value.
+
+### HasParticipants
+
+`func (o *UserMyGroupItem) HasParticipants() bool`
+
+HasParticipants returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

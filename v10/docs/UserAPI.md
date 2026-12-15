@@ -704,7 +704,7 @@ Name | Type | Description  | Notes
 
 ## UserMyGroups
 
-> UserGroupResponse UserMyGroups(ctx).XDeviceId(xDeviceId).Search(search).Limit(limit).Offset(offset).Execute()
+> UserGroupResponse UserMyGroups(ctx).XDeviceId(xDeviceId).Search(search).Limit(limit).Offset(offset).Participants(participants).Execute()
 
 List joined groups
 
@@ -727,10 +727,11 @@ func main() {
 	search := "search_example" // string | Case-insensitive substring of the group name or JID. (optional)
 	limit := int32(56) // int32 | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards. (optional) (default to 0)
 	offset := int64(789) // int64 | Number of matching items to skip. (optional) (default to 0)
+	participants := true // bool | Add each group's `participants` (`jid`, `phone_number`, `lid`, `is_admin`, `is_super_admin`). They come from the same WhatsApp query, so this costs no request per group. `display_name` is left out.  (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.UserAPI.UserMyGroups(context.Background()).XDeviceId(xDeviceId).Search(search).Limit(limit).Offset(offset).Execute()
+	resp, r, err := apiClient.UserAPI.UserMyGroups(context.Background()).XDeviceId(xDeviceId).Search(search).Limit(limit).Offset(offset).Participants(participants).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `UserAPI.UserMyGroups``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -755,6 +756,7 @@ Name | Type | Description  | Notes
  **search** | **string** | Case-insensitive substring of the group name or JID. | 
  **limit** | **int32** | Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [default to 0]
  **offset** | **int64** | Number of matching items to skip. | [default to 0]
+ **participants** | **bool** | Add each group&#39;s &#x60;participants&#x60; (&#x60;jid&#x60;, &#x60;phone_number&#x60;, &#x60;lid&#x60;, &#x60;is_admin&#x60;, &#x60;is_super_admin&#x60;). They come from the same WhatsApp query, so this costs no request per group. &#x60;display_name&#x60; is left out.  | [default to false]
 
 ### Return type
 
