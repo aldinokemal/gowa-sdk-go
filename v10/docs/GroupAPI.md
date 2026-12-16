@@ -20,7 +20,9 @@ Method | HTTP request | Description
 [**RejectGroupParticipantRequest**](GroupAPI.md#RejectGroupParticipantRequest) | **Post** /group/participant-requests/reject | Reject participant request to join group
 [**RemoveParticipantFromGroup**](GroupAPI.md#RemoveParticipantFromGroup) | **Post** /group/participants/remove | Remove participants from group
 [**SetGroupAnnounce**](GroupAPI.md#SetGroupAnnounce) | **Post** /group/announce | Set group announce mode
+[**SetGroupJoinApproval**](GroupAPI.md#SetGroupJoinApproval) | **Post** /group/join-approval | Set group join approval
 [**SetGroupLocked**](GroupAPI.md#SetGroupLocked) | **Post** /group/locked | Set group locked status
+[**SetGroupMemberAddMode**](GroupAPI.md#SetGroupMemberAddMode) | **Post** /group/member-add-mode | Set group member add mode
 [**SetGroupName**](GroupAPI.md#SetGroupName) | **Post** /group/name | Set group name
 [**SetGroupPhoto**](GroupAPI.md#SetGroupPhoto) | **Post** /group/photo | Set group photo
 [**SetGroupTopic**](GroupAPI.md#SetGroupTopic) | **Post** /group/topic | Set group topic
@@ -1103,6 +1105,74 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## SetGroupJoinApproval
+
+> GenericResponse SetGroupJoinApproval(ctx).SetGroupJoinApprovalRequest(setGroupJoinApprovalRequest).XDeviceId(xDeviceId).Execute()
+
+Set group join approval
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	setGroupJoinApprovalRequest := *openapiclient.NewSetGroupJoinApprovalRequest("120363024512399999@g.us", true) // SetGroupJoinApprovalRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.GroupAPI.SetGroupJoinApproval(context.Background()).SetGroupJoinApprovalRequest(setGroupJoinApprovalRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `GroupAPI.SetGroupJoinApproval``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SetGroupJoinApproval`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `GroupAPI.SetGroupJoinApproval`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSetGroupJoinApprovalRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **setGroupJoinApprovalRequest** | [**SetGroupJoinApprovalRequest**](SetGroupJoinApprovalRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## SetGroupLocked
 
 > GenericResponse SetGroupLocked(ctx).XDeviceId(xDeviceId).SetGroupLockedRequest(setGroupLockedRequest).Execute()
@@ -1152,6 +1222,74 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
  **setGroupLockedRequest** | [**SetGroupLockedRequest**](SetGroupLockedRequest.md) |  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SetGroupMemberAddMode
+
+> GenericResponse SetGroupMemberAddMode(ctx).SetGroupMemberAddModeRequest(setGroupMemberAddModeRequest).XDeviceId(xDeviceId).Execute()
+
+Set group member add mode
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	setGroupMemberAddModeRequest := *openapiclient.NewSetGroupMemberAddModeRequest("120363024512399999@g.us", "admin_add") // SetGroupMemberAddModeRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.GroupAPI.SetGroupMemberAddMode(context.Background()).SetGroupMemberAddModeRequest(setGroupMemberAddModeRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `GroupAPI.SetGroupMemberAddMode``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SetGroupMemberAddMode`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `GroupAPI.SetGroupMemberAddMode`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSetGroupMemberAddModeRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **setGroupMemberAddModeRequest** | [**SetGroupMemberAddModeRequest**](SetGroupMemberAddModeRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
 
 ### Return type
 

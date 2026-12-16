@@ -12,6 +12,12 @@ Name | Type | Description | Notes
 **MaxVideoSize** | Pointer to **int64** | Max video upload size in bytes | [optional] 
 **MaxImageSize** | Pointer to **int64** | Max image upload size in bytes | [optional] 
 **ChatwootEnabled** | Pointer to **bool** | Whether Chatwoot integration routes are registered | [optional] 
+**ProfileAbout** | Pointer to **bool** | Supports editing profile About text. | [optional] 
+**GroupMembershipSettings** | Pointer to **bool** | Supports member add mode and join approval changes. | [optional] 
+**PollVote** | Pointer to **bool** | Supports voting on stored polls. | [optional] 
+**DeleteChat** | Pointer to **bool** | Supports deleting a chat and its local history. | [optional] 
+**StatusStyling** | Pointer to **bool** | Supports colors and fonts for text statuses. | [optional] 
+**CustomLinkPreview** | Pointer to **bool** | Supports custom titles, descriptions and thumbnail URLs. | [optional] 
 **BlastSends** | Pointer to **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional] 
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
@@ -239,6 +245,156 @@ SetChatwootEnabled sets ChatwootEnabled field to given value.
 `func (o *AppInfo200ResponseResults) HasChatwootEnabled() bool`
 
 HasChatwootEnabled returns a boolean if a field has been set.
+
+### GetProfileAbout
+
+`func (o *AppInfo200ResponseResults) GetProfileAbout() bool`
+
+GetProfileAbout returns the ProfileAbout field if non-nil, zero value otherwise.
+
+### GetProfileAboutOk
+
+`func (o *AppInfo200ResponseResults) GetProfileAboutOk() (*bool, bool)`
+
+GetProfileAboutOk returns a tuple with the ProfileAbout field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetProfileAbout
+
+`func (o *AppInfo200ResponseResults) SetProfileAbout(v bool)`
+
+SetProfileAbout sets ProfileAbout field to given value.
+
+### HasProfileAbout
+
+`func (o *AppInfo200ResponseResults) HasProfileAbout() bool`
+
+HasProfileAbout returns a boolean if a field has been set.
+
+### GetGroupMembershipSettings
+
+`func (o *AppInfo200ResponseResults) GetGroupMembershipSettings() bool`
+
+GetGroupMembershipSettings returns the GroupMembershipSettings field if non-nil, zero value otherwise.
+
+### GetGroupMembershipSettingsOk
+
+`func (o *AppInfo200ResponseResults) GetGroupMembershipSettingsOk() (*bool, bool)`
+
+GetGroupMembershipSettingsOk returns a tuple with the GroupMembershipSettings field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGroupMembershipSettings
+
+`func (o *AppInfo200ResponseResults) SetGroupMembershipSettings(v bool)`
+
+SetGroupMembershipSettings sets GroupMembershipSettings field to given value.
+
+### HasGroupMembershipSettings
+
+`func (o *AppInfo200ResponseResults) HasGroupMembershipSettings() bool`
+
+HasGroupMembershipSettings returns a boolean if a field has been set.
+
+### GetPollVote
+
+`func (o *AppInfo200ResponseResults) GetPollVote() bool`
+
+GetPollVote returns the PollVote field if non-nil, zero value otherwise.
+
+### GetPollVoteOk
+
+`func (o *AppInfo200ResponseResults) GetPollVoteOk() (*bool, bool)`
+
+GetPollVoteOk returns a tuple with the PollVote field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPollVote
+
+`func (o *AppInfo200ResponseResults) SetPollVote(v bool)`
+
+SetPollVote sets PollVote field to given value.
+
+### HasPollVote
+
+`func (o *AppInfo200ResponseResults) HasPollVote() bool`
+
+HasPollVote returns a boolean if a field has been set.
+
+### GetDeleteChat
+
+`func (o *AppInfo200ResponseResults) GetDeleteChat() bool`
+
+GetDeleteChat returns the DeleteChat field if non-nil, zero value otherwise.
+
+### GetDeleteChatOk
+
+`func (o *AppInfo200ResponseResults) GetDeleteChatOk() (*bool, bool)`
+
+GetDeleteChatOk returns a tuple with the DeleteChat field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDeleteChat
+
+`func (o *AppInfo200ResponseResults) SetDeleteChat(v bool)`
+
+SetDeleteChat sets DeleteChat field to given value.
+
+### HasDeleteChat
+
+`func (o *AppInfo200ResponseResults) HasDeleteChat() bool`
+
+HasDeleteChat returns a boolean if a field has been set.
+
+### GetStatusStyling
+
+`func (o *AppInfo200ResponseResults) GetStatusStyling() bool`
+
+GetStatusStyling returns the StatusStyling field if non-nil, zero value otherwise.
+
+### GetStatusStylingOk
+
+`func (o *AppInfo200ResponseResults) GetStatusStylingOk() (*bool, bool)`
+
+GetStatusStylingOk returns a tuple with the StatusStyling field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStatusStyling
+
+`func (o *AppInfo200ResponseResults) SetStatusStyling(v bool)`
+
+SetStatusStyling sets StatusStyling field to given value.
+
+### HasStatusStyling
+
+`func (o *AppInfo200ResponseResults) HasStatusStyling() bool`
+
+HasStatusStyling returns a boolean if a field has been set.
+
+### GetCustomLinkPreview
+
+`func (o *AppInfo200ResponseResults) GetCustomLinkPreview() bool`
+
+GetCustomLinkPreview returns the CustomLinkPreview field if non-nil, zero value otherwise.
+
+### GetCustomLinkPreviewOk
+
+`func (o *AppInfo200ResponseResults) GetCustomLinkPreviewOk() (*bool, bool)`
+
+GetCustomLinkPreviewOk returns a tuple with the CustomLinkPreview field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCustomLinkPreview
+
+`func (o *AppInfo200ResponseResults) SetCustomLinkPreview(v bool)`
+
+SetCustomLinkPreview sets CustomLinkPreview field to given value.
+
+### HasCustomLinkPreview
+
+`func (o *AppInfo200ResponseResults) HasCustomLinkPreview() bool`
+
+HasCustomLinkPreview returns a boolean if a field has been set.
 
 ### GetBlastSends
 

@@ -17,6 +17,9 @@ Name | Type | Description | Notes
 **IsForwarded** | Pointer to **bool** | Whether this is a forwarded message | [optional] 
 **Duration** | Pointer to **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] 
 **Mentions** | Pointer to **[]string** | List of phone numbers to mention (ghost mentions - no @ required in message text). Use special keyword \&quot;@everyone\&quot; to mention all group participants.  | [optional] 
+**BackgroundColor** | Pointer to **string** | Background color for text sent to status@broadcast only. | [optional] 
+**TextColor** | Pointer to **string** | Text color for status@broadcast only. | [optional] 
+**Font** | Pointer to **string** | Text status font. Only valid for status@broadcast. | [optional] 
 **AllowReshare** | Pointer to **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional] 
 
 ## Methods
@@ -362,6 +365,81 @@ SetMentions sets Mentions field to given value.
 `func (o *SendMessageRequest) HasMentions() bool`
 
 HasMentions returns a boolean if a field has been set.
+
+### GetBackgroundColor
+
+`func (o *SendMessageRequest) GetBackgroundColor() string`
+
+GetBackgroundColor returns the BackgroundColor field if non-nil, zero value otherwise.
+
+### GetBackgroundColorOk
+
+`func (o *SendMessageRequest) GetBackgroundColorOk() (*string, bool)`
+
+GetBackgroundColorOk returns a tuple with the BackgroundColor field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackgroundColor
+
+`func (o *SendMessageRequest) SetBackgroundColor(v string)`
+
+SetBackgroundColor sets BackgroundColor field to given value.
+
+### HasBackgroundColor
+
+`func (o *SendMessageRequest) HasBackgroundColor() bool`
+
+HasBackgroundColor returns a boolean if a field has been set.
+
+### GetTextColor
+
+`func (o *SendMessageRequest) GetTextColor() string`
+
+GetTextColor returns the TextColor field if non-nil, zero value otherwise.
+
+### GetTextColorOk
+
+`func (o *SendMessageRequest) GetTextColorOk() (*string, bool)`
+
+GetTextColorOk returns a tuple with the TextColor field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetTextColor
+
+`func (o *SendMessageRequest) SetTextColor(v string)`
+
+SetTextColor sets TextColor field to given value.
+
+### HasTextColor
+
+`func (o *SendMessageRequest) HasTextColor() bool`
+
+HasTextColor returns a boolean if a field has been set.
+
+### GetFont
+
+`func (o *SendMessageRequest) GetFont() string`
+
+GetFont returns the Font field if non-nil, zero value otherwise.
+
+### GetFontOk
+
+`func (o *SendMessageRequest) GetFontOk() (*string, bool)`
+
+GetFontOk returns a tuple with the Font field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFont
+
+`func (o *SendMessageRequest) SetFont(v string)`
+
+SetFont sets Font field to given value.
+
+### HasFont
+
+`func (o *SendMessageRequest) HasFont() bool`
+
+HasFont returns a boolean if a field has been set.
 
 ### GetAllowReshare
 

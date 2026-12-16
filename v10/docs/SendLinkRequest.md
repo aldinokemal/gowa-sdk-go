@@ -13,6 +13,9 @@ Name | Type | Description | Notes
 **OccurrenceLimit** | Pointer to **int32** | Recurring only. Stop after this many sends. | [optional] 
 **Phone** | Pointer to **string** | Phone number with country code | [optional] 
 **Link** | Pointer to **string** | Link to send | [optional] 
+**PreviewTitle** | Pointer to **string** | A nonempty preview field replaces automatic metadata. Leave all three empty or omit them for automatic previews. | [optional] 
+**PreviewDescription** | Pointer to **string** | Description for a custom link preview. | [optional] 
+**PreviewThumbnailUrl** | Pointer to **string** | Public HTTP or HTTPS URL for a JPEG, PNG or WebP thumbnail. URLs with user information require HTTPS. | [optional] 
 **Caption** | Pointer to **string** | Caption to send | [optional] 
 **IsForwarded** | Pointer to **bool** | Whether this is a forwarded message | [optional] 
 **Duration** | Pointer to **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] 
@@ -260,6 +263,81 @@ SetLink sets Link field to given value.
 `func (o *SendLinkRequest) HasLink() bool`
 
 HasLink returns a boolean if a field has been set.
+
+### GetPreviewTitle
+
+`func (o *SendLinkRequest) GetPreviewTitle() string`
+
+GetPreviewTitle returns the PreviewTitle field if non-nil, zero value otherwise.
+
+### GetPreviewTitleOk
+
+`func (o *SendLinkRequest) GetPreviewTitleOk() (*string, bool)`
+
+GetPreviewTitleOk returns a tuple with the PreviewTitle field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPreviewTitle
+
+`func (o *SendLinkRequest) SetPreviewTitle(v string)`
+
+SetPreviewTitle sets PreviewTitle field to given value.
+
+### HasPreviewTitle
+
+`func (o *SendLinkRequest) HasPreviewTitle() bool`
+
+HasPreviewTitle returns a boolean if a field has been set.
+
+### GetPreviewDescription
+
+`func (o *SendLinkRequest) GetPreviewDescription() string`
+
+GetPreviewDescription returns the PreviewDescription field if non-nil, zero value otherwise.
+
+### GetPreviewDescriptionOk
+
+`func (o *SendLinkRequest) GetPreviewDescriptionOk() (*string, bool)`
+
+GetPreviewDescriptionOk returns a tuple with the PreviewDescription field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPreviewDescription
+
+`func (o *SendLinkRequest) SetPreviewDescription(v string)`
+
+SetPreviewDescription sets PreviewDescription field to given value.
+
+### HasPreviewDescription
+
+`func (o *SendLinkRequest) HasPreviewDescription() bool`
+
+HasPreviewDescription returns a boolean if a field has been set.
+
+### GetPreviewThumbnailUrl
+
+`func (o *SendLinkRequest) GetPreviewThumbnailUrl() string`
+
+GetPreviewThumbnailUrl returns the PreviewThumbnailUrl field if non-nil, zero value otherwise.
+
+### GetPreviewThumbnailUrlOk
+
+`func (o *SendLinkRequest) GetPreviewThumbnailUrlOk() (*string, bool)`
+
+GetPreviewThumbnailUrlOk returns a tuple with the PreviewThumbnailUrl field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPreviewThumbnailUrl
+
+`func (o *SendLinkRequest) SetPreviewThumbnailUrl(v string)`
+
+SetPreviewThumbnailUrl sets PreviewThumbnailUrl field to given value.
+
+### HasPreviewThumbnailUrl
+
+`func (o *SendLinkRequest) HasPreviewThumbnailUrl() bool`
+
+HasPreviewThumbnailUrl returns a boolean if a field has been set.
 
 ### GetCaption
 

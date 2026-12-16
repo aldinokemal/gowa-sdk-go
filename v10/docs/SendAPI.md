@@ -26,7 +26,7 @@ Method | HTTP request | Description
 [**SendLink**](SendAPI.md#SendLink) | **Post** /send/link | Send Link
 [**SendLocation**](SendAPI.md#SendLocation) | **Post** /send/location | Send Location
 [**SendMessage**](SendAPI.md#SendMessage) | **Post** /send/message | Send Message
-[**SendPoll**](SendAPI.md#SendPoll) | **Post** /send/poll | Send Poll / Vote
+[**SendPoll**](SendAPI.md#SendPoll) | **Post** /send/poll | Create a poll
 [**SendPresence**](SendAPI.md#SendPresence) | **Post** /send/presence | Send presence status
 [**SendSticker**](SendAPI.md#SendSticker) | **Post** /send/sticker | Send Sticker
 [**SendVideo**](SendAPI.md#SendVideo) | **Post** /send/video | Send Video
@@ -1516,6 +1516,8 @@ Name | Type | Description  | Notes
 
 Send Link
 
+
+
 ### Example
 
 ```go
@@ -1652,6 +1654,8 @@ Name | Type | Description  | Notes
 
 Send Message
 
+
+
 ### Example
 
 ```go
@@ -1718,7 +1722,9 @@ Name | Type | Description  | Notes
 
 > SendResponse SendPoll(ctx).SendPollRequest(sendPollRequest).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).Execute()
 
-Send Poll / Vote
+Create a poll
+
+
 
 ### Example
 

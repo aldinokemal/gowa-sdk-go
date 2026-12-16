@@ -16,6 +16,7 @@ Method | HTTP request | Description
 [**UnpinMessage**](MessageAPI.md#UnpinMessage) | **Post** /message/{message_id}/unpin | Unpin message
 [**UnstarMessage**](MessageAPI.md#UnstarMessage) | **Post** /message/{message_id}/unstar | Unstar message
 [**UpdateMessage**](MessageAPI.md#UpdateMessage) | **Post** /message/{message_id}/update | Edit message by message ID before 15 minutes
+[**VoteInPoll**](MessageAPI.md#VoteInPoll) | **Post** /message/{message_id}/poll-vote | Vote in a poll
 
 
 
@@ -888,6 +889,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**SendResponse**](SendResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## VoteInPoll
+
+> PollVoteResponse VoteInPoll(ctx, messageId).VoteInPollRequest(voteInPollRequest).XDeviceId(xDeviceId).Execute()
+
+Vote in a poll
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	messageId := "messageId_example" // string | Poll creation message ID
+	voteInPollRequest := *openapiclient.NewVoteInPollRequest("120363024512399999@g.us", []string{"Options_example"}) // VoteInPollRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.MessageAPI.VoteInPoll(context.Background(), messageId).VoteInPollRequest(voteInPollRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `MessageAPI.VoteInPoll``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `VoteInPoll`: PollVoteResponse
+	fmt.Fprintf(os.Stdout, "Response from `MessageAPI.VoteInPoll`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**messageId** | **string** | Poll creation message ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiVoteInPollRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **voteInPollRequest** | [**VoteInPollRequest**](VoteInPollRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**PollVoteResponse**](PollVoteResponse.md)
 
 ### Authorization
 

@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.4.0
+  version: 10.5.0
 servers:
 - url: http://localhost:3000
 security:
@@ -1045,6 +1045,59 @@ paths:
       summary: User Change Avatar
       tags:
       - user
+  /user/about:
+    post:
+      description: Change the profile text for the selected account. This does not
+        post a status update.
+      operationId: userChangeAbout
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/userChangeAbout_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                code: SUCCESS
+                message: Profile About updated
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Update profile About
+      tags:
+      - user
   /user/pushname:
     post:
       description: Update the display name (push name) shown to others in WhatsApp
@@ -1701,6 +1754,8 @@ paths:
       - user
   /send/message:
     post:
+      description: "Send text to a phone or chat. Only text sent to status@broadcast\
+        \ accepts background_color, text_color and font."
       operationId: sendMessage
       parameters:
       - description: |
@@ -2175,6 +2230,9 @@ paths:
       - send
   /send/link:
     post:
+      description: "Supply phone, link and caption. GOWA fetches page metadata when\
+        \ all three preview fields are empty or omitted. Any nonempty preview field\
+        \ skips page lookup and uses only the supplied preview values."
       operationId: sendLink
       parameters:
       - description: |
@@ -2309,6 +2367,8 @@ paths:
       - send
   /send/poll:
     post:
+      description: "Create a new poll. To vote on an existing poll or withdraw a vote,\
+        \ use POST /message/{message_id}/poll-vote with the original poll ID."
       operationId: sendPoll
       parameters:
       - description: |
@@ -2372,7 +2432,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
-      summary: Send Poll / Vote
+      summary: Create a poll
       tags:
       - send
   /send/presence:
@@ -3674,6 +3734,66 @@ paths:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
       summary: Delete Message
+      tags:
+      - message
+  /message/{message_id}/poll-vote:
+    post:
+      description: "Use the original poll ID and the same chat. The selected account\
+        \ needs the stored poll, its options and its encryption secret. For a group\
+        \ poll created with a phone number, GOWA checks the current group addressing\
+        \ mode before voting. The response contains the new vote message ID."
+      operationId: voteInPoll
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: Poll creation message ID
+        explode: false
+        in: path
+        name: message_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/voteInPoll_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollVoteResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Vote in a poll
       tags:
       - message
   /message/{message_id}/reaction:
@@ -5264,6 +5384,63 @@ paths:
       summary: Archive or unarchive a chat
       tags:
       - chat
+  /chat/{chat_jid}/delete:
+    post:
+      description: "Delete this chat for the selected account across linked devices.\
+        \ After WhatsApp accepts the request, GOWA removes local history through the\
+        \ last stored message. Downloaded files, call records and scheduled sends\
+        \ remain. Other participants keep their copies."
+      operationId: deleteChat
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: "User, LID or group JID. Percent encoding is accepted."
+        explode: false
+        in: path
+        name: chat_jid
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                code: SUCCESS
+                message: Chat deleted
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Delete a chat
+      tags:
+      - chat
   /chat/{chat_jid}/read:
     post:
       description: "Set the chat-level read flag, like \"Mark as unread\" and \"Mark\
@@ -6204,6 +6381,112 @@ paths:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
       summary: Set group locked status
+      tags:
+      - group
+  /group/member-add-mode:
+    post:
+      description: Choose who can add members to this group. Requires group administrator
+        permissions.
+      operationId: setGroupMemberAddMode
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/setGroupMemberAddMode_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                code: SUCCESS
+                message: Group member add mode updated
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Set group member add mode
+      tags:
+      - group
+  /group/join-approval:
+    post:
+      description: Require administrator approval for new members or turn it off.
+        This setting does not act on pending requests.
+      operationId: setGroupJoinApproval
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/setGroupJoinApproval_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                code: SUCCESS
+                message: Group join approval updated
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Set group join approval
       tags:
       - group
   /group/announce:
@@ -8205,6 +8488,23 @@ components:
         results:
           $ref: "#/components/schemas/UserPrivacyResponse_results"
       type: object
+    PollVoteResponse:
+      example:
+        code: SUCCESS
+        message: Poll vote sent
+        results:
+          message_id: VOTE-1
+          status: Poll vote sent
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Poll vote sent
+          type: string
+        results:
+          $ref: "#/components/schemas/PollVoteResponse_results"
+      type: object
     SendResponse:
       example:
         code: SUCCESS
@@ -9254,6 +9554,7 @@ components:
           is_connected: true
           is_logged_in: true
           jid: 6289685028129@s.whatsapp.net
+          is_business: true
       properties:
         code:
           example: SUCCESS
@@ -11338,7 +11639,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.4.0
+        version: v10.5.0
         session_store: sqlite
         devices:
           total: 5
@@ -11366,7 +11667,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.4.0
+          example: v10.5.0
           type: string
         session_store:
           enum:
@@ -11383,7 +11684,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.4.0
+          version: v10.5.0
           session_store: sqlite
           devices:
             total: 5
@@ -11448,7 +11749,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.4.0
+        version: v10.5.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -11456,6 +11757,12 @@ components:
         max_video_size: 100000000
         max_image_size: 20000000
         chatwoot_enabled: true
+        profile_about: true
+        group_membership_settings: true
+        poll_vote: true
+        delete_chat: true
+        status_styling: true
+        custom_link_preview: true
         blast_sends: true
         scheduled_sends: true
         device_proxy: true
@@ -11470,7 +11777,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.4.0
+          example: v10.5.0
           type: string
         os:
           example: GOWA
@@ -11501,6 +11808,24 @@ components:
           type: integer
         chatwoot_enabled:
           description: Whether Chatwoot integration routes are registered
+          type: boolean
+        profile_about:
+          description: Supports editing profile About text.
+          type: boolean
+        group_membership_settings:
+          description: Supports member add mode and join approval changes.
+          type: boolean
+        poll_vote:
+          description: Supports voting on stored polls.
+          type: boolean
+        delete_chat:
+          description: Supports deleting a chat and its local history.
+          type: boolean
+        status_styling:
+          description: Supports colors and fonts for text statuses.
+          type: boolean
+        custom_link_preview:
+          description: "Supports custom titles, descriptions and thumbnail URLs."
           type: boolean
         blast_sends:
           description: Whether the REST Blast endpoints are available. Use this to
@@ -11540,7 +11865,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.4.0
+          version: v10.5.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -11548,6 +11873,12 @@ components:
           max_video_size: 100000000
           max_image_size: 20000000
           chatwoot_enabled: true
+          profile_about: true
+          group_membership_settings: true
+          poll_vote: true
+          delete_chat: true
+          status_styling: true
+          custom_link_preview: true
           blast_sends: true
           scheduled_sends: true
           device_proxy: true
@@ -11809,6 +12140,17 @@ components:
       required:
       - avatar
       type: object
+    userChangeAbout_request:
+      properties:
+        about:
+          example: Available on weekdays
+          maxLength: 139
+          minLength: 1
+          pattern: \S
+          type: string
+      required:
+      - about
+      type: object
     userChangePushName_request:
       properties:
         push_name:
@@ -11855,6 +12197,28 @@ components:
             items:
               type: string
             type: array
+          background_color:
+            description: Background color for text sent to status@broadcast only.
+            example: "#14532D"
+            pattern: "^#[0-9a-fA-F]{6}$"
+            type: string
+          text_color:
+            description: Text color for status@broadcast only.
+            example: "#FFFFFF"
+            pattern: "^#[0-9a-fA-F]{6}$"
+            type: string
+          font:
+            description: Text status font. Only valid for status@broadcast.
+            enum:
+            - system
+            - system_text
+            - fb_script
+            - system_bold
+            - morningbreeze_regular
+            - calistoga_regular
+            - exo2_extrabold
+            - courierprime_bold
+            type: string
           allow_reshare:
             description: Show the reshare button to status viewers. Requires `phone`
               to be `status@broadcast`; GOWA rejects the field for any other recipient.
@@ -12171,6 +12535,20 @@ components:
             description: Link to send
             example: https://google.com
             type: string
+          preview_title:
+            description: A nonempty preview field replaces automatic metadata. Leave
+              all three empty or omit them for automatic previews.
+            maxLength: 512
+            type: string
+          preview_description:
+            description: Description for a custom link preview.
+            maxLength: 2048
+            type: string
+          preview_thumbnail_url:
+            description: "Public HTTP or HTTPS URL for a JPEG, PNG or WebP thumbnail.\
+              \ URLs with user information require HTTPS."
+            format: uri
+            type: string
           caption:
             description: Caption to send
             example: Halo ini contoh caption
@@ -12305,6 +12683,25 @@ components:
           example: 6289685024051@s.whatsapp.net
           type: string
       required:
+      - phone
+      type: object
+    voteInPoll_request:
+      properties:
+        phone:
+          example: 120363024512399999@g.us
+          type: string
+        options:
+          description: "Exact option names, up to the poll selection limit. An empty\
+            \ array withdraws the vote."
+          example:
+          - Sushi
+          items:
+            minLength: 1
+            type: string
+          type: array
+          uniqueItems: true
+      required:
+      - options
       - phone
       type: object
     reactMessage_request:
@@ -12723,6 +13120,33 @@ components:
       required:
       - group_id
       - locked
+      type: object
+    setGroupMemberAddMode_request:
+      properties:
+        group_id:
+          example: 120363024512399999@g.us
+          type: string
+        member_add_mode:
+          enum:
+          - admin_add
+          - all_member_add
+          example: admin_add
+          type: string
+      required:
+      - group_id
+      - member_add_mode
+      type: object
+    setGroupJoinApproval_request:
+      properties:
+        group_id:
+          example: 120363024512399999@g.us
+          type: string
+        join_approval:
+          example: true
+          type: boolean
+      required:
+      - group_id
+      - join_approval
       type: object
     setGroupAnnounce_request:
       properties:
@@ -13302,6 +13726,18 @@ components:
           example: all
           type: string
       type: object
+    PollVoteResponse_results:
+      example:
+        message_id: VOTE-1
+        status: Poll vote sent
+      properties:
+        message_id:
+          example: VOTE-1
+          type: string
+        status:
+          example: Poll vote sent
+          type: string
+      type: object
     SendResponse_results:
       example:
         message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
@@ -13637,6 +14073,7 @@ components:
         is_connected: true
         is_logged_in: true
         jid: 6289685028129@s.whatsapp.net
+        is_business: true
       properties:
         device_id:
           example: my-device-id
@@ -13652,6 +14089,13 @@ components:
             is paired
           example: 6289685028129@s.whatsapp.net
           type: string
+        is_business:
+          description: True when the logged-in account has a WhatsApp Business platform
+            identifier or a non-blank business name from pairing. False before login
+            or when neither signal is available. A false value alone does not prove
+            the account is personal.
+          example: true
+          type: boolean
       type: object
     DeviceLoginResponse_results:
       example:

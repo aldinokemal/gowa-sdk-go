@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**UserAvatar**](UserAPI.md#UserAvatar) | **Get** /user/avatar | User Avatar
 [**UserBlock**](UserAPI.md#UserBlock) | **Post** /user/block | Block a user
 [**UserBusinessProfile**](UserAPI.md#UserBusinessProfile) | **Get** /user/business-profile | Get Business Profile Information
+[**UserChangeAbout**](UserAPI.md#UserChangeAbout) | **Post** /user/about | Update profile About
 [**UserChangeAvatar**](UserAPI.md#UserChangeAvatar) | **Post** /user/avatar | User Change Avatar
 [**UserChangePushName**](UserAPI.md#UserChangePushName) | **Post** /user/pushname | User Change Push Name
 [**UserCheck**](UserAPI.md#UserCheck) | **Get** /user/check | Check if user is on WhatsApp
@@ -219,6 +220,74 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UserChangeAbout
+
+> GenericResponse UserChangeAbout(ctx).UserChangeAboutRequest(userChangeAboutRequest).XDeviceId(xDeviceId).Execute()
+
+Update profile About
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	userChangeAboutRequest := *openapiclient.NewUserChangeAboutRequest("Available on weekdays") // UserChangeAboutRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.UserAPI.UserChangeAbout(context.Background()).UserChangeAboutRequest(userChangeAboutRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `UserAPI.UserChangeAbout``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UserChangeAbout`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `UserAPI.UserChangeAbout`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUserChangeAboutRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userChangeAboutRequest** | [**UserChangeAboutRequest**](UserChangeAboutRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
