@@ -7,6 +7,9 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
+For GOWA v10.5.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.5.0`.
+For GOWA v10.4.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.4.0`.
+
 For GOWA v10.3.0, install the Go SDK patch for OpenAPI 10.3.0.
 
 ```sh
@@ -24,6 +27,29 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Account and messaging methods in OpenAPI 10.5.0
+
+Use `github.com/aldinokemal/gowa-sdk-go/v10` at v10.5.0 or later. The
+[10.4.0 module](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v10@v10.4.0)
+predates these methods. With a configured `client` and `ctx`, send an exact
+option name using the original poll ID and the same chat and device.
+
+```go
+vote := gowa.NewVoteInPollRequest("120363025246125486@g.us", []string{"Sushi"})
+result, _, err := client.MessageAPI.VoteInPoll(ctx, pollID).
+    VoteInPollRequest(*vote).XDeviceId("sales").Execute()
+```
+
+Use `[]string{}` to withdraw. A nil slice sends null. The response contains
+the vote message ID. Read `status.Results.IsBusiness` from
+`DeviceAPI.GetDeviceStatus` only when the results and field are present.
+A false value can mean missing metadata or no login.
+
+See the [v10 guide](https://docs.gowaoss.dev/advanced/migrate-to-v10) for
+profile About, group member permissions, status colors and fonts, custom
+link previews and chat deletion. `ChatAPI.DeleteChat` removes the account's
+conversation and local chat history.
 
 ## CSV Blast with OpenAPI 10.3.0
 
@@ -87,7 +113,7 @@ GOWA tag and commit.
 
 To reproduce the Go-only v10.3.1 patch, run the generator with
 `TAG=v10.3.0`, `GOWA_TAG=v10.3.0` and `SDK_VERSION=10.3.1`.
-The next changed OpenAPI contract must use an unused version above 10.3.1.
+Each changed OpenAPI contract needs an unused version above the latest SDK tag.
 
 The published v10.2.0 module includes the voice API from [GOWA v10.2.0](https://github.com/aldinokemal/go-whatsapp-web-multidevice/commit/dda4ef2c69873e674444544c77573e9e5b25eaf4).
 Its source marker, some generated comments and the default User-Agent still say
