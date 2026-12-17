@@ -7,6 +7,7 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
+For GOWA v10.6.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.6.0`.
 For GOWA v10.5.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.5.0`.
 For GOWA v10.4.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.4.0`.
 
@@ -27,6 +28,34 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Channels and profile photos in v10.6.0
+
+Check `results.newsletter_management` and `results.remove_avatar` in `GET /app/info`
+before using these actions. Create a channel on a selected account and pass
+the returned channel JID to mute its notifications.
+
+```go
+channel := gowa.NewCreateNewsletterRequest("Store Updates")
+channel.SetDescription("News and offers")
+created, _, err := client.NewsletterAPI.CreateNewsletter(ctx).
+    XDeviceId("sales").CreateNewsletterRequest(*channel).Execute()
+if err != nil {
+    return err
+}
+id := created.Results.GetId()
+if id == "" {
+    return errors.New("missing channel ID")
+}
+target := gowa.NewFollowNewsletterRequest(id)
+_, _, err = client.NewsletterAPI.MuteNewsletter(ctx).
+    XDeviceId("sales").FollowNewsletterRequest(*target).Execute()
+return err
+```
+
+Use `UnmuteNewsletter` with the same request to restore notifications.
+`client.UserAPI.UserRemoveAvatar(ctx).XDeviceId("sales").Execute()` deletes
+the selected account's own profile photo and takes no body.
 
 ## Account and messaging methods in OpenAPI 10.5.0
 
@@ -64,6 +93,35 @@ After a full preview, match `sender_ref` with `GET /devices/{device_id}`.
 The default device list omits this field for compatibility. Pass it to `SenderRef`
 on create and reuse the same `IdempotencyKey` only for identical retries on
 that device.
+
+## Chatwoot configuration in v10.6.0
+
+The device inbox ID is now optional in the REST request. Update Go code that
+passed a third argument to the constructor. For an existing inbox, use
+`cfg := gowa.NewChatwootUpsertDeviceConfigRequest(chatwootURL, accountID)`
+and then `cfg.SetInboxId(inboxID)`. For automatic setup, omit the inbox ID
+and call `cfg.SetAutoCreate(true)`. See the [Chatwoot guide](https://docs.gowaoss.dev/integrations/chatwoot#one-inbox-per-device).
+
+## Experimental video calls
+
+Before enabling video, upgrade status pollers to the Go SDK for OpenAPI 10.6.0. The v10.5.0 Go SDK rejects the
+new fields on `GET /call/status` even when the last video call has ended.
+Voice-only responses keep their original shape.
+Check `results.video_calls` in `GET /app/info` first. Before answering, check
+`results.video` and `results.call_id` in `GET /call/status` on the same device.
+Leave the test tone off.
+
+For a ringing video offer, use `NewAnswerVoiceCallRequest(callID)`, then
+`SetBrowserAudio(true)` and `SetVideo(true)`. For outgoing video, set the same
+options on `NewStartVoiceCallRequest(target)`. Send the request through
+`client.CallAPI.AnswerVoiceCall` or `client.CallAPI.StartVoiceCall`.
+
+The SDK handles REST control. Use a separate WebSocket client for
+`/call/audio` and `/call/video`. Attach both within 15 seconds using the same
+device and call ID. Send each single-use token (`audio_token` or `video_token`)
+as its socket's first text message within 5 seconds of opening. Keep the
+tokens out of URLs and logs. The optional `received_video_frames` counter
+tracks incoming H.264 frames at the server.
 
 ## Voice calls in v10.2.0
 

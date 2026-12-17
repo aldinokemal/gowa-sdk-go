@@ -52,6 +52,12 @@ printf 'GOWA tag: %s\nGOWA commit: %s\nOpenAPI version: %s\n' "$GOWA_TAG" "$SOUR
 if has_feature 'func (r ApiControlCallMediaRequest) Action(' "$generated"/api_*.go; then
   cp .github/scripts/voice_smoke_test.go "$module_dir/"
 fi
+if has_feature '  /call/video:' "$upstream/docs/openapi.yaml"; then
+  cp .github/scripts/video_smoke_test.go "$module_dir/"
+fi
+if has_feature '  /newsletter/create:' "$upstream/docs/openapi.yaml"; then
+  cp .github/scripts/channel_smoke_test.go "$module_dir/"
+fi
 # Earlier server tags predate recurring sends.
 if has_feature 'func (r ApiSendAudioRequest) Weekdays(' "$generated/api_send.go"; then
   cp .github/scripts/release_smoke_test.go "$module_dir/"
@@ -63,4 +69,4 @@ fi
   go mod tidy
   go test -v ./...
 )
-rm -f "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go" "$module_dir/blast_smoke_test.go"
+rm -f "$module_dir/channel_smoke_test.go" "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go" "$module_dir/video_smoke_test.go" "$module_dir/blast_smoke_test.go"
