@@ -6,14 +6,17 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **CallId** | Pointer to **string** |  | [optional] 
 **PeerJid** | Pointer to **string** | JID of the other participant | [optional] 
+**Video** | Pointer to **bool** | Whether this call or incoming offer includes video | [optional] [default to false]
 **AudioToken** | Pointer to **string** | Only returned on start or answer with browser_audio enabled. Never logged or returned by status. | [optional] [readonly] 
+**VideoToken** | Pointer to **string** | Only returned on start or answer with video enabled. Send once as the first text message on /call/video. | [optional] [readonly] 
 **MediaToken** | Pointer to **string** | Returned only on start or answer with media_control enabled. Use as X-Call-Token. | [optional] [readonly] 
 **Playing** | Pointer to **bool** | Audio clip queued or playing | [optional] [default to false]
 **Recording** | Pointer to **bool** | Currently capturing both channels | [optional] [default to false]
 **RecordingReady** | Pointer to **bool** | The completed WAV is available to the media token holder | [optional] [default to false]
 **Direction** | Pointer to **string** |  | [optional] 
-**State** | **string** | Connecting means acceptance. Active means decoded audio has reached GOWA. | 
+**State** | **string** | Connecting means acceptance. Active means GOWA has received decoded audio or an H.264 access unit. | 
 **ReceivedFrames** | **int32** | Decoded audio frames delivered after acceptance | 
+**ReceivedVideoFrames** | Pointer to **int32** | Received H.264 access units. This count does not confirm browser decoding or display. | [optional] 
 **AudioDetected** | **bool** | A sample exceeded 1% of full scale. Background noise can also trigger this. | 
 
 ## Methods
@@ -85,6 +88,31 @@ SetPeerJid sets PeerJid field to given value.
 
 HasPeerJid returns a boolean if a field has been set.
 
+### GetVideo
+
+`func (o *VoiceCallResponseResults) GetVideo() bool`
+
+GetVideo returns the Video field if non-nil, zero value otherwise.
+
+### GetVideoOk
+
+`func (o *VoiceCallResponseResults) GetVideoOk() (*bool, bool)`
+
+GetVideoOk returns a tuple with the Video field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVideo
+
+`func (o *VoiceCallResponseResults) SetVideo(v bool)`
+
+SetVideo sets Video field to given value.
+
+### HasVideo
+
+`func (o *VoiceCallResponseResults) HasVideo() bool`
+
+HasVideo returns a boolean if a field has been set.
+
 ### GetAudioToken
 
 `func (o *VoiceCallResponseResults) GetAudioToken() string`
@@ -109,6 +137,31 @@ SetAudioToken sets AudioToken field to given value.
 `func (o *VoiceCallResponseResults) HasAudioToken() bool`
 
 HasAudioToken returns a boolean if a field has been set.
+
+### GetVideoToken
+
+`func (o *VoiceCallResponseResults) GetVideoToken() string`
+
+GetVideoToken returns the VideoToken field if non-nil, zero value otherwise.
+
+### GetVideoTokenOk
+
+`func (o *VoiceCallResponseResults) GetVideoTokenOk() (*string, bool)`
+
+GetVideoTokenOk returns a tuple with the VideoToken field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVideoToken
+
+`func (o *VoiceCallResponseResults) SetVideoToken(v string)`
+
+SetVideoToken sets VideoToken field to given value.
+
+### HasVideoToken
+
+`func (o *VoiceCallResponseResults) HasVideoToken() bool`
+
+HasVideoToken returns a boolean if a field has been set.
 
 ### GetMediaToken
 
@@ -274,6 +327,31 @@ and a boolean to check if the value has been set.
 
 SetReceivedFrames sets ReceivedFrames field to given value.
 
+
+### GetReceivedVideoFrames
+
+`func (o *VoiceCallResponseResults) GetReceivedVideoFrames() int32`
+
+GetReceivedVideoFrames returns the ReceivedVideoFrames field if non-nil, zero value otherwise.
+
+### GetReceivedVideoFramesOk
+
+`func (o *VoiceCallResponseResults) GetReceivedVideoFramesOk() (*int32, bool)`
+
+GetReceivedVideoFramesOk returns a tuple with the ReceivedVideoFrames field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReceivedVideoFrames
+
+`func (o *VoiceCallResponseResults) SetReceivedVideoFrames(v int32)`
+
+SetReceivedVideoFrames sets ReceivedVideoFrames field to given value.
+
+### HasReceivedVideoFrames
+
+`func (o *VoiceCallResponseResults) HasReceivedVideoFrames() bool`
+
+HasReceivedVideoFrames returns a boolean if a field has been set.
 
 ### GetAudioDetected
 

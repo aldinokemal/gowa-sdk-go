@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **Enabled** | Pointer to **bool** |  | [optional] 
 **WebhookUrl** | Pointer to **string** | URL to set on this device&#39;s Chatwoot inbox so agent replies route back to this device | [optional] 
 **WebhookSecretSet** | Pointer to **bool** | Whether this device has its own webhook secret (the secret itself is never returned) | [optional] 
+**InboxCreated** | Pointer to **bool** | Only on a PUT with &#x60;auto_create&#x60; that resolved the inbox; true when a new inbox was created | [optional] 
 **CreatedAt** | Pointer to **time.Time** |  | [optional] 
 **UpdatedAt** | Pointer to **time.Time** |  | [optional] 
 
@@ -259,6 +260,31 @@ SetWebhookSecretSet sets WebhookSecretSet field to given value.
 `func (o *ChatwootDeviceConfig) HasWebhookSecretSet() bool`
 
 HasWebhookSecretSet returns a boolean if a field has been set.
+
+### GetInboxCreated
+
+`func (o *ChatwootDeviceConfig) GetInboxCreated() bool`
+
+GetInboxCreated returns the InboxCreated field if non-nil, zero value otherwise.
+
+### GetInboxCreatedOk
+
+`func (o *ChatwootDeviceConfig) GetInboxCreatedOk() (*bool, bool)`
+
+GetInboxCreatedOk returns a tuple with the InboxCreated field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInboxCreated
+
+`func (o *ChatwootDeviceConfig) SetInboxCreated(v bool)`
+
+SetInboxCreated sets InboxCreated field to given value.
+
+### HasInboxCreated
+
+`func (o *ChatwootDeviceConfig) HasInboxCreated() bool`
+
+HasInboxCreated returns a boolean if a field has been set.
 
 ### GetCreatedAt
 

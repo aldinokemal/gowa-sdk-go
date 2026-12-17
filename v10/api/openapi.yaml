@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.5.0
+  version: 10.6.0
 servers:
 - url: http://localhost:3000
 security:
@@ -33,7 +33,8 @@ tags:
   name: send
 - description: Message manipulation (revoke/react/update).
   name: message
-- description: "Incoming call logs, rejection and optional experimental voice controls"
+- description: "Incoming call logs, rejection and optional experimental voice and\
+    \ video controls"
   name: call
 - description: Chat conversations and messaging
   name: chat
@@ -899,6 +900,48 @@ paths:
       tags:
       - user
   /user/avatar:
+    delete:
+      description: Delete the profile photo of the selected account.
+      operationId: userRemoveAvatar
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Remove profile photo
+      tags:
+      - user
     get:
       operationId: userAvatar
       parameters:
@@ -3625,6 +3668,10 @@ paths:
         the original sender is resolved automatically so a group-admin bot can revoke
         other members' messages (anti-spam use case). The WhatsApp server rejects the
         request if the bot is not a group admin.
+
+        To delete one of your own status posts, set `phone` to `status@broadcast` and use
+        the message ID returned when the status was sent. The deletion reaches the
+        contacts that your current status privacy setting includes.
       operationId: revokeMessage
       parameters:
       - description: |
@@ -4410,6 +4457,9 @@ paths:
         Requires WHATSAPP_VOIP_ENABLED=true and a direct connection.
         Only one call can run per device. A successful response does not
         guarantee acceptance or two-way audio. Check /call/status before retrying.
+        When /app/info reports video_calls=true, set video=true and
+        browser_audio=true to start with video. Attach both /call/audio and
+        /call/video. A voice call cannot switch to video later.
       operationId: startVoiceCall
       parameters:
       - description: |
@@ -4440,11 +4490,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceCallResponse"
-          description: Voice call status for the selected device
+          description: Direct voice or video call status for the selected device
         "400":
-          description: Invalid target or missing device selection
+          description: "Invalid target, incompatible media options or missing device\
+            \ selection"
         "409":
-          description: Device busy or unavailable for calls
+          description: Device busy or requested call mode unavailable
         "500":
           description: Could not send the offer
       summary: Start a 1:1 voice call (beta)
@@ -4455,7 +4506,9 @@ paths:
       description: |
         Requires WHATSAPP_VOIP_ENABLED=true. Use the call_id from the
         selected device's call.offer webhook or ringing status. Auto-reject
-        takes precedence when enabled.
+        takes precedence when enabled. Match video to the ringing call's
+        video flag in /call/status. For a video offer, explicitly set video=true
+        and browser_audio=true and attach both /call/audio and /call/video.
       operationId: answerVoiceCall
       parameters:
       - description: |
@@ -4486,13 +4539,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceCallResponse"
-          description: Voice call status for the selected device
+          description: Direct voice or video call status for the selected device
         "400":
-          description: Invalid call ID or missing device selection
+          description: "Invalid call ID, incompatible media options or missing device\
+            \ selection"
         "404":
           description: No matching call on this device
         "409":
-          description: Device unavailable or call is no longer ringing
+          description: "Device unavailable, call no longer ringing or requested mode\
+            \ does not match the offer"
         "500":
           description: Could not send the answer
       summary: Answer a ringing 1:1 voice call (beta)
@@ -4532,7 +4587,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceCallResponse"
-          description: Voice call status for the selected device
+          description: Direct voice or video call status for the selected device
         "400":
           description: Invalid call ID or missing device selection
         "404":
@@ -4548,7 +4603,8 @@ paths:
     get:
       description: |
         Requires WHATSAPP_VOIP_ENABLED=true. Returns idle when no call
-        is known. Call state and audio counters are cleared on disconnect.
+        is known. Check video before answering. Call state and media counters
+        are cleared on device disconnect. Status never includes attach tokens.
       operationId: getVoiceCallStatus
       parameters:
       - description: |
@@ -4573,7 +4629,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceCallResponse"
-          description: Voice call status for the selected device
+          description: Direct voice or video call status for the selected device
         "400":
           description: Missing device selection
         "409":
@@ -4585,6 +4641,7 @@ paths:
     post:
       description: |
         Use the media_token from start or answer with media_control=true.
+        Playback and recording only handle audio, including on video calls.
         Send play as multipart with one audio upload. Other actions accept JSON
         or multipart. Recording requires consent=true and starts after acceptance.
         A completed recording can be discarded even after hangup.
@@ -4629,7 +4686,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VoiceCallResponse"
-          description: Voice call status for the selected device
+          description: Direct voice or video call status for the selected device
         "400":
           description: "Invalid action, upload or consent"
         "404":
@@ -4734,6 +4791,54 @@ paths:
         "426":
           description: A WebSocket upgrade is required
       summary: Upgrade to a bidirectional voice WebSocket (beta)
+      tags:
+      - call
+  /call/video:
+    get:
+      description: |
+        Use a WebSocket client. Generated HTTP methods only describe the upgrade
+        request and cannot stream video.
+        Requires a start or answer response with video=true and browser_audio=true.
+        Attach within 15 seconds using the same device, call, authentication
+        and trusted origin as /call/audio. Keep the audio socket open.
+        Send the one-use video_token as the first text message within 5 seconds
+        of upgrade. Wait for ready. When GOWA sends the text message keyframe,
+        send a new IDR. After acceptance, send keyframe as text to request a new
+        IDR from the peer. These requests are rate-limited.
+        In both directions each binary message contains one orientation byte
+        (0 to 3 clockwise quarter turns) followed by one H.264 Annex B access
+        unit of at most 184320 bytes. Send at 15 fps after acceptance.
+        Keep the socket open while the camera is paused and respond to
+        WebSocket pings. Closing either socket ends the call.
+      operationId: openCallVideo
+      parameters:
+      - description: Exact device slot that started or answered this call
+        explode: true
+        in: query
+        name: device_id
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: call_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/VoiceCallID"
+        style: form
+      responses:
+        "101":
+          description: "WebSocket upgraded, waiting for the one-use video token"
+        "400":
+          description: Missing call or mismatched device selection
+        "401":
+          description: Authentication required
+        "403":
+          description: Browser origin is not trusted
+        "426":
+          description: A WebSocket upgrade is required
+      summary: Upgrade to a bidirectional video WebSocket (experimental)
       tags:
       - call
   /call/reject:
@@ -6243,6 +6348,8 @@ paths:
       - group
   /group/photo:
     post:
+      description: Upload `photo` to replace the group photo. Send only `group_id`
+        to remove the current photo.
       operationId: setGroupPhoto
       parameters:
       - description: |
@@ -6737,6 +6844,156 @@ paths:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
       summary: Unfollow newsletter
+      tags:
+      - newsletter
+  /newsletter/create:
+    post:
+      description: |
+        Create a channel owned by the selected account. The name cannot be blank.
+        If WhatsApp requires acceptance of the channel terms, accept them in the WhatsApp app first.
+      operationId: createNewsletter
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createNewsletter_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsletterInfoResponse"
+          description: The new channel. Use results.id as newsletter_id for subsequent
+            requests.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Create newsletter
+      tags:
+      - newsletter
+  /newsletter/mute:
+    post:
+      description: Mute notifications from a followed or owned channel.
+      operationId: muteNewsletter
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/followNewsletter_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Mute newsletter
+      tags:
+      - newsletter
+  /newsletter/unmute:
+    post:
+      description: Turn notifications from a followed or owned channel back on.
+      operationId: unmuteNewsletter
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/followNewsletter_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Unmute newsletter
       tags:
       - newsletter
   /newsletter/info:
@@ -7624,6 +7881,11 @@ paths:
         keeps the stored token. Changing the routing identity (url/account/inbox) is
         rejected with 409 once the config has linked conversations; delete and
         recreate the config to rebind.
+        With `auto_create` and no `inbox_id`, GOWA reuses the API-channel inbox whose
+        webhook points at this device's webhook URL or creates one, then stores its id
+        and signing secret. Set CHATWOOT_WEBHOOK_URL to a public HTTP(S) URL.
+        Supply a new token when provisioning on a different server. An explicit
+        `inbox_id` always selects manual setup.
       operationId: chatwootUpsertDeviceConfig
       parameters:
       - description: Device ID (or WhatsApp JID) whose Chatwoot config is addressed
@@ -7653,7 +7915,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
-          description: Invalid request (INVALID_REQUEST) or rejected URL (INVALID_CHATWOOT_URL)
+          description: "Invalid request (INVALID_REQUEST), rejected URL (INVALID_CHATWOOT_URL),\
+            \ or an `auto_create` refusal (WEBHOOK_URL_REQUIRED, CHATWOOT_UNAUTHORIZED)"
         "404":
           content:
             application/json:
@@ -7667,6 +7930,12 @@ paths:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Routing identity change rejected while linked conversations
             exist (CONFIG_HAS_LINKED_CONVERSATIONS)
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Chatwoot failed to resolve the inbox (CHATWOOT_UNAVAILABLE)
       summary: Create or update a device's Chatwoot config
       tags:
       - chatwoot
@@ -7974,7 +8243,7 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/VoiceCallResponse"
-      description: Voice call status for the selected device
+      description: Direct voice or video call status for the selected device
   schemas:
     DeviceProxySettings:
       example:
@@ -8043,6 +8312,7 @@ components:
         enabled: true
         webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
         webhook_secret_set: true
+        inbox_created: true
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -8079,6 +8349,11 @@ components:
         webhook_secret_set:
           description: Whether this device has its own webhook secret (the secret
             itself is never returned)
+          example: true
+          type: boolean
+        inbox_created:
+          description: Only on a PUT with `auto_create` that resolved the inbox; true
+            when a new inbox was created
           example: true
           type: boolean
         created_at:
@@ -8592,9 +8867,7 @@ components:
             multiline fields are accepted. A `phone` header is required.
             Use international private numbers with 4 to 15 digits, a nonzero
             first digit and an optional leading plus. Duplicate digit strings
-            are invalid. With account validation enabled, if WhatsApp resolves
-            two inputs to the same phone number at send time, the later row
-            fails without another send to that number.
+            are invalid.
             Limits are 100,000 recipient rows, 256 columns, and 256 KiB per record.
           format: binary
           type: string
@@ -10660,6 +10933,12 @@ components:
       description: Request a one-use audio_token and attach the browser within 15
         seconds. Mutually exclusive with test_tone.
       type: boolean
+    BrowserCallVideo:
+      default: false
+      description: "Request experimental browser video and a separate one-use video_token.\
+        \ Requires video_calls, browser_audio=true and test_tone=false. Must match\
+        \ the offer when answering."
+      type: boolean
     VoiceCallResponse:
       example:
         code: SUCCESS
@@ -10667,7 +10946,9 @@ components:
         results:
           call_id: ABC123DEF456
           peer_jid: peer_jid
+          video: false
           audio_token: audio_token
+          video_token: video_token
           media_token: media_token
           playing: false
           recording: false
@@ -10675,6 +10956,7 @@ components:
           direction: incoming
           state: idle
           received_frames: 0
+          received_video_frames: 0
           audio_detected: true
       properties:
         code:
@@ -11639,7 +11921,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.5.0
+        version: v10.6.0
         session_store: sqlite
         devices:
           total: 5
@@ -11667,7 +11949,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.5.0
+          example: v10.6.0
           type: string
         session_store:
           enum:
@@ -11684,7 +11966,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.5.0
+          version: v10.6.0
           session_store: sqlite
           devices:
             total: 5
@@ -11727,7 +12009,7 @@ components:
         enabled: true
         available: true
         state: disabled
-        version: 0.1.0
+        version: 0.2.0
       properties:
         enabled:
           type: boolean
@@ -11744,12 +12026,12 @@ components:
           - failed
           type: string
         version:
-          example: 0.1.0
+          example: 0.2.0
           type: string
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.5.0
+        version: v10.6.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -11757,6 +12039,8 @@ components:
         max_video_size: 100000000
         max_image_size: 20000000
         chatwoot_enabled: true
+        remove_avatar: true
+        newsletter_management: true
         profile_about: true
         group_membership_settings: true
         poll_vote: true
@@ -11771,13 +12055,14 @@ components:
           enabled: true
           available: true
           state: disabled
-          version: 0.1.0
+          version: 0.2.0
         voice_calls: false
+        video_calls: false
         call_media: false
         webhook_headers: true
       properties:
         version:
-          example: v10.5.0
+          example: v10.6.0
           type: string
         os:
           example: GOWA
@@ -11808,6 +12093,12 @@ components:
           type: integer
         chatwoot_enabled:
           description: Whether Chatwoot integration routes are registered
+          type: boolean
+        remove_avatar:
+          description: Supports removing the selected account's profile photo.
+          type: boolean
+        newsletter_management:
+          description: Supports creating channels and muting or unmuting their notifications.
           type: boolean
         profile_about:
           description: Supports editing profile About text.
@@ -11851,6 +12142,11 @@ components:
           description: Direct voice controls and browser audio are available on this
             server. Each device must also meet the proxy and login requirements.
           type: boolean
+        video_calls:
+          default: false
+          description: The server and verified worker support experimental 1:1 browser
+            video. A missing or false flag means video is unavailable.
+          type: boolean
         call_media:
           default: false
           description: Playback and recording are available for opted-in calls.
@@ -11865,7 +12161,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.5.0
+          version: v10.6.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -11873,6 +12169,8 @@ components:
           max_video_size: 100000000
           max_image_size: 20000000
           chatwoot_enabled: true
+          remove_avatar: true
+          newsletter_management: true
           profile_about: true
           group_membership_settings: true
           poll_vote: true
@@ -11887,8 +12185,9 @@ components:
             enabled: true
             available: true
             state: disabled
-            version: 0.1.0
+            version: 0.2.0
           voice_calls: false
+          video_calls: false
           call_media: false
           webhook_headers: true
       properties:
@@ -12672,7 +12971,8 @@ components:
     revokeMessage_request:
       properties:
         phone:
-          description: Phone number with country code
+          description: "Phone number with country code, group JID, or `status@broadcast`\
+            \ to delete a status post"
           example: 6289685024051@s.whatsapp.net
           type: string
       type: object
@@ -12888,6 +13188,12 @@ components:
           description: Request a one-use audio_token and attach the browser within
             15 seconds. Mutually exclusive with test_tone.
           type: boolean
+        video:
+          default: false
+          description: "Request experimental browser video and a separate one-use\
+            \ video_token. Requires video_calls, browser_audio=true and test_tone=false.\
+            \ Must match the offer when answering."
+          type: boolean
         media_control:
           default: false
           description: Request a private media_token for playback and recording. May
@@ -12912,6 +13218,12 @@ components:
           default: false
           description: Request a one-use audio_token and attach the browser within
             15 seconds. Mutually exclusive with test_tone.
+          type: boolean
+        video:
+          default: false
+          description: "Request experimental browser video and a separate one-use\
+            \ video_token. Requires video_calls, browser_audio=true and test_tone=false.\
+            \ Must match the offer when answering."
           type: boolean
         media_control:
           default: false
@@ -13189,6 +13501,18 @@ components:
           example: 120363024512399999@newsletter
           type: string
       type: object
+    createNewsletter_request:
+      properties:
+        name:
+          example: Store Updates
+          minLength: 1
+          type: string
+        description:
+          example: News and offers from our store
+          type: string
+      required:
+      - name
+      type: object
     chatwootSyncHistory_request:
       properties:
         device_id:
@@ -13242,6 +13566,7 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         - device_id: my-device-id
@@ -13253,6 +13578,7 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
         pagination:
@@ -13285,6 +13611,7 @@ components:
             enabled: true
             webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
             webhook_secret_set: true
+            inbox_created: true
             created_at: 2000-01-23T04:56:07.000+00:00
             updated_at: 2000-01-23T04:56:07.000+00:00
           - device_id: my-device-id
@@ -13296,6 +13623,7 @@ components:
             enabled: true
             webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
             webhook_secret_set: true
+            inbox_created: true
             created_at: 2000-01-23T04:56:07.000+00:00
             updated_at: 2000-01-23T04:56:07.000+00:00
           pagination:
@@ -13326,6 +13654,7 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -13347,19 +13676,36 @@ components:
           example: 1
           type: integer
         inbox_id:
+          description: Required unless `auto_create` is true.
           example: 5
           type: integer
+        auto_create:
+          default: false
+          description: |
+            Find or create this device's API-channel inbox when `inbox_id` is omitted.
+            A config already bound on the same server and account keeps its inbox.
+          type: boolean
+        inbox_name:
+          description: Name for an inbox created by `auto_create`. Defaults to `WhatsApp
+            <number>`.
+          example: WhatsApp Sales
+          type: string
         api_token:
-          description: Chatwoot agent/bot API token. Required on create; empty (or
-            the masked value) keeps the stored token on update.
+          description: |
+            Required on create and when provisioning on a different server. Otherwise
+            an empty or masked value keeps the stored token. Creating an inbox and
+            reading its signing secret require administrator access.
           type: string
         webhook_secret:
           description: |
             Webhook secret of this inbox's API channel. When set it protects every
             webhook routed to this device (on `/chatwoot/webhook/{device_id}` and on
             the shared `/chatwoot/webhook`) instead of
-            CHATWOOT_WEBHOOK_SECRET. Omit to keep the stored value; send an empty
-            string to remove it. Never returned by the API.
+            CHATWOOT_WEBHOOK_SECRET. Omit to keep an existing binding's secret or
+            use the resolved inbox secret during automatic setup. If Chatwoot omits
+            that secret, supply it explicitly or the save fails with CHATWOOT_UNAUTHORIZED.
+            An empty string clears the device secret and requires a configured global
+            secret during automatic setup. Never returned by the API.
           type: string
         enabled:
           default: true
@@ -13367,7 +13713,6 @@ components:
       required:
       - account_id
       - chatwoot_url
-      - inbox_id
       type: object
     chatwootUpsertDeviceConfig_200_response:
       example:
@@ -13383,6 +13728,7 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -14981,7 +15327,9 @@ components:
       example:
         call_id: ABC123DEF456
         peer_jid: peer_jid
+        video: false
         audio_token: audio_token
+        video_token: video_token
         media_token: media_token
         playing: false
         recording: false
@@ -14989,6 +15337,7 @@ components:
         direction: incoming
         state: idle
         received_frames: 0
+        received_video_frames: 0
         audio_detected: true
       properties:
         call_id:
@@ -14999,9 +15348,18 @@ components:
         peer_jid:
           description: JID of the other participant
           type: string
+        video:
+          default: false
+          description: Whether this call or incoming offer includes video
+          type: boolean
         audio_token:
           description: Only returned on start or answer with browser_audio enabled.
             Never logged or returned by status.
+          readOnly: true
+          type: string
+        video_token:
+          description: Only returned on start or answer with video enabled. Send once
+            as the first text message on /call/video.
           readOnly: true
           type: string
         media_token:
@@ -15027,8 +15385,8 @@ components:
           - outgoing
           type: string
         state:
-          description: Connecting means acceptance. Active means decoded audio has
-            reached GOWA.
+          description: Connecting means acceptance. Active means GOWA has received
+            decoded audio or an H.264 access unit.
           enum:
           - idle
           - calling
@@ -15039,6 +15397,11 @@ components:
           type: string
         received_frames:
           description: Decoded audio frames delivered after acceptance
+          minimum: 0
+          type: integer
+        received_video_frames:
+          description: Received H.264 access units. This count does not confirm browser
+            decoding or display.
           minimum: 0
           type: integer
         audio_detected:

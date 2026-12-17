@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Target** | **string** | International phone number, phone JID or LID for one person | 
 **TestTone** | Pointer to **bool** | Play two short beeps after acceptance. Mutually exclusive with browser_audio and media_control. | [optional] [default to false]
 **BrowserAudio** | Pointer to **bool** | Request a one-use audio_token and attach the browser within 15 seconds. Mutually exclusive with test_tone. | [optional] [default to false]
+**Video** | Pointer to **bool** | Request experimental browser video and a separate one-use video_token. Requires video_calls, browser_audio&#x3D;true and test_tone&#x3D;false. Must match the offer when answering. | [optional] [default to false]
 **MediaControl** | Pointer to **bool** | Request a private media_token for playback and recording. May be used with browser_audio. | [optional] [default to false]
 
 ## Methods
@@ -97,6 +98,31 @@ SetBrowserAudio sets BrowserAudio field to given value.
 `func (o *StartVoiceCallRequest) HasBrowserAudio() bool`
 
 HasBrowserAudio returns a boolean if a field has been set.
+
+### GetVideo
+
+`func (o *StartVoiceCallRequest) GetVideo() bool`
+
+GetVideo returns the Video field if non-nil, zero value otherwise.
+
+### GetVideoOk
+
+`func (o *StartVoiceCallRequest) GetVideoOk() (*bool, bool)`
+
+GetVideoOk returns a tuple with the Video field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVideo
+
+`func (o *StartVoiceCallRequest) SetVideo(v bool)`
+
+SetVideo sets Video field to given value.
+
+### HasVideo
+
+`func (o *StartVoiceCallRequest) HasVideo() bool`
+
+HasVideo returns a boolean if a field has been set.
 
 ### GetMediaControl
 

@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**GetVoiceCallStatus**](CallAPI.md#GetVoiceCallStatus) | **Get** /call/status | Inspect the current or last ended voice call (beta)
 [**HangupVoiceCall**](CallAPI.md#HangupVoiceCall) | **Post** /call/hangup | End an answered call or cancel an outgoing call (beta)
 [**ListCallLogs**](CallAPI.md#ListCallLogs) | **Get** /call/logs | Get list of call logs
+[**OpenCallVideo**](CallAPI.md#OpenCallVideo) | **Get** /call/video | Upgrade to a bidirectional video WebSocket (experimental)
 [**OpenVoiceCallAudio**](CallAPI.md#OpenVoiceCallAudio) | **Get** /call/audio | Upgrade to a bidirectional voice WebSocket (beta)
 [**RejectCall**](CallAPI.md#RejectCall) | **Post** /call/reject | Reject an incoming call
 [**StartVoiceCall**](CallAPI.md#StartVoiceCall) | **Post** /call/start | Start a 1:1 voice call (beta)
@@ -430,6 +431,72 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OpenCallVideo
+
+> OpenCallVideo(ctx).DeviceId(deviceId).CallId(callId).Execute()
+
+Upgrade to a bidirectional video WebSocket (experimental)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "deviceId_example" // string | Exact device slot that started or answered this call
+	callId := "callId_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.CallAPI.OpenCallVideo(context.Background()).DeviceId(deviceId).CallId(callId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CallAPI.OpenCallVideo``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOpenCallVideoRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **deviceId** | **string** | Exact device slot that started or answered this call | 
+ **callId** | **string** |  | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **MaxVideoSize** | Pointer to **int64** | Max video upload size in bytes | [optional] 
 **MaxImageSize** | Pointer to **int64** | Max image upload size in bytes | [optional] 
 **ChatwootEnabled** | Pointer to **bool** | Whether Chatwoot integration routes are registered | [optional] 
+**RemoveAvatar** | Pointer to **bool** | Supports removing the selected account&#39;s profile photo. | [optional] 
+**NewsletterManagement** | Pointer to **bool** | Supports creating channels and muting or unmuting their notifications. | [optional] 
 **ProfileAbout** | Pointer to **bool** | Supports editing profile About text. | [optional] 
 **GroupMembershipSettings** | Pointer to **bool** | Supports member add mode and join approval changes. | [optional] 
 **PollVote** | Pointer to **bool** | Supports voting on stored polls. | [optional] 
@@ -24,6 +26,7 @@ Name | Type | Description | Notes
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
 **Voip** | Pointer to [**AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional] 
 **VoiceCalls** | Pointer to **bool** | Direct voice controls and browser audio are available on this server. Each device must also meet the proxy and login requirements. | [optional] [default to false]
+**VideoCalls** | Pointer to **bool** | The server and verified worker support experimental 1:1 browser video. A missing or false flag means video is unavailable. | [optional] [default to false]
 **CallMedia** | Pointer to **bool** | Playback and recording are available for opted-in calls. | [optional] [default to false]
 **WebhookHeaders** | Pointer to **bool** | Whether device webhooks accept webhook_headers and several comma-separated URLs. Absent before v10. | [optional] 
 
@@ -245,6 +248,56 @@ SetChatwootEnabled sets ChatwootEnabled field to given value.
 `func (o *AppInfo200ResponseResults) HasChatwootEnabled() bool`
 
 HasChatwootEnabled returns a boolean if a field has been set.
+
+### GetRemoveAvatar
+
+`func (o *AppInfo200ResponseResults) GetRemoveAvatar() bool`
+
+GetRemoveAvatar returns the RemoveAvatar field if non-nil, zero value otherwise.
+
+### GetRemoveAvatarOk
+
+`func (o *AppInfo200ResponseResults) GetRemoveAvatarOk() (*bool, bool)`
+
+GetRemoveAvatarOk returns a tuple with the RemoveAvatar field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRemoveAvatar
+
+`func (o *AppInfo200ResponseResults) SetRemoveAvatar(v bool)`
+
+SetRemoveAvatar sets RemoveAvatar field to given value.
+
+### HasRemoveAvatar
+
+`func (o *AppInfo200ResponseResults) HasRemoveAvatar() bool`
+
+HasRemoveAvatar returns a boolean if a field has been set.
+
+### GetNewsletterManagement
+
+`func (o *AppInfo200ResponseResults) GetNewsletterManagement() bool`
+
+GetNewsletterManagement returns the NewsletterManagement field if non-nil, zero value otherwise.
+
+### GetNewsletterManagementOk
+
+`func (o *AppInfo200ResponseResults) GetNewsletterManagementOk() (*bool, bool)`
+
+GetNewsletterManagementOk returns a tuple with the NewsletterManagement field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNewsletterManagement
+
+`func (o *AppInfo200ResponseResults) SetNewsletterManagement(v bool)`
+
+SetNewsletterManagement sets NewsletterManagement field to given value.
+
+### HasNewsletterManagement
+
+`func (o *AppInfo200ResponseResults) HasNewsletterManagement() bool`
+
+HasNewsletterManagement returns a boolean if a field has been set.
 
 ### GetProfileAbout
 
@@ -545,6 +598,31 @@ SetVoiceCalls sets VoiceCalls field to given value.
 `func (o *AppInfo200ResponseResults) HasVoiceCalls() bool`
 
 HasVoiceCalls returns a boolean if a field has been set.
+
+### GetVideoCalls
+
+`func (o *AppInfo200ResponseResults) GetVideoCalls() bool`
+
+GetVideoCalls returns the VideoCalls field if non-nil, zero value otherwise.
+
+### GetVideoCallsOk
+
+`func (o *AppInfo200ResponseResults) GetVideoCallsOk() (*bool, bool)`
+
+GetVideoCallsOk returns a tuple with the VideoCalls field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVideoCalls
+
+`func (o *AppInfo200ResponseResults) SetVideoCalls(v bool)`
+
+SetVideoCalls sets VideoCalls field to given value.
+
+### HasVideoCalls
+
+`func (o *AppInfo200ResponseResults) HasVideoCalls() bool`
+
+HasVideoCalls returns a boolean if a field has been set.
 
 ### GetCallMedia
 

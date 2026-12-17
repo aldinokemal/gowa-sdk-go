@@ -1381,6 +1381,8 @@ Name | Type | Description  | Notes
 
 Set group photo
 
+
+
 ### Example
 
 ```go

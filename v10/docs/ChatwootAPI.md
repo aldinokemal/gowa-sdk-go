@@ -447,7 +447,7 @@ import (
 
 func main() {
 	deviceId := "my-device-id" // string | Device ID (or WhatsApp JID) whose Chatwoot config is addressed
-	chatwootUpsertDeviceConfigRequest := *openapiclient.NewChatwootUpsertDeviceConfigRequest("https://chatwoot.example.com", int32(1), int32(5)) // ChatwootUpsertDeviceConfigRequest | 
+	chatwootUpsertDeviceConfigRequest := *openapiclient.NewChatwootUpsertDeviceConfigRequest("https://chatwoot.example.com", int32(1)) // ChatwootUpsertDeviceConfigRequest | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)

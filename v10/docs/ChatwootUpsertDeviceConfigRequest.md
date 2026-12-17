@@ -6,16 +6,18 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ChatwootUrl** | **string** |  | 
 **AccountId** | **int32** |  | 
-**InboxId** | **int32** |  | 
-**ApiToken** | Pointer to **string** | Chatwoot agent/bot API token. Required on create; empty (or the masked value) keeps the stored token on update. | [optional] 
-**WebhookSecret** | Pointer to **string** | Webhook secret of this inbox&#39;s API channel. When set it protects every webhook routed to this device (on &#x60;/chatwoot/webhook/{device_id}&#x60; and on the shared &#x60;/chatwoot/webhook&#x60;) instead of CHATWOOT_WEBHOOK_SECRET. Omit to keep the stored value; send an empty string to remove it. Never returned by the API.  | [optional] 
+**InboxId** | Pointer to **int32** | Required unless &#x60;auto_create&#x60; is true. | [optional] 
+**AutoCreate** | Pointer to **bool** | Find or create this device&#39;s API-channel inbox when &#x60;inbox_id&#x60; is omitted. A config already bound on the same server and account keeps its inbox.  | [optional] [default to false]
+**InboxName** | Pointer to **string** | Name for an inbox created by &#x60;auto_create&#x60;. Defaults to &#x60;WhatsApp &lt;number&gt;&#x60;. | [optional] 
+**ApiToken** | Pointer to **string** | Required on create and when provisioning on a different server. Otherwise an empty or masked value keeps the stored token. Creating an inbox and reading its signing secret require administrator access.  | [optional] 
+**WebhookSecret** | Pointer to **string** | Webhook secret of this inbox&#39;s API channel. When set it protects every webhook routed to this device (on &#x60;/chatwoot/webhook/{device_id}&#x60; and on the shared &#x60;/chatwoot/webhook&#x60;) instead of CHATWOOT_WEBHOOK_SECRET. Omit to keep an existing binding&#39;s secret or use the resolved inbox secret during automatic setup. If Chatwoot omits that secret, supply it explicitly or the save fails with CHATWOOT_UNAUTHORIZED. An empty string clears the device secret and requires a configured global secret during automatic setup. Never returned by the API.  | [optional] 
 **Enabled** | Pointer to **bool** |  | [optional] [default to true]
 
 ## Methods
 
 ### NewChatwootUpsertDeviceConfigRequest
 
-`func NewChatwootUpsertDeviceConfigRequest(chatwootUrl string, accountId int32, inboxId int32, ) *ChatwootUpsertDeviceConfigRequest`
+`func NewChatwootUpsertDeviceConfigRequest(chatwootUrl string, accountId int32, ) *ChatwootUpsertDeviceConfigRequest`
 
 NewChatwootUpsertDeviceConfigRequest instantiates a new ChatwootUpsertDeviceConfigRequest object
 This constructor will assign default values to properties that have it defined,
@@ -89,6 +91,61 @@ and a boolean to check if the value has been set.
 
 SetInboxId sets InboxId field to given value.
 
+### HasInboxId
+
+`func (o *ChatwootUpsertDeviceConfigRequest) HasInboxId() bool`
+
+HasInboxId returns a boolean if a field has been set.
+
+### GetAutoCreate
+
+`func (o *ChatwootUpsertDeviceConfigRequest) GetAutoCreate() bool`
+
+GetAutoCreate returns the AutoCreate field if non-nil, zero value otherwise.
+
+### GetAutoCreateOk
+
+`func (o *ChatwootUpsertDeviceConfigRequest) GetAutoCreateOk() (*bool, bool)`
+
+GetAutoCreateOk returns a tuple with the AutoCreate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAutoCreate
+
+`func (o *ChatwootUpsertDeviceConfigRequest) SetAutoCreate(v bool)`
+
+SetAutoCreate sets AutoCreate field to given value.
+
+### HasAutoCreate
+
+`func (o *ChatwootUpsertDeviceConfigRequest) HasAutoCreate() bool`
+
+HasAutoCreate returns a boolean if a field has been set.
+
+### GetInboxName
+
+`func (o *ChatwootUpsertDeviceConfigRequest) GetInboxName() string`
+
+GetInboxName returns the InboxName field if non-nil, zero value otherwise.
+
+### GetInboxNameOk
+
+`func (o *ChatwootUpsertDeviceConfigRequest) GetInboxNameOk() (*string, bool)`
+
+GetInboxNameOk returns a tuple with the InboxName field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInboxName
+
+`func (o *ChatwootUpsertDeviceConfigRequest) SetInboxName(v string)`
+
+SetInboxName sets InboxName field to given value.
+
+### HasInboxName
+
+`func (o *ChatwootUpsertDeviceConfigRequest) HasInboxName() bool`
+
+HasInboxName returns a boolean if a field has been set.
 
 ### GetApiToken
 

@@ -18,6 +18,7 @@ Method | HTTP request | Description
 [**UserMyGroups**](UserAPI.md#UserMyGroups) | **Get** /user/my/groups | List joined groups
 [**UserMyNewsletter**](UserAPI.md#UserMyNewsletter) | **Get** /user/my/newsletters | List followed newsletters
 [**UserMyPrivacy**](UserAPI.md#UserMyPrivacy) | **Get** /user/my/privacy | User My Privacy Setting
+[**UserRemoveAvatar**](UserAPI.md#UserRemoveAvatar) | **Delete** /user/avatar | Remove profile photo
 [**UserSubscribePresence**](UserAPI.md#UserSubscribePresence) | **Post** /user/presence/subscribe | Subscribe to contact presence
 [**UserUnblock**](UserAPI.md#UserUnblock) | **Post** /user/unblock | Unblock a user
 
@@ -964,6 +965,72 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**UserPrivacyResponse**](UserPrivacyResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UserRemoveAvatar
+
+> GenericResponse UserRemoveAvatar(ctx).XDeviceId(xDeviceId).Execute()
+
+Remove profile photo
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.UserAPI.UserRemoveAvatar(context.Background()).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `UserAPI.UserRemoveAvatar``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UserRemoveAvatar`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `UserAPI.UserRemoveAvatar`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUserRemoveAvatarRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
 
 ### Authorization
 

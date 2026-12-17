@@ -4,17 +4,88 @@ All URIs are relative to *http://localhost:3000*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**CreateNewsletter**](NewsletterAPI.md#CreateNewsletter) | **Post** /newsletter/create | Create newsletter
 [**DownloadNewsletterMessageMedia**](NewsletterAPI.md#DownloadNewsletterMessageMedia) | **Get** /newsletter/messages/{server_id}/download | Download media from a newsletter message
 [**FollowNewsletter**](NewsletterAPI.md#FollowNewsletter) | **Post** /newsletter/follow | Follow newsletter
 [**GetNewsletterInfo**](NewsletterAPI.md#GetNewsletterInfo) | **Get** /newsletter/info | Get newsletter (channel) metadata
 [**GetNewsletterMessageUpdates**](NewsletterAPI.md#GetNewsletterMessageUpdates) | **Get** /newsletter/message-updates | Get newsletter message counters
 [**GetNewsletterMessages**](NewsletterAPI.md#GetNewsletterMessages) | **Get** /newsletter/messages | Get latest newsletter (channel) messages
 [**ListNewsletterLiveUpdates**](NewsletterAPI.md#ListNewsletterLiveUpdates) | **Get** /newsletter/live-updates | List newsletter live-update subscriptions
+[**MuteNewsletter**](NewsletterAPI.md#MuteNewsletter) | **Post** /newsletter/mute | Mute newsletter
 [**SearchNewsletterDirectory**](NewsletterAPI.md#SearchNewsletterDirectory) | **Get** /newsletter/directory | Browse or search the public channel directory
 [**SubscribeNewsletterLiveUpdates**](NewsletterAPI.md#SubscribeNewsletterLiveUpdates) | **Post** /newsletter/live-updates | Subscribe to newsletter live updates
 [**UnfollowNewsletter**](NewsletterAPI.md#UnfollowNewsletter) | **Post** /newsletter/unfollow | Unfollow newsletter
+[**UnmuteNewsletter**](NewsletterAPI.md#UnmuteNewsletter) | **Post** /newsletter/unmute | Unmute newsletter
 [**UnsubscribeNewsletterLiveUpdates**](NewsletterAPI.md#UnsubscribeNewsletterLiveUpdates) | **Delete** /newsletter/live-updates | Stop renewing newsletter live updates
 
+
+
+## CreateNewsletter
+
+> NewsletterInfoResponse CreateNewsletter(ctx).CreateNewsletterRequest(createNewsletterRequest).XDeviceId(xDeviceId).Execute()
+
+Create newsletter
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	createNewsletterRequest := *openapiclient.NewCreateNewsletterRequest("Store Updates") // CreateNewsletterRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.NewsletterAPI.CreateNewsletter(context.Background()).CreateNewsletterRequest(createNewsletterRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `NewsletterAPI.CreateNewsletter``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateNewsletter`: NewsletterInfoResponse
+	fmt.Fprintf(os.Stdout, "Response from `NewsletterAPI.CreateNewsletter`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateNewsletterRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **createNewsletterRequest** | [**CreateNewsletterRequest**](CreateNewsletterRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**NewsletterInfoResponse**](NewsletterInfoResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## DownloadNewsletterMessageMedia
@@ -443,6 +514,74 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## MuteNewsletter
+
+> GenericResponse MuteNewsletter(ctx).FollowNewsletterRequest(followNewsletterRequest).XDeviceId(xDeviceId).Execute()
+
+Mute newsletter
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	followNewsletterRequest := *openapiclient.NewFollowNewsletterRequest("120363024512399999@newsletter") // FollowNewsletterRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.NewsletterAPI.MuteNewsletter(context.Background()).FollowNewsletterRequest(followNewsletterRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `NewsletterAPI.MuteNewsletter``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `MuteNewsletter`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `NewsletterAPI.MuteNewsletter`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiMuteNewsletterRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **followNewsletterRequest** | [**FollowNewsletterRequest**](FollowNewsletterRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## SearchNewsletterDirectory
 
 > NewsletterDirectoryResponse SearchNewsletterDirectory(ctx).XDeviceId(xDeviceId).View(view).SearchText(searchText).CountryCodes(countryCodes).Categories(categories).Limit(limit).Cursor(cursor).Execute()
@@ -636,6 +775,74 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
  **unfollowNewsletterRequest** | [**UnfollowNewsletterRequest**](UnfollowNewsletterRequest.md) |  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UnmuteNewsletter
+
+> GenericResponse UnmuteNewsletter(ctx).FollowNewsletterRequest(followNewsletterRequest).XDeviceId(xDeviceId).Execute()
+
+Unmute newsletter
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	followNewsletterRequest := *openapiclient.NewFollowNewsletterRequest("120363024512399999@newsletter") // FollowNewsletterRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.NewsletterAPI.UnmuteNewsletter(context.Background()).FollowNewsletterRequest(followNewsletterRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `NewsletterAPI.UnmuteNewsletter``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UnmuteNewsletter`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `NewsletterAPI.UnmuteNewsletter`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUnmuteNewsletterRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **followNewsletterRequest** | [**FollowNewsletterRequest**](FollowNewsletterRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
 
 ### Return type
 

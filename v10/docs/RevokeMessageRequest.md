@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Phone** | Pointer to **string** | Phone number with country code | [optional] 
+**Phone** | Pointer to **string** | Phone number with country code, group JID, or &#x60;status@broadcast&#x60; to delete a status post | [optional] 
 
 ## Methods
 
