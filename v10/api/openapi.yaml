@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.6.0
+  version: 10.7.0
 servers:
 - url: http://localhost:3000
 security:
@@ -5056,6 +5056,24 @@ paths:
         schema:
           type: boolean
         style: form
+      - description: Only chats carrying this label (see GET /labels). Only chats
+          already in chat storage are listed.
+        explode: true
+        in: query
+        name: label_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Include label IDs in each chat or in chat_info. Off by default.
+          Filtering by label_id does not enable this option.
+        explode: true
+        in: query
+        name: include_labels
+        required: false
+        schema:
+          type: boolean
+        style: form
       responses:
         "200":
           content:
@@ -5183,6 +5201,15 @@ paths:
         required: false
         schema:
           type: string
+        style: form
+      - description: Include label IDs in each chat or in chat_info. Off by default.
+          Filtering by label_id does not enable this option.
+        explode: true
+        in: query
+        name: include_labels
+        required: false
+        schema:
+          type: boolean
         style: form
       responses:
         "200":
@@ -5612,6 +5639,386 @@ paths:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
       summary: Mark a chat as read or unread
+      tags:
+      - chat
+  /chat/{chat_jid}/label:
+    post:
+      description: |
+        Adds a label to a chat or removes it through an app state update, so the change reaches the
+        phone and the other linked devices. Removal clears both the phone number and LID form of the
+        chat, since the phone may have labeled either one. The label must be in GET /labels with
+        type NONE, CUSTOM or PREDEFINED; built-in lists such as UNREAD return 400.
+      operationId: labelChat
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: "Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us\
+          \ for group). Percent-encoded values (e.g., groupid%40g.us) are accepted."
+        example: 6289685028129@s.whatsapp.net
+        explode: false
+        in: path
+        name: chat_jid
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/labelChat_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabelChatResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: Label Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Add or remove a label on a chat
+      tags:
+      - chat
+  /labels:
+    get:
+      description: |
+        Lists the account's labels from local storage. GOWA reads them from WhatsApp once after
+        each start and after full app state syncs, and keeps them current from label events. WhatsApp keeps its
+        chat lists (Unread, Favorites, Groups, ...) in the same place, so they are listed too;
+        `type` tells them apart.
+      operationId: listLabels
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: Maximum number of matching items to return. Omit it or send 0
+          to return every item from `offset` onwards.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 0
+          maximum: 100
+          minimum: 0
+          type: integer
+        style: form
+      - description: Number of matching items to skip.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          format: int64
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabelListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Invalid pagination parameters
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: List labels
+      tags:
+      - chat
+    post:
+      description: |
+        Creates a label after fetching newer label changes from WhatsApp. Its ID follows the highest
+        label ID WhatsApp knows, deleted labels included. A label created on another device at the
+        same moment can receive the same ID. Labels are a WhatsApp Business feature; WhatsApp may
+        reject them on other accounts.
+      operationId: createLabel
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/createLabel_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabelResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Create a label
+      tags:
+      - chat
+  /labels/{label_id}:
+    delete:
+      description: "Deletes the label in WhatsApp and removes it and its chat associations\
+        \ from the lists. Built-in lists such as UNREAD, and lists that WhatsApp marks\
+        \ as immutable, return 400."
+      operationId: deleteLabel
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: Label ID from GET /labels.
+        example: "5"
+        explode: false
+        in: path
+        name: label_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                code: SUCCESS
+                message: Label deleted
+              schema:
+                $ref: "#/components/schemas/GenericResponse"
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: Label Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Delete a label
+      tags:
+      - chat
+    patch:
+      description: "Changes the fields that are sent and keeps the label's other WhatsApp\
+        \ settings. Built-in lists such as UNREAD, and lists that WhatsApp marks as\
+        \ immutable, return 400."
+      operationId: updateLabel
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: Label ID from GET /labels.
+        example: "5"
+        explode: false
+        in: path
+        name: label_id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/updateLabel_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabelResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: Label Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Rename or recolor a label
+      tags:
+      - chat
+  /chat/{chat_jid}/mute:
+    post:
+      description: "Mute a chat for 8 hours, 1 week or always, or unmute it. The change\
+        \ is sent as an app state update, so it reaches the phone and the other linked\
+        \ devices."
+      operationId: muteChat
+      parameters:
+      - description: |
+          Device identifier for multi-device support. Required when multiple devices are registered.
+          If only one device is registered, it will be used as the default.
+          The header takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: "Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us\
+          \ for group). Percent-encoded values (e.g., groupid%40g.us) are accepted."
+        example: 6289685028129@s.whatsapp.net
+        explode: false
+        in: path
+        name: chat_jid
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/muteChat_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MuteChatResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Mute or unmute a chat
       tags:
       - chat
   /group/info:
@@ -8056,6 +8463,26 @@ components:
         minimum: 1
         type: integer
       style: form
+    IncludeLabels:
+      description: Include label IDs in each chat or in chat_info. Off by default.
+        Filtering by label_id does not enable this option.
+      explode: true
+      in: query
+      name: include_labels
+      required: false
+      schema:
+        type: boolean
+      style: form
+    LabelIdPath:
+      description: Label ID from GET /labels.
+      example: "5"
+      explode: false
+      in: path
+      name: label_id
+      required: true
+      schema:
+        type: string
+      style: simple
     WholeListLimit:
       description: Maximum number of matching items to return. Omit it or send 0 to
         return every item from `offset` onwards.
@@ -11061,6 +11488,8 @@ components:
             created_at: 2024-01-10T08:00:00Z
             updated_at: 2024-01-15T10:30:00Z
             archived: false
+            labels:
+            - "5"
           - jid: 6289685028129@s.whatsapp.net
             name: John Doe
             last_message_time: 2024-01-15T10:30:00Z
@@ -11068,6 +11497,8 @@ components:
             created_at: 2024-01-10T08:00:00Z
             updated_at: 2024-01-15T10:30:00Z
             archived: false
+            labels:
+            - "5"
           pagination:
             limit: 25
             offset: 0
@@ -11091,6 +11522,8 @@ components:
         created_at: 2024-01-10T08:00:00Z
         updated_at: 2024-01-15T10:30:00Z
         archived: false
+        labels:
+        - "5"
       properties:
         jid:
           description: Chat JID identifier
@@ -11123,6 +11556,14 @@ components:
           description: Whether the chat is archived
           example: false
           type: boolean
+        labels:
+          description: IDs from GET /labels. Omitted unless include_labels=true and
+            the chat has labels.
+          example:
+          - "5"
+          items:
+            type: string
+          type: array
       type: object
     ChatMessagesResponse:
       example:
@@ -11200,6 +11641,8 @@ components:
             created_at: 2024-01-10T08:00:00Z
             updated_at: 2024-01-15T10:30:00Z
             archived: false
+            labels:
+            - "5"
       properties:
         code:
           example: SUCCESS
@@ -11467,6 +11910,128 @@ components:
           type: string
         results:
           $ref: "#/components/schemas/MarkChatAsReadResponse_results"
+      type: object
+    LabelColor:
+      description: "Index into WhatsApp's 20-color label palette. If omitted, creation\
+        \ uses 0 and an update keeps the existing color."
+      maximum: 19
+      minimum: 0
+      type: integer
+    Label:
+      example:
+        id: "5"
+        name: VIP
+        color: 1
+        type: CUSTOM
+      properties:
+        id:
+          example: "5"
+          type: string
+        name:
+          example: VIP
+          type: string
+        color:
+          description: "Palette index as WhatsApp sends it, not limited to the 0-19\
+            \ range accepted on requests."
+          example: 1
+          type: integer
+        type:
+          description: "WhatsApp list type, such as NONE or CUSTOM for labels, PREDEFINED\
+            \ for Business templates, or UNREAD, GROUPS and FAVORITES for built-in\
+            \ chat lists."
+          example: CUSTOM
+          type: string
+      required:
+      - color
+      - id
+      - name
+      - type
+      type: object
+    LabelResponse:
+      example:
+        code: SUCCESS
+        message: Label created
+        results:
+          id: "5"
+          name: VIP
+          color: 1
+          type: CUSTOM
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Label created
+          type: string
+        results:
+          $ref: "#/components/schemas/Label"
+      type: object
+    LabelListResponse:
+      example:
+        code: SUCCESS
+        message: Success get labels
+        results:
+          data:
+          - id: "5"
+            name: VIP
+            color: 1
+            type: CUSTOM
+          - id: "5"
+            name: VIP
+            color: 1
+            type: CUSTOM
+          pagination:
+            limit: 25
+            offset: 0
+            total: 26
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Success get labels
+          type: string
+        results:
+          $ref: "#/components/schemas/LabelListResponse_results"
+      type: object
+    LabelChatResponse:
+      example:
+        code: SUCCESS
+        message: Label added to chat
+        results:
+          chat_jid: 6289685028129@s.whatsapp.net
+          label_id: "5"
+          labeled: true
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Label added to chat
+          type: string
+        results:
+          $ref: "#/components/schemas/LabelChatResponse_results"
+      type: object
+    MuteChatResponse:
+      example:
+        code: SUCCESS
+        message: Chat muted successfully
+        results:
+          status: success
+          message: Chat muted successfully
+          chat_jid: 6289685028129@s.whatsapp.net
+          muted: true
+          duration_seconds: 28800
+          muted_until: 2026-01-02T11:04:05Z
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Chat muted successfully
+          type: string
+        results:
+          $ref: "#/components/schemas/MuteChatResponse_results"
       type: object
     GroupInfoResponse:
       example:
@@ -11921,7 +12486,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.6.0
+        version: v10.7.0
         session_store: sqlite
         devices:
           total: 5
@@ -11949,7 +12514,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.6.0
+          example: v10.7.0
           type: string
         session_store:
           enum:
@@ -11966,7 +12531,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.6.0
+          version: v10.7.0
           session_store: sqlite
           devices:
             total: 5
@@ -12031,7 +12596,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.6.0
+        version: v10.7.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -12044,6 +12609,7 @@ components:
         profile_about: true
         group_membership_settings: true
         poll_vote: true
+        chat_mute: true
         delete_chat: true
         status_styling: true
         custom_link_preview: true
@@ -12051,6 +12617,8 @@ components:
         scheduled_sends: true
         device_proxy: true
         login_code_body: true
+        chatwoot_device_auto_create: true
+        labels: true
         voip:
           enabled: true
           available: true
@@ -12062,7 +12630,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.6.0
+          example: v10.7.0
           type: string
         os:
           example: GOWA
@@ -12109,6 +12677,9 @@ components:
         poll_vote:
           description: Supports voting on stored polls.
           type: boolean
+        chat_mute:
+          description: Supports muting and unmuting chats.
+          type: boolean
         delete_chat:
           description: Supports deleting a chat and its local history.
           type: boolean
@@ -12134,6 +12705,17 @@ components:
         login_code_body:
           description: Whether the pairing phone number can be sent in the request
             body.
+          type: boolean
+        chatwoot_device_auto_create:
+          description: "Whether PUT /devices/{device_id}/chatwoot/config can use auto_create\
+            \ and inbox_name in place of inbox_id. True only when Chatwoot is enabled\
+            \ and CHATWOOT_WEBHOOK_URL gives an absolute HTTP(S) webhook URL. Unrelated\
+            \ to the CHATWOOT_AUTO_CREATE setting."
+          type: boolean
+        labels:
+          description: "Whether the /labels routes, POST /chat/{chat_jid}/label, the\
+            \ label_id chat filter and chat labels are available. Older servers omit\
+            \ this field."
           type: boolean
         voip:
           $ref: "#/components/schemas/appInfo_200_response_results_voip"
@@ -12161,7 +12743,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.6.0
+          version: v10.7.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -12174,6 +12756,7 @@ components:
           profile_about: true
           group_membership_settings: true
           poll_vote: true
+          chat_mute: true
           delete_chat: true
           status_styling: true
           custom_link_preview: true
@@ -12181,6 +12764,8 @@ components:
           scheduled_sends: true
           device_proxy: true
           login_code_body: true
+          chatwoot_device_auto_create: true
+          labels: true
           voip:
             enabled: true
             available: true
@@ -12953,8 +13538,11 @@ components:
     sendChatPresence_request:
       properties:
         phone:
-          description: Phone number with country code
-          example: 6289685024051@s.whatsapp.net
+          description: "Use an international phone number, a phone JID (@s.whatsapp.net),\
+            \ a WhatsApp LID (@lid), or a group JID (@g.us). GOWA keeps explicit LIDs\
+            \ and group JIDs unchanged. For a number or phone JID, GOWA uses the known\
+            \ LID if available and otherwise sends to the phone JID."
+          example: 123456789012345@lid
           type: string
         action:
           description: "Action to perform - \"start\" to begin typing indicator, \"\
@@ -13028,14 +13616,17 @@ components:
         link:
           description: "Optional URL. When set, the edit is sent with a rich link\
             \ preview (title, description, thumbnail) like /send/link. Appended to\
-            \ the message if not already present."
+            \ the message if not already present. On a channel (@newsletter) the edit\
+            \ replaces the whole post, including any image."
           example: https://example.com/page
           type: string
         media_type:
-          description: Set when message_id is an image or document message; the edit
-            replaces its caption. WhatsApp ignores a plain-text edit of a media message.
-            Rejected when it differs from the stored message's type. Cannot be combined
-            with link.
+          description: "Set when message_id is an image or document message; the edit\
+            \ replaces its caption. WhatsApp ignores a plain-text edit of a media\
+            \ message. Rejected when it differs from the stored message's type. Cannot\
+            \ be combined with link. Optional for channels (@newsletter), where an\
+            \ edit copies the original message from one of the channel's latest 100\
+            \ messages and replaces only its text or caption."
           enum:
           - image
           - document
@@ -13079,9 +13670,8 @@ components:
           example: 62819273192397132@s.whatsapp.net
           type: string
         duration:
-          default: 604800
           description: "Requested pin duration in seconds (24 hours, 7 days or 30\
-            \ days)"
+            \ days). If omitted, the server uses 604800 (7 days)."
           enum:
           - 86400
           - 604800
@@ -13327,6 +13917,68 @@ components:
           type: boolean
       required:
       - read
+      type: object
+    labelChat_request:
+      properties:
+        label_id:
+          example: "5"
+          type: string
+        labeled:
+          description: "true adds the label, false removes it"
+          example: true
+          type: boolean
+      required:
+      - label_id
+      - labeled
+      type: object
+    createLabel_request:
+      properties:
+        name:
+          example: VIP
+          type: string
+        color:
+          description: "Index into WhatsApp's 20-color label palette. If omitted,\
+            \ creation uses 0 and an update keeps the existing color."
+          maximum: 19
+          minimum: 0
+          type: integer
+      required:
+      - name
+      type: object
+    updateLabel_request:
+      anyOf: []
+      description: "Send name, color or both."
+      nullable: true
+      properties:
+        name:
+          example: Paid
+          type: string
+        color:
+          description: "Index into WhatsApp's 20-color label palette. If omitted,\
+            \ creation uses 0 and an update keeps the existing color."
+          maximum: 19
+          minimum: 0
+          type: integer
+      type: object
+    muteChat_request:
+      properties:
+        muted:
+          description: Whether to mute (true) or unmute (false) the chat
+          example: true
+          type: boolean
+        duration_seconds:
+          description: "How long the chat stays muted. Use 28800 for 8 hours, 604800\
+            \ for 1 week or 0 for always. Omitting this field mutes the chat indefinitely.\
+            \ Ignored when muted is false."
+          enum:
+          - 0
+          - 28800
+          - 604800
+          example: 28800
+          format: int64
+          type: integer
+      required:
+      - muted
       type: object
     createGroup_request:
       properties:
@@ -15492,6 +16144,8 @@ components:
           created_at: 2024-01-10T08:00:00Z
           updated_at: 2024-01-15T10:30:00Z
           archived: false
+          labels:
+          - "5"
         - jid: 6289685028129@s.whatsapp.net
           name: John Doe
           last_message_time: 2024-01-15T10:30:00Z
@@ -15499,6 +16153,8 @@ components:
           created_at: 2024-01-10T08:00:00Z
           updated_at: 2024-01-15T10:30:00Z
           archived: false
+          labels:
+          - "5"
         pagination:
           limit: 25
           offset: 0
@@ -15587,6 +16243,8 @@ components:
           created_at: 2024-01-10T08:00:00Z
           updated_at: 2024-01-15T10:30:00Z
           archived: false
+          labels:
+          - "5"
       properties:
         data:
           items:
@@ -15705,6 +16363,80 @@ components:
         read:
           example: false
           type: boolean
+      type: object
+    LabelListResponse_results:
+      example:
+        data:
+        - id: "5"
+          name: VIP
+          color: 1
+          type: CUSTOM
+        - id: "5"
+          name: VIP
+          color: 1
+          type: CUSTOM
+        pagination:
+          limit: 25
+          offset: 0
+          total: 26
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Label"
+          type: array
+        pagination:
+          $ref: "#/components/schemas/OffsetPagination"
+      required:
+      - data
+      - pagination
+      type: object
+    LabelChatResponse_results:
+      example:
+        chat_jid: 6289685028129@s.whatsapp.net
+        label_id: "5"
+        labeled: true
+      properties:
+        chat_jid:
+          example: 6289685028129@s.whatsapp.net
+          type: string
+        label_id:
+          example: "5"
+          type: string
+        labeled:
+          example: true
+          type: boolean
+      type: object
+    MuteChatResponse_results:
+      example:
+        status: success
+        message: Chat muted successfully
+        chat_jid: 6289685028129@s.whatsapp.net
+        muted: true
+        duration_seconds: 28800
+        muted_until: 2026-01-02T11:04:05Z
+      properties:
+        status:
+          example: success
+          type: string
+        message:
+          example: Chat muted successfully
+          type: string
+        chat_jid:
+          example: 6289685028129@s.whatsapp.net
+          type: string
+        muted:
+          example: true
+          type: boolean
+        duration_seconds:
+          example: 28800
+          format: int64
+          type: integer
+        muted_until:
+          description: End of a timed mute. Omitted when the chat is muted always
+            or unmuted.
+          example: 2026-01-02T11:04:05Z
+          format: date-time
+          type: string
       type: object
     GroupInfoResponse_results:
       description: Group summary and settings. Members are not included; read them

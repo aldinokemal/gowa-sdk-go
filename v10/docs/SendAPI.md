@@ -1123,7 +1123,7 @@ import (
 )
 
 func main() {
-	sendChatPresenceRequest := *openapiclient.NewSendChatPresenceRequest("6289685024051@s.whatsapp.net", "start") // SendChatPresenceRequest | 
+	sendChatPresenceRequest := *openapiclient.NewSendChatPresenceRequest("123456789012345@lid", "start") // SendChatPresenceRequest | 
 	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
 
 	configuration := openapiclient.NewConfiguration()

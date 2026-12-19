@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Phone** | **string** | Phone number or group JID of the chat containing the message | 
-**Duration** | Pointer to **int32** | Requested pin duration in seconds (24 hours, 7 days or 30 days) | [optional] [default to 604800]
+**Duration** | Pointer to **int32** | Requested pin duration in seconds (24 hours, 7 days or 30 days). If omitted, the server uses 604800 (7 days). | [optional] 
 
 ## Methods
 

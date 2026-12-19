@@ -6,8 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Phone** | **string** | Phone number with country code | 
 **Message** | **string** | New message to send | 
-**Link** | Pointer to **string** | Optional URL. When set, the edit is sent with a rich link preview (title, description, thumbnail) like /send/link. Appended to the message if not already present. | [optional] 
-**MediaType** | Pointer to **string** | Set when message_id is an image or document message; the edit replaces its caption. WhatsApp ignores a plain-text edit of a media message. Rejected when it differs from the stored message&#39;s type. Cannot be combined with link. | [optional] 
+**Link** | Pointer to **string** | Optional URL. When set, the edit is sent with a rich link preview (title, description, thumbnail) like /send/link. Appended to the message if not already present. On a channel (@newsletter) the edit replaces the whole post, including any image. | [optional] 
+**MediaType** | Pointer to **string** | Set when message_id is an image or document message; the edit replaces its caption. WhatsApp ignores a plain-text edit of a media message. Rejected when it differs from the stored message&#39;s type. Cannot be combined with link. Optional for channels (@newsletter), where an edit copies the original message from one of the channel&#39;s latest 100 messages and replaces only its text or caption. | [optional] 
 
 ## Methods
 

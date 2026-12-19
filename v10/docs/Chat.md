@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **CreatedAt** | Pointer to **time.Time** | Chat creation timestamp | [optional] 
 **UpdatedAt** | Pointer to **time.Time** | Chat last update timestamp | [optional] 
 **Archived** | Pointer to **bool** | Whether the chat is archived | [optional] 
+**Labels** | Pointer to **[]string** | IDs from GET /labels. Omitted unless include_labels&#x3D;true and the chat has labels. | [optional] 
 
 ## Methods
 
@@ -205,6 +206,31 @@ SetArchived sets Archived field to given value.
 `func (o *Chat) HasArchived() bool`
 
 HasArchived returns a boolean if a field has been set.
+
+### GetLabels
+
+`func (o *Chat) GetLabels() []string`
+
+GetLabels returns the Labels field if non-nil, zero value otherwise.
+
+### GetLabelsOk
+
+`func (o *Chat) GetLabelsOk() (*[]string, bool)`
+
+GetLabelsOk returns a tuple with the Labels field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLabels
+
+`func (o *Chat) SetLabels(v []string)`
+
+SetLabels sets Labels field to given value.
+
+### HasLabels
+
+`func (o *Chat) HasLabels() bool`
+
+HasLabels returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

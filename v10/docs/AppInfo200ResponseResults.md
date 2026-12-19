@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **ProfileAbout** | Pointer to **bool** | Supports editing profile About text. | [optional] 
 **GroupMembershipSettings** | Pointer to **bool** | Supports member add mode and join approval changes. | [optional] 
 **PollVote** | Pointer to **bool** | Supports voting on stored polls. | [optional] 
+**ChatMute** | Pointer to **bool** | Supports muting and unmuting chats. | [optional] 
 **DeleteChat** | Pointer to **bool** | Supports deleting a chat and its local history. | [optional] 
 **StatusStyling** | Pointer to **bool** | Supports colors and fonts for text statuses. | [optional] 
 **CustomLinkPreview** | Pointer to **bool** | Supports custom titles, descriptions and thumbnail URLs. | [optional] 
@@ -24,6 +25,8 @@ Name | Type | Description | Notes
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
+**ChatwootDeviceAutoCreate** | Pointer to **bool** | Whether PUT /devices/{device_id}/chatwoot/config can use auto_create and inbox_name in place of inbox_id. True only when Chatwoot is enabled and CHATWOOT_WEBHOOK_URL gives an absolute HTTP(S) webhook URL. Unrelated to the CHATWOOT_AUTO_CREATE setting. | [optional] 
+**Labels** | Pointer to **bool** | Whether the /labels routes, POST /chat/{chat_jid}/label, the label_id chat filter and chat labels are available. Older servers omit this field. | [optional] 
 **Voip** | Pointer to [**AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional] 
 **VoiceCalls** | Pointer to **bool** | Direct voice controls and browser audio are available on this server. Each device must also meet the proxy and login requirements. | [optional] [default to false]
 **VideoCalls** | Pointer to **bool** | The server and verified worker support experimental 1:1 browser video. A missing or false flag means video is unavailable. | [optional] [default to false]
@@ -374,6 +377,31 @@ SetPollVote sets PollVote field to given value.
 
 HasPollVote returns a boolean if a field has been set.
 
+### GetChatMute
+
+`func (o *AppInfo200ResponseResults) GetChatMute() bool`
+
+GetChatMute returns the ChatMute field if non-nil, zero value otherwise.
+
+### GetChatMuteOk
+
+`func (o *AppInfo200ResponseResults) GetChatMuteOk() (*bool, bool)`
+
+GetChatMuteOk returns a tuple with the ChatMute field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetChatMute
+
+`func (o *AppInfo200ResponseResults) SetChatMute(v bool)`
+
+SetChatMute sets ChatMute field to given value.
+
+### HasChatMute
+
+`func (o *AppInfo200ResponseResults) HasChatMute() bool`
+
+HasChatMute returns a boolean if a field has been set.
+
 ### GetDeleteChat
 
 `func (o *AppInfo200ResponseResults) GetDeleteChat() bool`
@@ -548,6 +576,56 @@ SetLoginCodeBody sets LoginCodeBody field to given value.
 `func (o *AppInfo200ResponseResults) HasLoginCodeBody() bool`
 
 HasLoginCodeBody returns a boolean if a field has been set.
+
+### GetChatwootDeviceAutoCreate
+
+`func (o *AppInfo200ResponseResults) GetChatwootDeviceAutoCreate() bool`
+
+GetChatwootDeviceAutoCreate returns the ChatwootDeviceAutoCreate field if non-nil, zero value otherwise.
+
+### GetChatwootDeviceAutoCreateOk
+
+`func (o *AppInfo200ResponseResults) GetChatwootDeviceAutoCreateOk() (*bool, bool)`
+
+GetChatwootDeviceAutoCreateOk returns a tuple with the ChatwootDeviceAutoCreate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetChatwootDeviceAutoCreate
+
+`func (o *AppInfo200ResponseResults) SetChatwootDeviceAutoCreate(v bool)`
+
+SetChatwootDeviceAutoCreate sets ChatwootDeviceAutoCreate field to given value.
+
+### HasChatwootDeviceAutoCreate
+
+`func (o *AppInfo200ResponseResults) HasChatwootDeviceAutoCreate() bool`
+
+HasChatwootDeviceAutoCreate returns a boolean if a field has been set.
+
+### GetLabels
+
+`func (o *AppInfo200ResponseResults) GetLabels() bool`
+
+GetLabels returns the Labels field if non-nil, zero value otherwise.
+
+### GetLabelsOk
+
+`func (o *AppInfo200ResponseResults) GetLabelsOk() (*bool, bool)`
+
+GetLabelsOk returns a tuple with the Labels field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLabels
+
+`func (o *AppInfo200ResponseResults) SetLabels(v bool)`
+
+SetLabels sets Labels field to given value.
+
+### HasLabels
+
+`func (o *AppInfo200ResponseResults) HasLabels() bool`
+
+HasLabels returns a boolean if a field has been set.
 
 ### GetVoip
 

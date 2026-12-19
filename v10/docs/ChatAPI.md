@@ -5,13 +5,19 @@ All URIs are relative to *http://localhost:3000*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ArchiveChat**](ChatAPI.md#ArchiveChat) | **Post** /chat/{chat_jid}/archive | Archive or unarchive a chat
+[**CreateLabel**](ChatAPI.md#CreateLabel) | **Post** /labels | Create a label
 [**DeleteChat**](ChatAPI.md#DeleteChat) | **Post** /chat/{chat_jid}/delete | Delete a chat
+[**DeleteLabel**](ChatAPI.md#DeleteLabel) | **Delete** /labels/{label_id} | Delete a label
 [**GetChatMessages**](ChatAPI.md#GetChatMessages) | **Get** /chat/{chat_jid}/messages | Get messages from a specific chat
+[**LabelChat**](ChatAPI.md#LabelChat) | **Post** /chat/{chat_jid}/label | Add or remove a label on a chat
 [**ListChats**](ChatAPI.md#ListChats) | **Get** /chats | Get list of chats
+[**ListLabels**](ChatAPI.md#ListLabels) | **Get** /labels | List labels
 [**MarkChatAsRead**](ChatAPI.md#MarkChatAsRead) | **Post** /chat/{chat_jid}/read | Mark a chat as read or unread
+[**MuteChat**](ChatAPI.md#MuteChat) | **Post** /chat/{chat_jid}/mute | Mute or unmute a chat
 [**PinChat**](ChatAPI.md#PinChat) | **Post** /chat/{chat_jid}/pin | Pin or unpin a chat
 [**RequestChatHistory**](ChatAPI.md#RequestChatHistory) | **Post** /chat/{chat_jid}/history | Request older chat history from the phone
 [**SetDisappearingTimer**](ChatAPI.md#SetDisappearingTimer) | **Post** /chat/{chat_jid}/disappearing | Set disappearing messages timer
+[**UpdateLabel**](ChatAPI.md#UpdateLabel) | **Patch** /labels/{label_id} | Rename or recolor a label
 
 
 
@@ -74,6 +80,74 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ArchiveChatResponse**](ArchiveChatResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateLabel
+
+> LabelResponse CreateLabel(ctx).CreateLabelRequest(createLabelRequest).XDeviceId(xDeviceId).Execute()
+
+Create a label
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	createLabelRequest := *openapiclient.NewCreateLabelRequest("VIP") // CreateLabelRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.CreateLabel(context.Background()).CreateLabelRequest(createLabelRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.CreateLabel``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateLabel`: LabelResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.CreateLabel`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateLabelRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **createLabelRequest** | [**CreateLabelRequest**](CreateLabelRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**LabelResponse**](LabelResponse.md)
 
 ### Authorization
 
@@ -161,9 +235,81 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## DeleteLabel
+
+> GenericResponse DeleteLabel(ctx, labelId).XDeviceId(xDeviceId).Execute()
+
+Delete a label
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	labelId := "5" // string | Label ID from GET /labels.
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.DeleteLabel(context.Background(), labelId).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.DeleteLabel``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DeleteLabel`: GenericResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.DeleteLabel`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**labelId** | **string** | Label ID from GET /labels. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteLabelRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**GenericResponse**](GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetChatMessages
 
-> ChatMessagesResponse GetChatMessages(ctx, chatJid).XDeviceId(xDeviceId).Limit(limit).Offset(offset).StartTime(startTime).EndTime(endTime).MediaOnly(mediaOnly).IsFromMe(isFromMe).Search(search).Execute()
+> ChatMessagesResponse GetChatMessages(ctx, chatJid).XDeviceId(xDeviceId).Limit(limit).Offset(offset).StartTime(startTime).EndTime(endTime).MediaOnly(mediaOnly).IsFromMe(isFromMe).Search(search).IncludeLabels(includeLabels).Execute()
 
 Get messages from a specific chat
 
@@ -192,10 +338,11 @@ func main() {
 	mediaOnly := true // bool | Only return messages with media content (optional) (default to false)
 	isFromMe := true // bool | Filter messages by sender (true for messages sent by you, false for received messages). When both media_only=true and isFromMe=false are provided, media_only takes precedence and will return all media messages regardless of sender. (optional)
 	search := "search_example" // string | Search messages by content text (optional)
+	includeLabels := true // bool | Include label IDs in each chat or in chat_info. Off by default. Filtering by label_id does not enable this option. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ChatAPI.GetChatMessages(context.Background(), chatJid).XDeviceId(xDeviceId).Limit(limit).Offset(offset).StartTime(startTime).EndTime(endTime).MediaOnly(mediaOnly).IsFromMe(isFromMe).Search(search).Execute()
+	resp, r, err := apiClient.ChatAPI.GetChatMessages(context.Background(), chatJid).XDeviceId(xDeviceId).Limit(limit).Offset(offset).StartTime(startTime).EndTime(endTime).MediaOnly(mediaOnly).IsFromMe(isFromMe).Search(search).IncludeLabels(includeLabels).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.GetChatMessages``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -229,6 +376,7 @@ Name | Type | Description  | Notes
  **mediaOnly** | **bool** | Only return messages with media content | [default to false]
  **isFromMe** | **bool** | Filter messages by sender (true for messages sent by you, false for received messages). When both media_only&#x3D;true and isFromMe&#x3D;false are provided, media_only takes precedence and will return all media messages regardless of sender. | 
  **search** | **string** | Search messages by content text | 
+ **includeLabels** | **bool** | Include label IDs in each chat or in chat_info. Off by default. Filtering by label_id does not enable this option. | 
 
 ### Return type
 
@@ -248,9 +396,83 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## LabelChat
+
+> LabelChatResponse LabelChat(ctx, chatJid).LabelChatRequest(labelChatRequest).XDeviceId(xDeviceId).Execute()
+
+Add or remove a label on a chat
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
+	labelChatRequest := *openapiclient.NewLabelChatRequest("5", true) // LabelChatRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.LabelChat(context.Background(), chatJid).LabelChatRequest(labelChatRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.LabelChat``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `LabelChat`: LabelChatResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.LabelChat`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiLabelChatRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **labelChatRequest** | [**LabelChatRequest**](LabelChatRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**LabelChatResponse**](LabelChatResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## ListChats
 
-> ChatListResponse ListChats(ctx).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Search(search).HasMedia(hasMedia).Archived(archived).Execute()
+> ChatListResponse ListChats(ctx).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Search(search).HasMedia(hasMedia).Archived(archived).LabelId(labelId).IncludeLabels(includeLabels).Execute()
 
 Get list of chats
 
@@ -275,10 +497,12 @@ func main() {
 	search := "search_example" // string | Search chats by name (optional)
 	hasMedia := true // bool | Filter chats that contain media messages (optional) (default to false)
 	archived := true // bool | Filter by archived status. true = archived only, false = non-archived only. Omit to return all chats. (optional)
+	labelId := "labelId_example" // string | Only chats carrying this label (see GET /labels). Only chats already in chat storage are listed. (optional)
+	includeLabels := true // bool | Include label IDs in each chat or in chat_info. Off by default. Filtering by label_id does not enable this option. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ChatAPI.ListChats(context.Background()).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Search(search).HasMedia(hasMedia).Archived(archived).Execute()
+	resp, r, err := apiClient.ChatAPI.ListChats(context.Background()).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Search(search).HasMedia(hasMedia).Archived(archived).LabelId(labelId).IncludeLabels(includeLabels).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.ListChats``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -305,10 +529,82 @@ Name | Type | Description  | Notes
  **search** | **string** | Search chats by name | 
  **hasMedia** | **bool** | Filter chats that contain media messages | [default to false]
  **archived** | **bool** | Filter by archived status. true &#x3D; archived only, false &#x3D; non-archived only. Omit to return all chats. | 
+ **labelId** | **string** | Only chats carrying this label (see GET /labels). Only chats already in chat storage are listed. | 
+ **includeLabels** | **bool** | Include label IDs in each chat or in chat_info. Off by default. Filtering by label_id does not enable this option. | 
 
 ### Return type
 
 [**ChatListResponse**](ChatListResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## ListLabels
+
+> LabelListResponse ListLabels(ctx).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Execute()
+
+List labels
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+	limit := int32(56) // int32 | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards. (optional) (default to 0)
+	offset := int64(789) // int64 | Number of matching items to skip. (optional) (default to 0)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.ListLabels(context.Background()).XDeviceId(xDeviceId).Limit(limit).Offset(offset).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.ListLabels``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `ListLabels`: LabelListResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.ListLabels`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiListLabelsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+ **limit** | **int32** | Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [default to 0]
+ **offset** | **int64** | Number of matching items to skip. | [default to 0]
+
+### Return type
+
+[**LabelListResponse**](LabelListResponse.md)
 
 ### Authorization
 
@@ -383,6 +679,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**MarkChatAsReadResponse**](MarkChatAsReadResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## MuteChat
+
+> MuteChatResponse MuteChat(ctx, chatJid).MuteChatRequest(muteChatRequest).XDeviceId(xDeviceId).Execute()
+
+Mute or unmute a chat
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	chatJid := "6289685028129@s.whatsapp.net" // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
+	muteChatRequest := *openapiclient.NewMuteChatRequest(true) // MuteChatRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.MuteChat(context.Background(), chatJid).MuteChatRequest(muteChatRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.MuteChat``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `MuteChat`: MuteChatResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.MuteChat`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**chatJid** | **string** | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiMuteChatRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **muteChatRequest** | [**MuteChatRequest**](MuteChatRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**MuteChatResponse**](MuteChatResponse.md)
 
 ### Authorization
 
@@ -605,6 +975,80 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**SetDisappearingTimerResponse**](SetDisappearingTimerResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## UpdateLabel
+
+> LabelResponse UpdateLabel(ctx, labelId).UpdateLabelRequest(updateLabelRequest).XDeviceId(xDeviceId).Execute()
+
+Rename or recolor a label
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	labelId := "5" // string | Label ID from GET /labels.
+	updateLabelRequest := *openapiclient.NewUpdateLabelRequest() // UpdateLabelRequest | 
+	xDeviceId := "my-device-id" // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ChatAPI.UpdateLabel(context.Background(), labelId).UpdateLabelRequest(updateLabelRequest).XDeviceId(xDeviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ChatAPI.UpdateLabel``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `UpdateLabel`: LabelResponse
+	fmt.Fprintf(os.Stdout, "Response from `ChatAPI.UpdateLabel`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**labelId** | **string** | Label ID from GET /labels. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUpdateLabelRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **updateLabelRequest** | [**UpdateLabelRequest**](UpdateLabelRequest.md) |  | 
+ **xDeviceId** | **string** | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+
+### Return type
+
+[**LabelResponse**](LabelResponse.md)
 
 ### Authorization
 
