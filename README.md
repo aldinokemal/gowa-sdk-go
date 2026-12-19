@@ -7,6 +7,7 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
+For GOWA v10.7.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.7.0` once published.
 For GOWA v10.6.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.6.0`.
 For GOWA v10.5.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.5.0`.
 For GOWA v10.4.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.4.0`.
@@ -28,6 +29,27 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Chat labels and notifications in v10.7.0
+
+Check `results.labels` and `results.chat_mute` in `GET /app/info` before using
+these features. To list chats with label `"7"` and read all their label IDs,
+use the same device that supplied the ID through `ListLabels`.
+
+```go
+chats, _, err := client.ChatAPI.ListChats(ctx).
+    XDeviceId("sales").LabelId("7").IncludeLabels(true).Execute()
+```
+
+`LabelId` filters chats independently of `IncludeLabels`. Both `ListChats`
+and `GetChatMessages` omit label IDs by default for older clients. Pass
+`.IncludeLabels(true)` to read them on labeled chats. The new `Chat.Labels`
+slice makes `Chat` values unsuitable for `==` or map keys. Use `chat.GetJid()`
+within a device, or pair it with the device ID across accounts.
+
+For a rename, set only the name on `NewUpdateLabelRequest()`. Calling
+`SetColor(0)` selects the first color. To restore notifications, pass
+`*gowa.NewMuteChatRequest(false)` to the `MuteChat` request builder.
 
 ## Channels and profile photos in v10.6.0
 
