@@ -17,7 +17,7 @@ info:
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.7.0
+  version: 10.8.0
 servers:
 - url: http://localhost:3000
 security:
@@ -1855,6 +1855,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -1922,6 +1958,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -1989,6 +2061,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2056,6 +2164,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2128,6 +2272,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2195,6 +2375,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2262,6 +2478,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2332,6 +2584,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2399,6 +2687,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -2469,6 +2793,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -4374,6 +4734,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -8419,6 +8815,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: "Invalid recipient, text, button parameters, or image limits"
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account's daily allowance or new conversation allowance is used up, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
         "500":
           content:
             application/json:
@@ -8665,6 +9097,41 @@ components:
     BlastTimeout:
       description: The request deadline expired (GATEWAY_TIMEOUT). Retry an identical
         submission with the same key.
+    SendLimited:
+      content:
+        application/json:
+          examples:
+            pacing:
+              summary: Refused by send pacing
+              value:
+                code: SEND_PACING_LIMITED
+                message: "Send pacing: the daily allowance of 20 sends is used up.\
+                  \ Retry in 3600 seconds."
+                results:
+                  retry_after: 3600
+            reachout:
+              summary: Refused by WhatsApp (463)
+              value:
+                code: WA_REACHOUT_TIMELOCK
+                message: WhatsApp rejected this send with error 463 (reach-out timelock).
+          schema:
+            $ref: "#/components/schemas/ErrorSendLimited"
+      description: |
+        The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+        (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+        account's daily allowance or new conversation allowance is used up, or
+        WhatsApp refused several sends in a row. Retry after `results.retry_after`
+        seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+        463, and no retry time is known.
+      headers:
+        Retry-After:
+          description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+            only.
+          explode: false
+          schema:
+            example: 3600
+            type: integer
+          style: simple
     VoiceCallStatus:
       content:
         application/json:
@@ -10479,6 +10946,27 @@ components:
           description: additional data
           type: object
           example: null
+      type: object
+    ErrorSendLimited:
+      example:
+        code: SEND_PACING_LIMITED
+        message: "Send pacing: the daily allowance of 20 sends is used up. Retry in\
+          \ 3600 seconds."
+        results:
+          retry_after: 3600
+      properties:
+        code:
+          enum:
+          - SEND_PACING_LIMITED
+          - WA_REACHOUT_TIMELOCK
+          example: SEND_PACING_LIMITED
+          type: string
+        message:
+          example: "Send pacing: the daily allowance of 20 sends is used up. Retry\
+            \ in 3600 seconds."
+          type: string
+        results:
+          $ref: "#/components/schemas/ErrorSendLimited_results"
       type: object
     ErrorForbidden:
       example:
@@ -12486,7 +12974,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.7.0
+        version: v10.8.0
         session_store: sqlite
         devices:
           total: 5
@@ -12514,7 +13002,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.7.0
+          example: v10.8.0
           type: string
         session_store:
           enum:
@@ -12531,7 +13019,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.7.0
+          version: v10.8.0
           session_store: sqlite
           devices:
             total: 5
@@ -12596,7 +13084,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.7.0
+        version: v10.8.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -12630,7 +13118,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.7.0
+          example: v10.8.0
           type: string
         os:
           example: GOWA
@@ -12743,7 +13231,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.7.0
+          version: v10.8.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -15244,6 +15732,16 @@ components:
       - authenticatorData
       - clientDataJSON
       - signature
+      type: object
+    ErrorSendLimited_results:
+      description: Present with SEND_PACING_LIMITED only.
+      example:
+        retry_after: 3600
+      properties:
+        retry_after:
+          description: Seconds until the send is admitted.
+          example: 3600
+          type: integer
       type: object
     NewsletterResponse_results:
       example:
