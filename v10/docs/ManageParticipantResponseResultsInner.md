@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Participant** | Pointer to **string** |  | [optional] 
 **Status** | Pointer to **string** |  | [optional] 
 **Message** | Pointer to **string** |  | [optional] 
+**AddRequest** | Pointer to [**ParticipantAddRequest**](ParticipantAddRequest.md) |  | [optional] 
 
 ## Methods
 
@@ -101,6 +102,31 @@ SetMessage sets Message field to given value.
 `func (o *ManageParticipantResponseResultsInner) HasMessage() bool`
 
 HasMessage returns a boolean if a field has been set.
+
+### GetAddRequest
+
+`func (o *ManageParticipantResponseResultsInner) GetAddRequest() ParticipantAddRequest`
+
+GetAddRequest returns the AddRequest field if non-nil, zero value otherwise.
+
+### GetAddRequestOk
+
+`func (o *ManageParticipantResponseResultsInner) GetAddRequestOk() (*ParticipantAddRequest, bool)`
+
+GetAddRequestOk returns a tuple with the AddRequest field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAddRequest
+
+`func (o *ManageParticipantResponseResultsInner) SetAddRequest(v ParticipantAddRequest)`
+
+SetAddRequest sets AddRequest field to given value.
+
+### HasAddRequest
+
+`func (o *ManageParticipantResponseResultsInner) HasAddRequest() bool`
+
+HasAddRequest returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

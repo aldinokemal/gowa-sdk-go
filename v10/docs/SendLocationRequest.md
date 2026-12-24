@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **Phone** | Pointer to **string** | Phone number with country code | [optional] 
 **Latitude** | Pointer to **string** | Latitude coordinate | [optional] 
 **Longitude** | Pointer to **string** | Longitude coordinate | [optional] 
+**Name** | Pointer to **string** | Optional place name | [optional] 
+**Address** | Pointer to **string** | Optional place address | [optional] 
 **IsForwarded** | Pointer to **bool** | Whether this is a forwarded message | [optional] 
 **Duration** | Pointer to **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] 
 
@@ -285,6 +287,56 @@ SetLongitude sets Longitude field to given value.
 `func (o *SendLocationRequest) HasLongitude() bool`
 
 HasLongitude returns a boolean if a field has been set.
+
+### GetName
+
+`func (o *SendLocationRequest) GetName() string`
+
+GetName returns the Name field if non-nil, zero value otherwise.
+
+### GetNameOk
+
+`func (o *SendLocationRequest) GetNameOk() (*string, bool)`
+
+GetNameOk returns a tuple with the Name field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetName
+
+`func (o *SendLocationRequest) SetName(v string)`
+
+SetName sets Name field to given value.
+
+### HasName
+
+`func (o *SendLocationRequest) HasName() bool`
+
+HasName returns a boolean if a field has been set.
+
+### GetAddress
+
+`func (o *SendLocationRequest) GetAddress() string`
+
+GetAddress returns the Address field if non-nil, zero value otherwise.
+
+### GetAddressOk
+
+`func (o *SendLocationRequest) GetAddressOk() (*string, bool)`
+
+GetAddressOk returns a tuple with the Address field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAddress
+
+`func (o *SendLocationRequest) SetAddress(v string)`
+
+SetAddress sets Address field to given value.
+
+### HasAddress
+
+`func (o *SendLocationRequest) HasAddress() bool`
+
+HasAddress returns a boolean if a field has been set.
 
 ### GetIsForwarded
 

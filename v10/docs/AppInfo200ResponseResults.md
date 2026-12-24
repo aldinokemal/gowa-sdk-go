@@ -25,6 +25,7 @@ Name | Type | Description | Notes
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
+**WsEvents** | Pointer to **bool** | Whether /ws accepts an events query parameter and sends the selected webhook events. Older servers omit this field. | [optional] 
 **ChatwootDeviceAutoCreate** | Pointer to **bool** | Whether PUT /devices/{device_id}/chatwoot/config can use auto_create and inbox_name in place of inbox_id. True only when Chatwoot is enabled and CHATWOOT_WEBHOOK_URL gives an absolute HTTP(S) webhook URL. Unrelated to the CHATWOOT_AUTO_CREATE setting. | [optional] 
 **Labels** | Pointer to **bool** | Whether the /labels routes, POST /chat/{chat_jid}/label, the label_id chat filter and chat labels are available. Older servers omit this field. | [optional] 
 **Voip** | Pointer to [**AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional] 
@@ -576,6 +577,31 @@ SetLoginCodeBody sets LoginCodeBody field to given value.
 `func (o *AppInfo200ResponseResults) HasLoginCodeBody() bool`
 
 HasLoginCodeBody returns a boolean if a field has been set.
+
+### GetWsEvents
+
+`func (o *AppInfo200ResponseResults) GetWsEvents() bool`
+
+GetWsEvents returns the WsEvents field if non-nil, zero value otherwise.
+
+### GetWsEventsOk
+
+`func (o *AppInfo200ResponseResults) GetWsEventsOk() (*bool, bool)`
+
+GetWsEventsOk returns a tuple with the WsEvents field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetWsEvents
+
+`func (o *AppInfo200ResponseResults) SetWsEvents(v bool)`
+
+SetWsEvents sets WsEvents field to given value.
+
+### HasWsEvents
+
+`func (o *AppInfo200ResponseResults) HasWsEvents() bool`
+
+HasWsEvents returns a boolean if a field has been set.
 
 ### GetChatwootDeviceAutoCreate
 

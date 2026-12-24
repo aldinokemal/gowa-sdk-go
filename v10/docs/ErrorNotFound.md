@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Code** | Pointer to **string** | HTTP Status Code | [optional] 
+**Code** | Pointer to **string** | SYSTEM_CODE_ERROR | [optional] 
 **Message** | Pointer to **string** | Detail error message | [optional] 
 **Results** | Pointer to **map[string]interface{}** | additional data | [optional] 
 

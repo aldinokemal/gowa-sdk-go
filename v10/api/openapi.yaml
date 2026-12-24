@@ -12,12 +12,13 @@ info:
     - If the selected device needs pairing or a reconnect, handle HTTP 409
       `DEVICE_NOT_READY` by checking its status. HTTP 401 indicates API authentication failure.
     - Connect to `/ws?device_id=<id>` for events from that device only. Without a selection, no device events are sent.
+      Add `&events=message,message.ack` (or `events=*`) to also receive those webhook events as `WEBHOOK_EVENT` frames.
     - WebSocket auth (when basic auth is enabled): browsers cannot set an
       Authorization header on WebSocket connections, so also pass
       `&authorization=<base64(user:pass)>` in the query string. Use TLS in
       production since the credential is visible in the URL.
   title: WhatsApp API MultiDevice
-  version: 10.8.0
+  version: 10.9.0
 servers:
 - url: http://localhost:3000
 security:
@@ -321,6 +322,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Device not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: The server could not connect to WhatsApp to start pairing (DEVICE_NOT_READY).
         "500":
           content:
             application/json:
@@ -441,6 +448,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Device not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: The device has no paired session to reconnect (DEVICE_NOT_READY).
+            Pair it first.
         "500":
           content:
             application/json:
@@ -548,6 +562,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "No passkey request is pending, or the device is disconnected\
+            \ (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -578,6 +599,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/GenericResponse"
           description: OK
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "No passkey confirmation is pending, or the device is disconnected\
+            \ (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -839,6 +867,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -890,6 +925,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -933,6 +975,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1032,6 +1081,13 @@ paths:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: "The contact has no profile picture (AVATAR_NOT_SET) or the\
             \ device is unknown (DEVICE_NOT_FOUND). Check `code`, not only the status."
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1079,6 +1135,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1132,6 +1195,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1181,6 +1251,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1217,6 +1294,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserPrivacyResponse"
           description: OK
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1307,6 +1391,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1376,6 +1467,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Invalid pagination parameters
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1445,6 +1543,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Invalid pagination parameters
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1516,6 +1621,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Invalid pagination parameters
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1586,6 +1698,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Invalid pagination parameters
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1634,6 +1753,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1682,6 +1808,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1733,6 +1866,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1786,6 +1926,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -1855,6 +2002,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -1958,6 +2113,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2061,6 +2224,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2164,6 +2335,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2272,6 +2451,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2375,6 +2562,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2478,6 +2673,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2584,6 +2787,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2687,6 +2898,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2793,6 +3012,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -2877,6 +3104,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -2928,6 +3162,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4076,6 +4317,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4134,6 +4382,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4194,6 +4449,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4249,6 +4511,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4304,6 +4573,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4359,6 +4635,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4418,6 +4701,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4476,6 +4766,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4534,6 +4831,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4593,6 +4897,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4651,6 +4962,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -4734,6 +5052,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -4838,6 +5164,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Message or media not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -5288,13 +5621,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request (missing or invalid fields)
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The device is disconnected or not paired (DEVICE_NOT_READY),\
+            \ or the call can no longer be rejected (CALL_STATE_CONFLICT)."
         "500":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
-          description: "Internal Server Error (call already ended, not connected,\
-            \ etc.)"
+          description: Internal Server Error
       summary: Reject an incoming call
       tags:
       - call
@@ -5703,6 +6042,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorUnauthorized"
           description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -5773,6 +6119,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Chat Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -5832,6 +6185,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -5903,6 +6263,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Chat Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -5960,6 +6327,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6028,6 +6402,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorUnauthorized"
           description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6097,6 +6478,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Label Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6219,6 +6607,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6276,6 +6671,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Label Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6341,6 +6743,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Label Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6408,6 +6817,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorUnauthorized"
           description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6459,6 +6875,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6506,6 +6929,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6582,6 +7012,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6592,6 +7029,8 @@ paths:
       tags:
       - group
     post:
+      description: |
+        Set `send_invite` to send a private invitation if WhatsApp refuses an add and supplies a valid invitation code for that participant. The add still reports an error. Check `add_request` for the separate invitation outcome. Invitations count toward send pacing. A refused invitation is reported in `invite_error` instead of HTTP 429. An `Idempotency-Key` deduplicates invitations per group and recipient. A retry runs the add again.
       operationId: addParticipantToGroup
       parameters:
       - description: |
@@ -6608,6 +7047,26 @@ paths:
         required: false
         schema:
           example: my-device-id
+          type: string
+        style: simple
+      - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
+          Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
+          ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
+          without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
+          memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history.
+          For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns
+          the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation.
+          Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
+        example: order-1042-confirmation
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 255
           type: string
         style: simple
       requestBody:
@@ -6628,6 +7087,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6682,6 +7148,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6729,6 +7202,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6776,6 +7256,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6823,6 +7310,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6870,6 +7364,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6923,6 +7424,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -6999,6 +7507,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7046,6 +7561,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7093,6 +7615,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7140,6 +7669,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7189,6 +7725,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7236,6 +7779,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7284,6 +7834,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7337,6 +7894,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7390,6 +7954,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7438,6 +8009,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7486,6 +8064,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7546,6 +8131,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7593,6 +8185,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7640,6 +8239,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7692,6 +8298,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7741,6 +8354,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7790,6 +8410,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7855,6 +8482,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -7976,6 +8610,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8055,6 +8696,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8143,6 +8791,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8193,6 +8848,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8261,6 +8923,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8313,6 +8982,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8380,6 +9056,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
         "500":
           content:
             application/json:
@@ -8718,7 +9401,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
-          description: "Invalid request (INVALID_REQUEST), rejected URL (INVALID_CHATWOOT_URL),\
+          description: "Invalid request (VALIDATION_ERROR), rejected URL (INVALID_CHATWOOT_URL),\
             \ or an `auto_create` refusal (WEBHOOK_URL_REQUIRED, CHATWOOT_UNAUTHORIZED)"
         "404":
           content:
@@ -8815,6 +9498,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: "Invalid recipient, text, button parameters, or image limits"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
         "429":
           content:
             application/json:
@@ -8856,7 +9547,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
-          description: "Device, media upload, or WhatsApp send failure"
+          description: Media upload or WhatsApp send failure
       summary: Send an experimental interactive message
       tags:
       - send
@@ -9027,6 +9718,21 @@ components:
         type: string
       style: simple
   responses:
+    DeviceNotReady:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorConflict"
+      description: "The selected device is not ready for this request, usually because\
+        \ it is disconnected or not paired (DEVICE_NOT_READY)."
+    SendConflict:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorConflict"
+      description: |
+        DEVICE_NOT_READY if the selected device is disconnected or not paired.
+        IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
     BlastUpdated:
       content:
         application/json:
@@ -9304,6 +10010,8 @@ components:
         - "6819241294719274"
         - "6829241294719274"
         - "6839241294719274"
+        send_invite: false
+        invite_caption: Join our project group
       properties:
         group_id:
           example: 1203632782168851111@g.us
@@ -9316,6 +10024,38 @@ components:
           items:
             type: string
           type: array
+        send_invite:
+          default: false
+          description: Add only (`POST /group/participants`). Send a private invite
+            message to each participant whose privacy settings refuse the add. Other
+            participant actions reject it.
+          type: boolean
+        invite_caption:
+          description: "Add only, and requires `send_invite`. Invite message text.\
+            \ Defaults to \"You have been invited to join this WhatsApp group.\""
+          example: Join our project group
+          type: string
+      type: object
+    ParticipantAddRequest:
+      additionalProperties: false
+      description: Present only for private invitations attempted with send_invite.
+      example:
+        invite_sent: true
+        invite_message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+        invite_error: invite_error
+      properties:
+        invite_sent:
+          description: True when GOWA sent the invite message because the request
+            set `send_invite`.
+          type: boolean
+        invite_message_id:
+          example: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+          type: string
+        invite_error:
+          description: Why the invite message could not be sent.
+          type: string
+      required:
+      - invite_sent
       type: object
     ManageParticipantResponse:
       additionalProperties: false
@@ -9326,9 +10066,17 @@ components:
         - participant: 6289987391723@s.whatsapp.net
           status: success
           message: Participant added
+          add_request:
+            invite_sent: true
+            invite_message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+            invite_error: invite_error
         - participant: 6289987391723@s.whatsapp.net
           status: success
           message: Participant added
+          add_request:
+            invite_sent: true
+            invite_message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+            invite_error: invite_error
       properties:
         code:
           example: SUCCESS
@@ -10893,7 +11641,7 @@ components:
     ErrorInternalServer:
       example:
         code: INTERNAL_SERVER_ERROR
-        message: you are not loggin
+        message: device manager not initialized
         results: {}
       properties:
         code:
@@ -10902,7 +11650,7 @@ components:
           type: string
         message:
           description: Detail error message
-          example: you are not loggin
+          example: device manager not initialized
           type: string
         results:
           description: additional data
@@ -10911,22 +11659,36 @@ components:
       type: object
     ErrorBadRequest:
       example:
-        code: "400"
-        message: field cannot be blank
+        code: VALIDATION_ERROR
+        message: "phone: cannot be blank."
         results: {}
       properties:
         code:
-          description: HTTP Status Code
-          example: "400"
+          description: SYSTEM_CODE_ERROR
+          example: VALIDATION_ERROR
           type: string
         message:
           description: Detail error message
-          example: field cannot be blank
+          example: "phone: cannot be blank."
           type: string
         results:
           description: additional data
           type: object
           example: null
+      type: object
+    ErrorConflict:
+      example:
+        code: DEVICE_NOT_READY
+        message: "WhatsApp is disconnected, please reconnect"
+      properties:
+        code:
+          description: SYSTEM_CODE_ERROR
+          example: DEVICE_NOT_READY
+          type: string
+        message:
+          description: Detail error message
+          example: "WhatsApp is disconnected, please reconnect"
+          type: string
       type: object
     ErrorUnauthorized:
       example:
@@ -10988,17 +11750,17 @@ components:
       type: object
     ErrorNotFound:
       example:
-        code: "404"
-        message: Chat not found
+        code: NOT_FOUND
+        message: device not found
         results: {}
       properties:
         code:
-          description: HTTP Status Code
-          example: "404"
+          description: SYSTEM_CODE_ERROR
+          example: NOT_FOUND
           type: string
         message:
           description: Detail error message
-          example: Chat not found
+          example: device not found
           type: string
         results:
           description: additional data
@@ -12974,7 +13736,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.8.0
+        version: v10.9.0
         session_store: sqlite
         devices:
           total: 5
@@ -13002,7 +13764,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.8.0
+          example: v10.9.0
           type: string
         session_store:
           enum:
@@ -13019,7 +13781,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.8.0
+          version: v10.9.0
           session_store: sqlite
           devices:
             total: 5
@@ -13084,7 +13846,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.8.0
+        version: v10.9.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -13105,6 +13867,7 @@ components:
         scheduled_sends: true
         device_proxy: true
         login_code_body: true
+        ws_events: true
         chatwoot_device_auto_create: true
         labels: true
         voip:
@@ -13118,7 +13881,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.8.0
+          example: v10.9.0
           type: string
         os:
           example: GOWA
@@ -13194,6 +13957,10 @@ components:
           description: Whether the pairing phone number can be sent in the request
             body.
           type: boolean
+        ws_events:
+          description: Whether /ws accepts an events query parameter and sends the
+            selected webhook events. Older servers omit this field.
+          type: boolean
         chatwoot_device_auto_create:
           description: "Whether PUT /devices/{device_id}/chatwoot/config can use auto_create\
             \ and inbox_name in place of inbox_id. True only when Chatwoot is enabled\
@@ -13231,7 +13998,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.8.0
+          version: v10.9.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -13252,6 +14019,7 @@ components:
           scheduled_sends: true
           device_proxy: true
           login_code_body: true
+          ws_events: true
           chatwoot_device_auto_create: true
           labels: true
           voip:
@@ -13953,6 +14721,14 @@ components:
           longitude:
             description: Longitude coordinate
             example: "110.370529"
+            type: string
+          name:
+            description: Optional place name
+            example: Tugu Yogyakarta
+            type: string
+          address:
+            description: Optional place address
+            example: "Jl. Jend. Sudirman, Yogyakarta"
             type: string
           is_forwarded:
             description: Whether this is a forwarded message
@@ -14970,6 +15746,10 @@ components:
         participant: 6289987391723@s.whatsapp.net
         status: success
         message: Participant added
+        add_request:
+          invite_sent: true
+          invite_message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+          invite_error: invite_error
       properties:
         participant:
           example: 6289987391723@s.whatsapp.net
@@ -14980,6 +15760,8 @@ components:
         message:
           example: Participant added
           type: string
+        add_request:
+          $ref: "#/components/schemas/ParticipantAddRequest"
       type: object
     SetGroupPhotoResponse_results:
       example:
