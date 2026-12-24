@@ -3,14 +3,17 @@
 The official Go client for the GOWA REST API. SDK builds and release checks
 use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
-[v10 client](./v10/client.go) · [v9 client](./client.go) · [OpenAPI contract](./api/openapi.yaml) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v9) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
+[v10 client](./v10/client.go) · [v9 client](./client.go) · [OpenAPI contract](./v10/api/openapi.yaml) · [Go API reference](https://pkg.go.dev/github.com/aldinokemal/gowa-sdk-go/v10) · [Version tags](https://github.com/aldinokemal/gowa-sdk-go/tags)
 
 ## Install
 
-For GOWA v10.7.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.7.0` once published.
-For GOWA v10.6.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.6.0`.
-For GOWA v10.5.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.5.0`.
-For GOWA v10.4.0, use `go get github.com/aldinokemal/gowa-sdk-go/v10@v10.4.0`.
+For GOWA v10.9.0:
+
+```sh
+go get github.com/aldinokemal/gowa-sdk-go/v10@v10.9.0
+```
+
+For v10.4.0 to v10.8.0, replace the version with your server's OpenAPI `info.version`.
 
 For GOWA v10.3.0, install the Go SDK patch for OpenAPI 10.3.0.
 
@@ -29,6 +32,15 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Group invitations and error codes in v10.9.0
+
+Call `SetSendInvite(true)` on the `ManageParticipantRequest` for `AddParticipantToGroup`
+to message an invitation to people WhatsApp refuses to add. Set a retry key
+with `.IdempotencyKey("key")` and read `AddRequest` on each result for the outcome.
+
+On HTTP 400, check for `VALIDATION_ERROR` instead of `BAD_REQUEST`,
+`INVALID_REQUEST` and `INVALID_GROUP_ID`.
 
 ## Chat labels and notifications in v10.7.0
 
