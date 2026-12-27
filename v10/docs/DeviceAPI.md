@@ -9,6 +9,7 @@ Method | HTTP request | Description
 [**DevicePasskeyConfirm**](DeviceAPI.md#DevicePasskeyConfirm) | **Post** /devices/{device_id}/passkey/confirm | Confirm the passkey pairing code
 [**DevicePasskeyResponse**](DeviceAPI.md#DevicePasskeyResponse) | **Post** /devices/{device_id}/passkey/response | Submit the WebAuthn assertion for passkey pairing
 [**DevicePasskeyStatus**](DeviceAPI.md#DevicePasskeyStatus) | **Get** /devices/{device_id}/passkey | Get pending passkey pairing state
+[**GenerateDeviceApiKey**](DeviceAPI.md#GenerateDeviceApiKey) | **Post** /devices/{device_id}/api-key | Generate the first API key for a registered device
 [**GetDevice**](DeviceAPI.md#GetDevice) | **Get** /devices/{device_id} | Get device info
 [**GetDeviceProxy**](DeviceAPI.md#GetDeviceProxy) | **Get** /devices/{device_id}/proxy | Get device proxy
 [**GetDeviceStatus**](DeviceAPI.md#GetDeviceStatus) | **Get** /devices/{device_id}/status | Get device connection status
@@ -17,8 +18,11 @@ Method | HTTP request | Description
 [**LoginDevice**](DeviceAPI.md#LoginDevice) | **Get** /devices/{device_id}/login | Login a device with QR code
 [**LoginDeviceWithCode**](DeviceAPI.md#LoginDeviceWithCode) | **Post** /devices/{device_id}/login/code | Login a device with pairing code
 [**LogoutDevice**](DeviceAPI.md#LogoutDevice) | **Post** /devices/{device_id}/logout | Logout device
+[**OpenDeviceWebSocket**](DeviceAPI.md#OpenDeviceWebSocket) | **Get** /ws | Subscribe to one device&#39;s events over WebSocket
 [**ReconnectDevice**](DeviceAPI.md#ReconnectDevice) | **Post** /devices/{device_id}/reconnect | Reconnect device
 [**RemoveDevice**](DeviceAPI.md#RemoveDevice) | **Delete** /devices/{device_id} | Remove a device
+[**RevokeDeviceApiKey**](DeviceAPI.md#RevokeDeviceApiKey) | **Delete** /devices/{device_id}/api-key | Revoke the device&#39;s API key and restore Basic Auth
+[**RotateDeviceApiKey**](DeviceAPI.md#RotateDeviceApiKey) | **Post** /devices/{device_id}/api-key/rotate | Replace an active Device API key
 [**SetDeviceProxy**](DeviceAPI.md#SetDeviceProxy) | **Put** /devices/{device_id}/proxy | Set device proxy
 [**UpdateDeviceWebhook**](DeviceAPI.md#UpdateDeviceWebhook) | **Patch** /devices/{device_id}/webhook | Set device webhook configuration
 
@@ -220,7 +224,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -292,7 +296,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -362,11 +366,83 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GenerateDeviceApiKey
+
+> GenerateDeviceApiKey200Response GenerateDeviceApiKey(ctx, deviceId).DeviceApiKeyRequest(deviceApiKeyRequest).Execute()
+
+Generate the first API key for a registered device
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "sales-1" // string | Exact registered device ID.
+	deviceApiKeyRequest := *openapiclient.NewDeviceApiKeyRequest([]string{"Scopes_example"}) // DeviceApiKeyRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeviceAPI.GenerateDeviceApiKey(context.Background(), deviceId).DeviceApiKeyRequest(deviceApiKeyRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.GenerateDeviceApiKey``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GenerateDeviceApiKey`: GenerateDeviceApiKey200Response
+	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.GenerateDeviceApiKey`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**deviceId** | **string** | Exact registered device ID. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGenerateDeviceApiKeyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **deviceApiKeyRequest** | [**DeviceApiKeyRequest**](DeviceApiKeyRequest.md) |  | 
+
+### Return type
+
+[**GenerateDeviceApiKey200Response**](GenerateDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -432,7 +508,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -572,7 +648,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -656,7 +732,7 @@ Name | Type | Description  | Notes
 
 ## ListDevices
 
-> DeviceListResponse ListDevices(ctx).Limit(limit).Offset(offset).Execute()
+> DeviceListResponse ListDevices(ctx).Limit(limit).Offset(offset).IncludeApiKeyScopes(includeApiKeyScopes).Execute()
 
 List registered devices
 
@@ -677,10 +753,11 @@ import (
 func main() {
 	limit := int32(56) // int32 | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards. (optional) (default to 0)
 	offset := int64(789) // int64 | Number of matching items to skip. (optional) (default to 0)
+	includeApiKeyScopes := true // bool | Set to true to include `api_key_scopes` for slots with an active key. Other device responses omit this field. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DeviceAPI.ListDevices(context.Background()).Limit(limit).Offset(offset).Execute()
+	resp, r, err := apiClient.DeviceAPI.ListDevices(context.Background()).Limit(limit).Offset(offset).IncludeApiKeyScopes(includeApiKeyScopes).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.ListDevices``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -703,6 +780,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **limit** | **int32** | Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [default to 0]
  **offset** | **int64** | Number of matching items to skip. | [default to 0]
+ **includeApiKeyScopes** | **bool** | Set to true to include &#x60;api_key_scopes&#x60; for slots with an active key. Other device responses omit this field. | 
 
 ### Return type
 
@@ -780,7 +858,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -852,7 +930,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -922,12 +1000,78 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OpenDeviceWebSocket
+
+> OpenDeviceWebSocket(ctx).DeviceId(deviceId).Events(events).Execute()
+
+Subscribe to one device's events over WebSocket
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "deviceId_example" // string | Exact slot ID for Basic Auth. A Device API key also accepts a JID resolving to its own slot. (optional)
+	events := "message,message.ack" // string | Comma-separated webhook event names or * for all permitted WEBHOOK_EVENT frames. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.DeviceAPI.OpenDeviceWebSocket(context.Background()).DeviceId(deviceId).Events(events).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.OpenDeviceWebSocket``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOpenDeviceWebSocketRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **deviceId** | **string** | Exact slot ID for Basic Auth. A Device API key also accepts a JID resolving to its own slot. | 
+ **events** | **string** | Comma-separated webhook event names or * for all permitted WEBHOOK_EVENT frames. | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -992,7 +1136,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[basicAuth](../README.md#basicAuth)
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -1067,6 +1211,148 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## RevokeDeviceApiKey
+
+> RevokeDeviceApiKey200Response RevokeDeviceApiKey(ctx, deviceId).Execute()
+
+Revoke the device's API key and restore Basic Auth
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "sales-1" // string | Exact registered device ID.
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeviceAPI.RevokeDeviceApiKey(context.Background(), deviceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.RevokeDeviceApiKey``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `RevokeDeviceApiKey`: RevokeDeviceApiKey200Response
+	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.RevokeDeviceApiKey`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**deviceId** | **string** | Exact registered device ID. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiRevokeDeviceApiKeyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**RevokeDeviceApiKey200Response**](RevokeDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## RotateDeviceApiKey
+
+> GenerateDeviceApiKey200Response RotateDeviceApiKey(ctx, deviceId).DeviceApiKeyRequest(deviceApiKeyRequest).Execute()
+
+Replace an active Device API key
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	deviceId := "sales-1" // string | Exact registered device ID.
+	deviceApiKeyRequest := *openapiclient.NewDeviceApiKeyRequest([]string{"Scopes_example"}) // DeviceApiKeyRequest |  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeviceAPI.RotateDeviceApiKey(context.Background(), deviceId).DeviceApiKeyRequest(deviceApiKeyRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeviceAPI.RotateDeviceApiKey``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `RotateDeviceApiKey`: GenerateDeviceApiKey200Response
+	fmt.Fprintf(os.Stdout, "Response from `DeviceAPI.RotateDeviceApiKey`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**deviceId** | **string** | Exact registered device ID. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiRotateDeviceApiKeyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **deviceApiKeyRequest** | [**DeviceApiKeyRequest**](DeviceApiKeyRequest.md) |  | 
+
+### Return type
+
+[**GenerateDeviceApiKey200Response**](GenerateDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

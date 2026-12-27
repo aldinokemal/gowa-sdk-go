@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **DeviceId** | Pointer to **string** |  | [optional] 
-**QrLink** | Pointer to **string** | QR image URL. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional] 
+**QrLink** | Pointer to **string** | QR image URL under /statics. While any key is active, use the full signed URL with the same Authorization header. A Device API key needs whatsapp:session. Otherwise send Basic Auth when statics_require_auth is true. | [optional] 
 **QrDuration** | Pointer to **int32** |  | [optional] 
 
 ## Methods

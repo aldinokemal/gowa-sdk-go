@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **ReceivedFrames** | **int32** | Decoded audio frames delivered after acceptance | 
 **ReceivedVideoFrames** | Pointer to **int32** | Received H.264 access units. This count does not confirm browser decoding or display. | [optional] 
 **AudioDetected** | **bool** | A sample exceeded 1% of full scale. Background noise can also trigger this. | 
+**Details** | Pointer to [**VoiceCallDetails**](VoiceCallDetails.md) |  | [optional] 
 
 ## Methods
 
@@ -372,6 +373,31 @@ and a boolean to check if the value has been set.
 
 SetAudioDetected sets AudioDetected field to given value.
 
+
+### GetDetails
+
+`func (o *VoiceCallResponseResults) GetDetails() VoiceCallDetails`
+
+GetDetails returns the Details field if non-nil, zero value otherwise.
+
+### GetDetailsOk
+
+`func (o *VoiceCallResponseResults) GetDetailsOk() (*VoiceCallDetails, bool)`
+
+GetDetailsOk returns a tuple with the Details field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDetails
+
+`func (o *VoiceCallResponseResults) SetDetails(v VoiceCallDetails)`
+
+SetDetails sets Details field to given value.
+
+### HasDetails
+
+`func (o *VoiceCallResponseResults) HasDetails() bool`
+
+HasDetails returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **State** | Pointer to **string** |  | [optional] 
 **Jid** | Pointer to **string** |  | [optional] 
 **SenderRef** | Pointer to **string** | Opaque reference to the confirmed sending account in this slot. Matches the full Blast preview and survives restarts. Omitted when the sender is unconfirmed. Deleting the slot invalidates the reference.  | [optional] 
+**ApiKeyScopes** | Pointer to **[]string** |  | [optional] 
 **CreatedAt** | Pointer to **time.Time** | Slot creation time, preserved across server restarts. | [optional] 
 
 ## Methods
@@ -180,6 +181,31 @@ SetSenderRef sets SenderRef field to given value.
 `func (o *DeviceInfo) HasSenderRef() bool`
 
 HasSenderRef returns a boolean if a field has been set.
+
+### GetApiKeyScopes
+
+`func (o *DeviceInfo) GetApiKeyScopes() []string`
+
+GetApiKeyScopes returns the ApiKeyScopes field if non-nil, zero value otherwise.
+
+### GetApiKeyScopesOk
+
+`func (o *DeviceInfo) GetApiKeyScopesOk() (*[]string, bool)`
+
+GetApiKeyScopesOk returns a tuple with the ApiKeyScopes field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetApiKeyScopes
+
+`func (o *DeviceInfo) SetApiKeyScopes(v []string)`
+
+SetApiKeyScopes sets ApiKeyScopes field to given value.
+
+### HasApiKeyScopes
+
+`func (o *DeviceInfo) HasApiKeyScopes() bool`
+
+HasApiKeyScopes returns a boolean if a field has been set.
 
 ### GetCreatedAt
 

@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Version** | Pointer to **string** |  | [optional] 
 **Os** | Pointer to **string** |  | [optional] 
 **BasePath** | Pointer to **string** |  | [optional] 
-**StaticsRequireAuth** | Pointer to **bool** | When true, GET and HEAD requests for QR images and files under /statics require the same Basic Auth credentials as the API. Older servers omit this field. | [optional] [default to false]
+**StaticsRequireAuth** | Pointer to **bool** | When true, /statics requires authentication. While any device has a key, use the signed URL from REST and send the same Authorization header. Older servers omit this field. | [optional] [default to false]
 **MaxFileSize** | Pointer to **int64** | Max document upload size in bytes | [optional] 
 **MaxVideoSize** | Pointer to **int64** | Max video upload size in bytes | [optional] 
 **MaxImageSize** | Pointer to **int64** | Max image upload size in bytes | [optional] 
@@ -19,11 +19,14 @@ Name | Type | Description | Notes
 **PollVote** | Pointer to **bool** | Supports voting on stored polls. | [optional] 
 **ChatMute** | Pointer to **bool** | Supports muting and unmuting chats. | [optional] 
 **DeleteChat** | Pointer to **bool** | Supports deleting a chat and its local history. | [optional] 
+**PrivacyUpdate** | Pointer to **bool** | Supports changing privacy settings with POST /user/my/privacy. | [optional] 
+**VideoNote** | Pointer to **bool** | Supports &#x60;as_note&#x60; on POST /send/video. | [optional] 
 **StatusStyling** | Pointer to **bool** | Supports colors and fonts for text statuses. | [optional] 
 **CustomLinkPreview** | Pointer to **bool** | Supports custom titles, descriptions and thumbnail URLs. | [optional] 
 **BlastSends** | Pointer to **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional] 
 **ScheduledSends** | Pointer to **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional] 
 **DeviceProxy** | Pointer to **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional] 
+**DeviceApiKeys** | Pointer to **bool** | Whether administrators can issue Device API keys. True only with complete APP_BASIC_AUTH credentials and APP_STATICS_REQUIRE_AUTH&#x3D;true. Older servers omit this field. | [optional] 
 **LoginCodeBody** | Pointer to **bool** | Whether the pairing phone number can be sent in the request body. | [optional] 
 **WsEvents** | Pointer to **bool** | Whether /ws accepts an events query parameter and sends the selected webhook events. Older servers omit this field. | [optional] 
 **ChatwootDeviceAutoCreate** | Pointer to **bool** | Whether PUT /devices/{device_id}/chatwoot/config can use auto_create and inbox_name in place of inbox_id. True only when Chatwoot is enabled and CHATWOOT_WEBHOOK_URL gives an absolute HTTP(S) webhook URL. Unrelated to the CHATWOOT_AUTO_CREATE setting. | [optional] 
@@ -428,6 +431,56 @@ SetDeleteChat sets DeleteChat field to given value.
 
 HasDeleteChat returns a boolean if a field has been set.
 
+### GetPrivacyUpdate
+
+`func (o *AppInfo200ResponseResults) GetPrivacyUpdate() bool`
+
+GetPrivacyUpdate returns the PrivacyUpdate field if non-nil, zero value otherwise.
+
+### GetPrivacyUpdateOk
+
+`func (o *AppInfo200ResponseResults) GetPrivacyUpdateOk() (*bool, bool)`
+
+GetPrivacyUpdateOk returns a tuple with the PrivacyUpdate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPrivacyUpdate
+
+`func (o *AppInfo200ResponseResults) SetPrivacyUpdate(v bool)`
+
+SetPrivacyUpdate sets PrivacyUpdate field to given value.
+
+### HasPrivacyUpdate
+
+`func (o *AppInfo200ResponseResults) HasPrivacyUpdate() bool`
+
+HasPrivacyUpdate returns a boolean if a field has been set.
+
+### GetVideoNote
+
+`func (o *AppInfo200ResponseResults) GetVideoNote() bool`
+
+GetVideoNote returns the VideoNote field if non-nil, zero value otherwise.
+
+### GetVideoNoteOk
+
+`func (o *AppInfo200ResponseResults) GetVideoNoteOk() (*bool, bool)`
+
+GetVideoNoteOk returns a tuple with the VideoNote field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVideoNote
+
+`func (o *AppInfo200ResponseResults) SetVideoNote(v bool)`
+
+SetVideoNote sets VideoNote field to given value.
+
+### HasVideoNote
+
+`func (o *AppInfo200ResponseResults) HasVideoNote() bool`
+
+HasVideoNote returns a boolean if a field has been set.
+
 ### GetStatusStyling
 
 `func (o *AppInfo200ResponseResults) GetStatusStyling() bool`
@@ -552,6 +605,31 @@ SetDeviceProxy sets DeviceProxy field to given value.
 `func (o *AppInfo200ResponseResults) HasDeviceProxy() bool`
 
 HasDeviceProxy returns a boolean if a field has been set.
+
+### GetDeviceApiKeys
+
+`func (o *AppInfo200ResponseResults) GetDeviceApiKeys() bool`
+
+GetDeviceApiKeys returns the DeviceApiKeys field if non-nil, zero value otherwise.
+
+### GetDeviceApiKeysOk
+
+`func (o *AppInfo200ResponseResults) GetDeviceApiKeysOk() (*bool, bool)`
+
+GetDeviceApiKeysOk returns a tuple with the DeviceApiKeys field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDeviceApiKeys
+
+`func (o *AppInfo200ResponseResults) SetDeviceApiKeys(v bool)`
+
+SetDeviceApiKeys sets DeviceApiKeys field to given value.
+
+### HasDeviceApiKeys
+
+`func (o *AppInfo200ResponseResults) HasDeviceApiKeys() bool`
+
+HasDeviceApiKeys returns a boolean if a field has been set.
 
 ### GetLoginCodeBody
 

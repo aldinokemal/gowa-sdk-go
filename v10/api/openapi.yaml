@@ -7,22 +7,46 @@ info:
     latest release asset and serves it at `/` (or returns a JSON banner when
     APP_UI_ENABLED=false).
 
-    Device scoping:
-    - Send `X-Device-Id` on all device-scoped REST calls.
+    **Device API authentication**
+
+    - A global administrator uses Basic Auth for server settings, device registration,
+      deletion, key management, webhook, proxy and Chatwoot configuration.
+    - A device with an active key requires `Authorization: Bearer gowa_dev_...` for
+      WhatsApp operations. The key selects its slot automatically. Any explicit
+      device selection must resolve to that same slot. Basic Auth and MCP OAuth
+      cannot operate this device until its key is revoked.
+    - For a device without a key, use the server's existing authentication settings
+      and select the slot with `X-Device-Id` when necessary.
+    - A key needs every permission in the operation's `x-device-scopes`. Quoting
+      a stored message with `reply_message_id` also requires `whatsapp:read`.
+      Adding participants with `send_invite=true` also requires `whatsapp:send`.
+    - An invalid Device API key returns 401 `INVALID_DEVICE_API_KEY`. A valid key
+      used outside its slot or scopes returns 403 `ACCESS_DENIED`, including for
+      nonexistent device IDs. Basic Auth callers still receive 404 for unknown
+      slots. Failed authorization never falls back to Basic Auth. If the device
+      registry cannot be read, device operations return 503 `DEVICE_API_UNAVAILABLE`.
+    - While any device has a key, REST signs each `qr_link` and `file_url` under
+      `/statics` for the exact file, current slot registration, paired account and
+      credentials. Keep both `device_id` and `sig`. Unsigned paths are blocked.
+      Use the complete URL with the same Authorization
+      header. Device API keys need `whatsapp:session` for QR codes and `whatsapp:read`
+      for media. Request a new link after a restart, key change, slot replacement
+      or change of WhatsApp account.
+      Never append credentials to the URL.
     - If the selected device needs pairing or a reconnect, handle HTTP 409
       `DEVICE_NOT_READY` by checking its status. HTTP 401 indicates API authentication failure.
-    - Connect to `/ws?device_id=<id>` for events from that device only. Without a selection, no device events are sent.
-      Add `&events=message,message.ack` (or `events=*`) to also receive those webhook events as `WEBHOOK_EVENT` frames.
-    - WebSocket auth (when basic auth is enabled): browsers cannot set an
-      Authorization header on WebSocket connections, so also pass
-      `&authorization=<base64(user:pass)>` in the query string. Use TLS in
-      production since the credential is visible in the URL.
+    - For `/ws`, `/call/audio` and `/call/video`, send the Bearer header or use
+      `new WebSocket(url, ["gowa.device", deviceApiKey])` over WSS in browsers.
+      Only `gowa.device` is echoed. The legacy `authorization` query parameter is
+      for Basic Auth only. Never put a Device API key in a URL. Exclude Authorization,
+      Sec-WebSocket-Protocol and credential-bearing queries from all logs.
   title: WhatsApp API MultiDevice
-  version: 10.9.0
+  version: 10.10.0
 servers:
 - url: http://localhost:3000
 security:
 - basicAuth: []
+- deviceBearer: []
 tags:
 - description: Initial Connection to Whatsapp server
   name: app
@@ -82,6 +106,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/appMetrics_200_response"
           description: OK
+      security:
+      - basicAuth: []
       summary: Get server health metrics
       tags:
       - app
@@ -105,6 +131,8 @@ paths:
                   gowa_device_connected{device_id="my-device"} 1
                 type: string
           description: OK
+      security:
+      - basicAuth: []
       summary: Prometheus metrics
       tags:
       - app
@@ -126,6 +154,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+      security:
+      - basicAuth: []
       summary: Get server metadata
       tags:
       - app
@@ -163,6 +193,15 @@ paths:
           minimum: 0
           type: integer
         style: form
+      - description: Set to true to include `api_key_scopes` for slots with an active
+          key. Other device responses omit this field.
+        explode: true
+        in: query
+        name: include_api_key_scopes
+        required: false
+        schema:
+          type: boolean
+        style: form
       responses:
         "200":
           content:
@@ -182,6 +221,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          description: Device authorization storage is unavailable (DEVICE_API_UNAVAILABLE).
+      security:
+      - basicAuth: []
       summary: List registered devices
       tags:
       - device
@@ -221,14 +264,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+      security:
+      - basicAuth: []
       summary: Add a new device
       tags:
       - device
   /devices/{device_id}:
     delete:
       description: "Remove a device slot from the server. This also logs it out of\
-        \ WhatsApp and clears its session and chat data. To log out while keeping\
-        \ the slot, use the logout endpoint instead."
+        \ WhatsApp and clears its session and the chat data of the account it is paired\
+        \ with. A device that was logged out first can keep that account's chat data.\
+        \ To log out while keeping the slot, use the logout endpoint instead."
       operationId: removeDevice
       parameters:
       - description: Device ID
@@ -258,6 +304,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+      security:
+      - basicAuth: []
       summary: Remove a device
       tags:
       - device
@@ -295,10 +343,162 @@ paths:
       summary: Get device info
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:read
+  /devices/{device_id}/api-key:
+    delete:
+      description: |
+        Disconnects existing WebSockets for this device. Basic Auth and applicable
+        MCP OAuth grants regain access immediately. To keep the device protected
+        when replacing a leaked key, rotate it instead.
+      operationId: revokeDeviceApiKey
+      parameters:
+      - description: Exact registered device ID.
+        explode: false
+        in: path
+        name: device_id
+        required: true
+        schema:
+          example: sales-1
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/revokeDeviceApiKey_200_response"
+          description: Key revoked.
+        "401":
+          description: Missing or invalid administrator credentials.
+        "403":
+          description: "DEVICE_API_NOT_CONFIGURED if required settings are missing,\
+            \ ACCESS_DENIED for a Device API credential, or CROSS_SITE_REQUEST_BLOCKED\
+            \ for an untrusted browser origin."
+        "404":
+          description: The device slot does not exist (DEVICE_NOT_FOUND).
+        "409":
+          description: "DEVICE_API_KEY_CONFLICT if a key already exists on generation,\
+            \ no key exists on rotation or revocation, or the device or key changed\
+            \ concurrently."
+        "503":
+          description: Device authorization storage is unavailable (DEVICE_API_UNAVAILABLE).
+      security:
+      - basicAuth: []
+      summary: Revoke the device's API key and restore Basic Auth
+      tags:
+      - device
+    post:
+      description: |
+        Requires a nonempty username and password for every APP_BASIC_AUTH account
+        and APP_STATICS_REQUIRE_AUTH=true. One key can be active per device. GOWA
+        stores the key hash and scopes in the application database. Generation
+        disconnects existing WebSockets for this slot and requires signed /statics
+        URLs across the server. Logout keeps the key. Deleting the slot removes it.
+      operationId: generateDeviceApiKey
+      parameters:
+      - description: Exact registered device ID.
+        explode: false
+        in: path
+        name: device_id
+        required: true
+        schema:
+          example: sales-1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApiKeyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/generateDeviceApiKey_200_response"
+          description: Save results.api_key securely. This is the only response containing
+            the secret.
+        "400":
+          description: "INVALID_DEVICE_API_SCOPES for malformed input or empty, duplicate\
+            \ or unsupported scopes."
+        "401":
+          description: Missing or invalid administrator credentials.
+        "403":
+          description: "DEVICE_API_NOT_CONFIGURED if required settings are missing,\
+            \ ACCESS_DENIED for a Device API credential, or CROSS_SITE_REQUEST_BLOCKED\
+            \ for an untrusted browser origin."
+        "404":
+          description: The device slot does not exist (DEVICE_NOT_FOUND).
+        "409":
+          description: "DEVICE_API_KEY_CONFLICT if a key already exists on generation,\
+            \ no key exists on rotation or revocation, or the device or key changed\
+            \ concurrently."
+        "503":
+          description: Device authorization storage is unavailable (DEVICE_API_UNAVAILABLE).
+      security:
+      - basicAuth: []
+      summary: Generate the first API key for a registered device
+      tags:
+      - device
+  /devices/{device_id}/api-key/rotate:
+    post:
+      description: |
+        Omit the body to keep the current scopes. Supply a complete scopes array
+        to replace them. The old key becomes invalid immediately and existing
+        WebSockets for this device disconnect.
+      operationId: rotateDeviceApiKey
+      parameters:
+      - description: Exact registered device ID.
+        explode: false
+        in: path
+        name: device_id
+        required: true
+        schema:
+          example: sales-1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceApiKeyRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/generateDeviceApiKey_200_response"
+          description: Save results.api_key securely. This is the only response containing
+            the secret.
+        "400":
+          description: "INVALID_DEVICE_API_SCOPES for malformed input or empty, duplicate\
+            \ or unsupported scopes."
+        "401":
+          description: Missing or invalid administrator credentials.
+        "403":
+          description: "DEVICE_API_NOT_CONFIGURED if required settings are missing,\
+            \ ACCESS_DENIED for a Device API credential, or CROSS_SITE_REQUEST_BLOCKED\
+            \ for an untrusted browser origin."
+        "404":
+          description: The device slot does not exist (DEVICE_NOT_FOUND).
+        "409":
+          description: "DEVICE_API_KEY_CONFLICT if a key already exists on generation,\
+            \ no key exists on rotation or revocation, or the device or key changed\
+            \ concurrently."
+        "503":
+          description: Device authorization storage is unavailable (DEVICE_API_UNAVAILABLE).
+      security:
+      - basicAuth: []
+      summary: Replace an active Device API key
+      tags:
+      - device
   /devices/{device_id}/login:
     get:
-      description: Start QR pairing for a specific device slot and return a link to
-        the QR image to scan.
+      description: "Start QR pairing for a specific device slot and return a link\
+        \ to the QR image to scan. While any Device API key is active, fetch the signed\
+        \ qr_link using the same Authorization header. Treat it as a pairing credential."
       operationId: loginDevice
       parameters:
       - description: Device ID
@@ -337,6 +537,8 @@ paths:
       summary: Login a device with QR code
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/login/code:
     post:
       description: Start pairing-code login for a specific device slot and return
@@ -385,6 +587,8 @@ paths:
       summary: Login a device with pairing code
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/logout:
     post:
       description: "Logs a specific device out of WhatsApp and clears its session,\
@@ -422,6 +626,8 @@ paths:
       summary: Logout device
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/reconnect:
     post:
       description: Reconnect a specific device to WhatsApp
@@ -464,6 +670,8 @@ paths:
       summary: Reconnect device
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/status:
     get:
       description: Get the current connection status of a specific device
@@ -499,6 +707,8 @@ paths:
       summary: Get device connection status
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:read
   /devices/{device_id}/passkey:
     get:
       description: |
@@ -529,6 +739,8 @@ paths:
       summary: Get pending passkey pairing state
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/passkey/response:
     post:
       description: |
@@ -578,6 +790,8 @@ paths:
       summary: Submit the WebAuthn assertion for passkey pairing
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/passkey/confirm:
     post:
       description: |
@@ -615,6 +829,8 @@ paths:
       summary: Confirm the passkey pairing code
       tags:
       - device
+      x-device-scopes:
+      - whatsapp:session
   /devices/{device_id}/proxy:
     get:
       description: The device's own proxy and the proxy its connection uses. Credentials
@@ -642,6 +858,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Device not found
+      security:
+      - basicAuth: []
       summary: Get device proxy
       tags:
       - device
@@ -685,6 +903,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Device not found
+      security:
+      - basicAuth: []
       summary: Set device proxy
       tags:
       - device
@@ -729,6 +949,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorNotFound"
           description: Device not found
+      security:
+      - basicAuth: []
       summary: Check device proxy
       tags:
       - device
@@ -765,6 +987,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+      security:
+      - basicAuth: []
       summary: Get device webhook configuration
       tags:
       - device
@@ -819,6 +1043,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+      security:
+      - basicAuth: []
       summary: Set device webhook configuration
       tags:
       - device
@@ -832,9 +1058,10 @@ paths:
       operationId: userSubscribePresence
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -883,14 +1110,17 @@ paths:
       summary: Subscribe to contact presence
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:manage
   /user/info:
     get:
       operationId: userInfo
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -941,15 +1171,18 @@ paths:
       summary: User Info
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/avatar:
     delete:
       description: Delete the profile photo of the selected account.
       operationId: userRemoveAvatar
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -991,13 +1224,16 @@ paths:
       summary: Remove profile photo
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:manage
     get:
       operationId: userAvatar
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1097,13 +1333,16 @@ paths:
       summary: User Avatar
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
     post:
       operationId: userChangeAvatar
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1151,6 +1390,8 @@ paths:
       summary: User Change Avatar
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:manage
   /user/about:
     post:
       description: Change the profile text for the selected account. This does not
@@ -1158,9 +1399,10 @@ paths:
       operationId: userChangeAbout
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1211,15 +1453,18 @@ paths:
       summary: Update profile About
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:manage
   /user/pushname:
     post:
       description: Update the display name (push name) shown to others in WhatsApp
       operationId: userChangePushName
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1267,14 +1512,17 @@ paths:
       summary: User Change Push Name
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:manage
   /user/my/privacy:
     get:
       operationId: userMyPrivacy
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1310,6 +1558,69 @@ paths:
       summary: User My Privacy Setting
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
+    post:
+      description: |
+        Change one privacy setting of the selected account and return all of them, read back
+        from WhatsApp. This endpoint sends no contact list with `contact_blacklist` or
+        `contact_allowlist`; manage those lists on the phone.
+      operationId: userChangePrivacy
+      parameters:
+      - description: |
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/userChangePrivacy_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPrivacyResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Change a privacy setting
+      tags:
+      - user
+      x-device-scopes:
+      - whatsapp:privacy
   /user/my/groups:
     get:
       description: |
@@ -1320,9 +1631,10 @@ paths:
       operationId: userMyGroups
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1407,6 +1719,8 @@ paths:
       summary: List joined groups
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/my/newsletters:
     get:
       description: |
@@ -1416,9 +1730,10 @@ paths:
       operationId: userMyNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1483,6 +1798,8 @@ paths:
       summary: List followed newsletters
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/my/contacts:
     get:
       description: |
@@ -1492,9 +1809,10 @@ paths:
       operationId: userMyContacts
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1559,6 +1877,8 @@ paths:
       summary: List contacts
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/my/contacts/detailed:
     get:
       description: |
@@ -1570,9 +1890,10 @@ paths:
       operationId: userMyContactsDetailed
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1637,6 +1958,8 @@ paths:
       summary: Get list of user contacts with every contact name separate
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/my/blocklist:
     get:
       description: |
@@ -1647,9 +1970,10 @@ paths:
       operationId: userMyBlocklist
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1714,14 +2038,17 @@ paths:
       summary: Get the account's block list
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /user/block:
     post:
       operationId: userBlock
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1769,14 +2096,17 @@ paths:
       summary: Block a user
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:privacy
   /user/unblock:
     post:
       operationId: userUnblock
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1824,14 +2154,17 @@ paths:
       summary: Unblock a user
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:privacy
   /user/check:
     get:
       operationId: userCheck
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1882,6 +2215,82 @@ paths:
       summary: Check if user is on WhatsApp
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
+  /user/lid:
+    get:
+      description: |
+        Return the LID and phone JID of a contact. A phone number missing from this server's
+        session store is looked up on WhatsApp like a send recipient. WhatsApp answers with the
+        spelling the account registered (Brazil's ninth digit, Mexico's 521 or 52), which is
+        returned as `pn`, and the lookup stores the pair. WhatsApp offers no lookup by LID, so a
+        LID resolves only when this server's session store already holds its phone number.
+      operationId: userLid
+      parameters:
+      - description: |
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: "International phone number, phone JID or LID (e.g. 123456789012345@lid).\
+          \ Send a leading plus as %2B."
+        example: "628912344551"
+        explode: true
+        in: query
+        name: phone
+        required: true
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserLIDResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+          description: No LID and phone number pair is known for this contact
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: "The selected device is not ready for this request, usually\
+            \ because it is disconnected or not paired (DEVICE_NOT_READY)."
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Internal Server Error
+      summary: Look up a contact's LID and phone number
+      tags:
+      - user
+      x-device-scopes:
+      - whatsapp:read
   /user/business-profile:
     get:
       description: Retrieve detailed business profile information for a WhatsApp business
@@ -1889,9 +2298,10 @@ paths:
       operationId: userBusinessProfile
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -1942,6 +2352,8 @@ paths:
       summary: Get Business Profile Information
       tags:
       - user
+      x-device-scopes:
+      - whatsapp:read
   /send/message:
     post:
       description: "Send text to a phone or chat. Only text sent to status@broadcast\
@@ -1949,9 +2361,10 @@ paths:
       operationId: sendMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2055,14 +2468,17 @@ paths:
       summary: Send Message
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/image:
     post:
       operationId: sendImage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2166,14 +2582,17 @@ paths:
       summary: Send Image
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/audio:
     post:
       operationId: sendAudio
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2277,14 +2696,17 @@ paths:
       summary: Send Audio
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/file:
     post:
       operationId: sendFile
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2388,6 +2810,8 @@ paths:
       summary: Send File
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/sticker:
     post:
       description: "Send an image as a WebP sticker. Animated GIF uploads and GIF\
@@ -2398,9 +2822,10 @@ paths:
       operationId: sendSticker
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2504,14 +2929,17 @@ paths:
       summary: Send Sticker
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/video:
     post:
       operationId: sendVideo
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2615,14 +3043,17 @@ paths:
       summary: Send Video
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/contact:
     post:
       operationId: sendContact
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2726,6 +3157,8 @@ paths:
       summary: Send Contact
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/link:
     post:
       description: "Supply phone, link and caption. GOWA fetches page metadata when\
@@ -2734,9 +3167,10 @@ paths:
       operationId: sendLink
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2840,14 +3274,17 @@ paths:
       summary: Send Link
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/location:
     post:
       operationId: sendLocation
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -2951,6 +3388,8 @@ paths:
       summary: Send Location
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/poll:
     post:
       description: "Create a new poll. To vote on an existing poll or withdraw a vote,\
@@ -2958,9 +3397,10 @@ paths:
       operationId: sendPoll
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3065,14 +3505,17 @@ paths:
       summary: Create a poll
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/presence:
     post:
       operationId: sendPresence
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3120,17 +3563,20 @@ paths:
       summary: Send presence status
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/chat-presence:
     post:
-      description: "Send typing indicator to start or stop showing that you are composing\
-        \ a message. Presence cannot be scheduled; schedule fields (scheduled_at,\
-        \ timezone, recurrence, ...) are rejected with 400."
+      description: "Show that you are typing (`start`) or recording audio (`recording`),\
+        \ or clear either indicator (`stop`). Presence cannot be scheduled; a request\
+        \ with `scheduled_at` is rejected with 400."
       operationId: sendChatPresence
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3178,6 +3624,8 @@ paths:
       summary: Send chat presence (typing indicator)
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
   /send/schedules:
     get:
       description: "Lists the device's scheduled sends. Upcoming schedules come first\
@@ -3185,9 +3633,10 @@ paths:
       operationId: listScheduledSends
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3288,14 +3737,17 @@ paths:
       summary: List scheduled sends
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:read
   /send/schedules/{schedule_id}:
     get:
       operationId: getScheduledSend
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3338,6 +3790,8 @@ paths:
       summary: Get a scheduled send
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:read
   /send/schedules/{schedule_id}/pause:
     post:
       description: Stops an active schedule from sending until it is resumed. Only
@@ -3345,9 +3799,10 @@ paths:
       operationId: pauseScheduledSend
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3396,6 +3851,8 @@ paths:
       summary: Pause a scheduled send
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /send/schedules/{schedule_id}/resume:
     post:
       description: "Makes a paused schedule active again. Only a paused schedule can\
@@ -3405,9 +3862,10 @@ paths:
       operationId: resumeScheduledSend
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3456,6 +3914,8 @@ paths:
       summary: Resume a paused scheduled send
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /send/schedules/{schedule_id}/cancel:
     post:
       description: "Cancels an active, paused, or failed schedule so it never sends\
@@ -3463,9 +3923,10 @@ paths:
       operationId: cancelScheduledSend
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3515,6 +3976,8 @@ paths:
       summary: Cancel a scheduled send
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /send/blasts/preview:
     post:
       description: |
@@ -3531,9 +3994,10 @@ paths:
       operationId: previewBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3580,11 +4044,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "403":
           content:
             application/json:
@@ -3593,7 +4061,8 @@ paths:
                 message: browser request origin is not allowed
               schema:
                 $ref: "#/components/schemas/ErrorForbidden"
-          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+          description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+            \ or the device or scopes are forbidden (ACCESS_DENIED)."
         "404":
           content:
             application/json:
@@ -3626,6 +4095,8 @@ paths:
       summary: Preview a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
       x-codeSamples:
       - lang: bash
         label: cURL
@@ -3643,9 +4114,10 @@ paths:
       operationId: listBlasts
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3705,11 +4177,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "404":
           content:
             application/json:
@@ -3724,6 +4200,8 @@ paths:
       summary: List Blasts
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:read
     post:
       description: |
         Queue a one-time Blast to private WhatsApp recipients who have consented
@@ -3736,9 +4214,10 @@ paths:
       operationId: createBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3804,11 +4283,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "403":
           content:
             application/json:
@@ -3817,7 +4300,8 @@ paths:
                 message: browser request origin is not allowed
               schema:
                 $ref: "#/components/schemas/ErrorForbidden"
-          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+          description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+            \ or the device or scopes are forbidden (ACCESS_DENIED)."
         "404":
           content:
             application/json:
@@ -3856,6 +4340,8 @@ paths:
       summary: Create a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
       x-codeSamples:
       - lang: bash
         label: cURL
@@ -3873,9 +4359,10 @@ paths:
       operationId: getBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -3913,11 +4400,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "404":
           content:
             application/json:
@@ -3932,14 +4423,17 @@ paths:
       summary: Get a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:read
   /send/blasts/{id}/recipients:
     get:
       operationId: listBlastRecipients
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4007,11 +4501,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "404":
           content:
             application/json:
@@ -4026,6 +4524,8 @@ paths:
       summary: List Blast recipients
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:read
   /send/blasts/{id}/pause:
     post:
       description: |
@@ -4035,9 +4535,10 @@ paths:
       operationId: pauseBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4075,11 +4576,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "403":
           content:
             application/json:
@@ -4088,7 +4593,8 @@ paths:
                 message: browser request origin is not allowed
               schema:
                 $ref: "#/components/schemas/ErrorForbidden"
-          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+          description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+            \ or the device or scopes are forbidden (ACCESS_DENIED)."
         "404":
           content:
             application/json:
@@ -4103,15 +4609,18 @@ paths:
       summary: Pause a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /send/blasts/{id}/resume:
     post:
       description: Resumes a paused Blast for the original sending account.
       operationId: resumeBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4149,11 +4658,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "403":
           content:
             application/json:
@@ -4162,7 +4675,8 @@ paths:
                 message: browser request origin is not allowed
               schema:
                 $ref: "#/components/schemas/ErrorForbidden"
-          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+          description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+            \ or the device or scopes are forbidden (ACCESS_DENIED)."
         "404":
           content:
             application/json:
@@ -4183,6 +4697,8 @@ paths:
       summary: Resume a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /send/blasts/{id}/cancel:
     post:
       description: |
@@ -4193,9 +4709,10 @@ paths:
       operationId: cancelBlast
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4233,11 +4750,15 @@ paths:
             for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
         "401":
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorUnauthorized"
             text/plain:
               schema:
                 example: Unauthorized
                 type: string
-          description: Basic Auth credentials are missing or invalid.
+          description: "Basic Auth credentials are missing or invalid, or the Device\
+            \ API key is invalid (INVALID_DEVICE_API_KEY)."
         "403":
           content:
             application/json:
@@ -4246,7 +4767,8 @@ paths:
                 message: browser request origin is not allowed
               schema:
                 $ref: "#/components/schemas/ErrorForbidden"
-          description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+          description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+            \ or the device or scopes are forbidden (ACCESS_DENIED)."
         "404":
           content:
             application/json:
@@ -4261,6 +4783,8 @@ paths:
       summary: Cancel a Blast
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/revoke:
     post:
       description: |
@@ -4276,9 +4800,10 @@ paths:
       operationId: revokeMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4333,6 +4858,8 @@ paths:
       summary: Revoke Message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:delete
   /message/{message_id}/delete:
     post:
       description: Delete the message for the selected account only. The message must
@@ -4340,9 +4867,10 @@ paths:
       operationId: deleteMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4398,6 +4926,8 @@ paths:
       summary: Delete Message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:delete
   /message/{message_id}/poll-vote:
     post:
       description: "Use the original poll ID and the same chat. The selected account\
@@ -4407,9 +4937,10 @@ paths:
       operationId: voteInPoll
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4465,14 +4996,17 @@ paths:
       summary: Vote in a poll
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:send
   /message/{message_id}/reaction:
     post:
       operationId: reactMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4527,14 +5061,17 @@ paths:
       summary: Send reaction to message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:send
   /message/{message_id}/update:
     post:
       operationId: updateMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4589,14 +5126,17 @@ paths:
       summary: Edit message by message ID before 15 minutes
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:send
   /message/{message_id}/read:
     post:
       operationId: readMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4651,6 +5191,8 @@ paths:
       summary: Mark as read message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/played:
     post:
       description: Sends WhatsApp's played receipt for an incoming audio message or
@@ -4659,9 +5201,10 @@ paths:
       operationId: markMessagePlayed
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4717,6 +5260,8 @@ paths:
       summary: Mark an audio message as played
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/star:
     post:
       description: Star a message. The message must exist in the selected device’s
@@ -4724,9 +5269,10 @@ paths:
       operationId: starMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4782,6 +5328,8 @@ paths:
       summary: Star message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/unstar:
     post:
       description: Remove the star from a message. The message must exist in the selected
@@ -4789,9 +5337,10 @@ paths:
       operationId: unstarMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4847,6 +5396,8 @@ paths:
       summary: Unstar message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/pin:
     post:
       description: Request that WhatsApp pin a message for everyone in the chat. The
@@ -4855,9 +5406,10 @@ paths:
       operationId: pinMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4913,6 +5465,8 @@ paths:
       summary: Pin message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/unpin:
     post:
       description: Request that WhatsApp unpin a message for everyone in the chat.
@@ -4920,9 +5474,10 @@ paths:
       operationId: unpinMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -4978,6 +5533,8 @@ paths:
       summary: Unpin message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:manage
   /message/{message_id}/forward:
     post:
       description: |
@@ -4990,9 +5547,10 @@ paths:
       operationId: forwardMessage
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5105,6 +5663,9 @@ paths:
       summary: Forward Message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /message/{message_id}/download:
     get:
       description: "Download media content (image, video, audio, document) from a\
@@ -5112,9 +5673,10 @@ paths:
       operationId: downloadMessageMedia
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5180,6 +5742,53 @@ paths:
       summary: Download media from message
       tags:
       - message
+      x-device-scopes:
+      - whatsapp:read
+  /ws:
+    get:
+      description: |
+        Use a WebSocket client for this upgrade. A Device API key selects its own
+        slot. With Basic Auth, include the exact device_id to receive events.
+        FETCH_DEVICES replies only to the requester with the selected slot.
+        For Device API keys, device.qr and passkey notifications also require
+        whatsapp:session. GOWA omits payload.raw even with events=*.
+      operationId: openDeviceWebSocket
+      parameters:
+      - description: Exact slot ID for Basic Auth. A Device API key also accepts a
+          JID resolving to its own slot.
+        explode: true
+        in: query
+        name: device_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Comma-separated webhook event names or * for all permitted WEBHOOK_EVENT
+          frames.
+        explode: true
+        in: query
+        name: events
+        required: false
+        schema:
+          example: "message,message.ack"
+          type: string
+        style: form
+      responses:
+        "101":
+          description: WebSocket upgraded.
+        "400":
+          description: Missing or mismatched device selection.
+        "401":
+          description: Missing or invalid credentials.
+        "403":
+          description: "Browser origin, device or scopes are not allowed."
+        "426":
+          description: A WebSocket upgrade is required.
+      summary: Subscribe to one device's events over WebSocket
+      tags:
+      - device
+      x-device-scopes:
+      - whatsapp:read
   /call/start:
     post:
       description: |
@@ -5192,9 +5801,10 @@ paths:
       operationId: startVoiceCall
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5230,6 +5840,9 @@ paths:
       summary: Start a 1:1 voice call (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/answer:
     post:
       description: |
@@ -5241,9 +5854,10 @@ paths:
       operationId: answerVoiceCall
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5282,6 +5896,9 @@ paths:
       summary: Answer a ringing 1:1 voice call (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/hangup:
     post:
       description: Requires WHATSAPP_VOIP_ENABLED=true. Use /call/reject for an unanswered
@@ -5289,9 +5906,10 @@ paths:
       operationId: hangupVoiceCall
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5328,18 +5946,25 @@ paths:
       summary: End an answered call or cancel an outgoing call (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/status:
     get:
       description: |
         Requires WHATSAPP_VOIP_ENABLED=true. Returns idle when no call
         is known. Check video before answering. Call state and media counters
         are cleared on device disconnect. Status never includes attach tokens.
+
+        Add the optional query `?details=true` to receive `results.details` with
+        the end reason and media counters.
       operationId: getVoiceCallStatus
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5360,12 +5985,14 @@ paths:
                 $ref: "#/components/schemas/VoiceCallResponse"
           description: Direct voice or video call status for the selected device
         "400":
-          description: Missing device selection
+          description: Missing device selection or an invalid details value
         "409":
           description: Device unavailable for calls
       summary: Inspect the current or last ended voice call (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
   /call/media:
     post:
       description: |
@@ -5377,9 +6004,10 @@ paths:
       operationId: controlCallMedia
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5427,6 +6055,9 @@ paths:
       summary: Play audio or control recording on an opted-in call (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/recording:
     get:
       description: |
@@ -5435,9 +6066,10 @@ paths:
       operationId: downloadCallRecording
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5482,6 +6114,9 @@ paths:
       summary: Download the completed recording as stereo WAV (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/audio:
     get:
       description: |
@@ -5493,11 +6128,13 @@ paths:
         Closing the audio socket ends the call. See docs/voice-calls.md.
       operationId: openVoiceCallAudio
       parameters:
-      - description: Exact device slot that started or answered this call
+      - description: "Exact device slot that started or answered this call. With a\
+          \ Device API key, omit this parameter or supply the key's slot ID or a JID\
+          \ resolving to it."
         explode: true
         in: query
         name: device_id
-        required: true
+        required: false
         schema:
           type: string
         style: form
@@ -5516,12 +6153,15 @@ paths:
         "401":
           description: Authentication required
         "403":
-          description: Browser origin is not trusted
+          description: "Browser origin, device or scopes are not allowed."
         "426":
           description: A WebSocket upgrade is required
       summary: Upgrade to a bidirectional voice WebSocket (beta)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/video:
     get:
       description: |
@@ -5541,11 +6181,13 @@ paths:
         WebSocket pings. Closing either socket ends the call.
       operationId: openCallVideo
       parameters:
-      - description: Exact device slot that started or answered this call
+      - description: "Exact device slot that started or answered this call. With a\
+          \ Device API key, omit this parameter or supply the key's slot ID or a JID\
+          \ resolving to it."
         explode: true
         in: query
         name: device_id
-        required: true
+        required: false
         schema:
           type: string
         style: form
@@ -5564,12 +6206,15 @@ paths:
         "401":
           description: Authentication required
         "403":
-          description: Browser origin is not trusted
+          description: "Browser origin, device or scopes are not allowed."
         "426":
           description: A WebSocket upgrade is required
       summary: Upgrade to a bidirectional video WebSocket (experimental)
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/reject:
     post:
       description: |
@@ -5577,9 +6222,10 @@ paths:
         based on your application logic (e.g., time-of-day rules, caller whitelists, agent availability).
 
         The call must still be ringing — rejection will fail if the call has already ended or been answered.
+        Skip a `call.offer` with `payload.is_call_ended`, because that call is already over.
 
         This is complementary to the auto-reject feature (`WHATSAPP_AUTO_REJECT_CALL=true`) which rejects
-        all incoming calls globally. Use this API for fine-grained control.
+        all ringing calls globally. Use this API for fine-grained control.
 
         **Required fields from webhook:**
         - `caller_jid`: Use `payload.from` from the `call.offer` webhook event
@@ -5587,9 +6233,10 @@ paths:
       operationId: rejectCall
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5634,9 +6281,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/rejectCall_504_response"
+          description: Call rejection unconfirmed (GATEWAY_TIMEOUT). Check that the
+            same call is still ringing before retrying.
       summary: Reject an incoming call
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /call/logs:
     get:
       description: |
@@ -5648,9 +6305,10 @@ paths:
       operationId: listCallLogs
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5722,15 +6380,18 @@ paths:
       summary: Get list of call logs
       tags:
       - call
+      x-device-scopes:
+      - whatsapp:read
   /chats:
     get:
       description: Retrieve a list of chat conversations with their basic information
       operationId: listChats
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5837,6 +6498,8 @@ paths:
       summary: Get list of chats
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:read
   /chat/{chat_jid}/messages:
     get:
       description: Retrieve messages from a specific chat conversation with filtering
@@ -5844,9 +6507,10 @@ paths:
       operationId: getChatMessages
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -5909,7 +6573,9 @@ paths:
           format: date-time
           type: string
         style: form
-      - description: Only return messages with media content
+      - description: "Set to `true` to return only messages with media, excluding\
+          \ call logs. Omit this filter or set it to `false` to include all message\
+          \ types."
         explode: true
         in: query
         name: media_only
@@ -5918,10 +6584,9 @@ paths:
           default: false
           type: boolean
         style: form
-      - description: "Filter messages by sender (true for messages sent by you, false\
-          \ for received messages). When both media_only=true and isFromMe=false are\
-          \ provided, media_only takes precedence and will return all media messages\
-          \ regardless of sender."
+      - description: "Set to `true` for sent messages or `false` for received messages.\
+          \ Omit this filter to include both. The filters apply together, so `media_only=true&is_from_me=false`\
+          \ returns only received media messages."
         explode: true
         in: query
         name: is_from_me
@@ -5980,6 +6645,8 @@ paths:
       summary: Get messages from a specific chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:read
   /chat/{chat_jid}/history:
     post:
       description: "Asks the phone for older messages of a chat on demand (what WhatsApp\
@@ -5992,9 +6659,10 @@ paths:
       operationId: requestChatHistory
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6058,15 +6726,18 @@ paths:
       summary: Request older chat history from the phone
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/pin:
     post:
       description: Pin or unpin a chat conversation to the top of the chat list
       operationId: pinChat
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6135,6 +6806,8 @@ paths:
       summary: Pin or unpin a chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/disappearing:
     post:
       description: "Set or disable disappearing messages for a chat. Valid timer values\
@@ -6142,9 +6815,10 @@ paths:
       operationId: setDisappearingTimer
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6201,6 +6875,8 @@ paths:
       summary: Set disappearing messages timer
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/archive:
     post:
       description: Archive or unarchive a chat conversation. Archived chats are hidden
@@ -6208,9 +6884,10 @@ paths:
       operationId: archiveChat
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6279,6 +6956,8 @@ paths:
       summary: Archive or unarchive a chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/delete:
     post:
       description: "Delete this chat for the selected account across linked devices.\
@@ -6288,9 +6967,10 @@ paths:
       operationId: deleteChat
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6343,6 +7023,8 @@ paths:
       summary: Delete a chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:delete_chat
   /chat/{chat_jid}/read:
     post:
       description: "Set the chat-level read flag, like \"Mark as unread\" and \"Mark\
@@ -6352,9 +7034,10 @@ paths:
       operationId: markChatAsRead
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6418,6 +7101,8 @@ paths:
       summary: Mark a chat as read or unread
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/label:
     post:
       description: |
@@ -6428,9 +7113,10 @@ paths:
       operationId: labelChat
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6494,6 +7180,8 @@ paths:
       summary: Add or remove a label on a chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /labels:
     get:
       description: |
@@ -6504,9 +7192,10 @@ paths:
       operationId: listLabels
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6564,6 +7253,8 @@ paths:
       summary: List labels
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:read
     post:
       description: |
         Creates a label after fetching newer label changes from WhatsApp. Its ID follows the highest
@@ -6573,9 +7264,10 @@ paths:
       operationId: createLabel
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6623,6 +7315,8 @@ paths:
       summary: Create a label
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /labels/{label_id}:
     delete:
       description: "Deletes the label in WhatsApp and removes it and its chat associations\
@@ -6631,9 +7325,10 @@ paths:
       operationId: deleteLabel
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6687,6 +7382,8 @@ paths:
       summary: Delete a label
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:delete
     patch:
       description: "Changes the fields that are sent and keeps the label's other WhatsApp\
         \ settings. Built-in lists such as UNREAD, and lists that WhatsApp marks as\
@@ -6694,9 +7391,10 @@ paths:
       operationId: updateLabel
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6759,6 +7457,8 @@ paths:
       summary: Rename or recolor a label
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /chat/{chat_jid}/mute:
     post:
       description: "Mute a chat for 8 hours, 1 week or always, or unmute it. The change\
@@ -6767,9 +7467,10 @@ paths:
       operationId: muteChat
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6833,14 +7534,17 @@ paths:
       summary: Mute or unmute a chat
       tags:
       - chat
+      x-device-scopes:
+      - whatsapp:manage
   /group/info:
     get:
       operationId: groupInfo
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6891,14 +7595,17 @@ paths:
       summary: Group Info
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:read
   /group:
     post:
       operationId: createGroup
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -6945,6 +7652,8 @@ paths:
       summary: Create group and add participant
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/participants:
     get:
       description: Read members ordered by participant JID. All members are returned
@@ -6952,9 +7661,10 @@ paths:
       operationId: getGroupParticipants
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7028,15 +7738,18 @@ paths:
       summary: List group participants
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:read
     post:
       description: |
         Set `send_invite` to send a private invitation if WhatsApp refuses an add and supplies a valid invitation code for that participant. The add still reports an error. Check `add_request` for the separate invitation outcome. Invitations count toward send pacing. A refused invitation is reported in `invite_error` instead of HTTP 429. An `Idempotency-Key` deduplicates invitations per group and recipient. A retry runs the add again.
       operationId: addParticipantToGroup
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7103,6 +7816,8 @@ paths:
       summary: Adding more participants to group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/participants/export:
     get:
       description: "A single download contains the entire roster of the selected group,\
@@ -7110,9 +7825,10 @@ paths:
       operationId: exportGroupParticipants
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7164,14 +7880,17 @@ paths:
       summary: Export all group participants as CSV
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:read
   /group/participants/remove:
     post:
       operationId: removeParticipantFromGroup
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7218,14 +7937,17 @@ paths:
       summary: Remove participants from group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:delete
   /group/participants/promote:
     post:
       operationId: promoteParticipantToAdmin
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7272,14 +7994,17 @@ paths:
       summary: Promote participants to admin
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/participants/demote:
     post:
       operationId: demoteParticipantToMember
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7326,14 +8051,17 @@ paths:
       summary: Demote participants to member
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/join-with-link:
     post:
       operationId: joinGroupWithLink
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7380,6 +8108,8 @@ paths:
       summary: Join group with link
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/info-from-link:
     get:
       description: Retrieve group information without joining the group using its
@@ -7387,9 +8117,10 @@ paths:
       operationId: getGroupInfoFromLink
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7440,6 +8171,8 @@ paths:
       summary: Get group information from invitation link
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:read
   /group/participant-requests:
     get:
       description: Read pending requests ordered by requester JID. All requests are
@@ -7447,9 +8180,10 @@ paths:
       operationId: getGroupParticipantRequests
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7523,14 +8257,17 @@ paths:
       summary: List pending requests to join a group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:read
   /group/participant-requests/approve:
     post:
       operationId: approveGroupParticipantRequest
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7577,14 +8314,17 @@ paths:
       summary: Approve participant request to join group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/participant-requests/reject:
     post:
       operationId: rejectGroupParticipantRequest
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7631,14 +8371,17 @@ paths:
       summary: Reject participant request to join group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/leave:
     post:
       operationId: leaveGroup
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7685,6 +8428,8 @@ paths:
       summary: Leave group
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:delete
   /group/photo:
     post:
       description: Upload `photo` to replace the group photo. Send only `group_id`
@@ -7692,9 +8437,10 @@ paths:
       operationId: setGroupPhoto
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7741,14 +8487,17 @@ paths:
       summary: Set group photo
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/name:
     post:
       operationId: setGroupName
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7795,15 +8544,18 @@ paths:
       summary: Set group name
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/locked:
     post:
       description: Lock/unlock group so only admins can modify group info
       operationId: setGroupLocked
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7850,6 +8602,8 @@ paths:
       summary: Set group locked status
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/member-add-mode:
     post:
       description: Choose who can add members to this group. Requires group administrator
@@ -7857,9 +8611,10 @@ paths:
       operationId: setGroupMemberAddMode
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7910,6 +8665,8 @@ paths:
       summary: Set group member add mode
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/join-approval:
     post:
       description: Require administrator approval for new members or turn it off.
@@ -7917,9 +8674,10 @@ paths:
       operationId: setGroupJoinApproval
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -7970,15 +8728,18 @@ paths:
       summary: Set group join approval
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/announce:
     post:
       description: Enable/disable announce mode so only admins can send messages
       operationId: setGroupAnnounce
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8025,15 +8786,18 @@ paths:
       summary: Set group announce mode
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/topic:
     post:
       description: Set or remove group topic/description
       operationId: setGroupTopic
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8080,14 +8844,17 @@ paths:
       summary: Set group topic
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /group/invite-link:
     get:
       operationId: groupInviteLink
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8147,14 +8914,17 @@ paths:
       summary: Group Invite Link
       tags:
       - group
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/follow:
     post:
       operationId: followNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8201,14 +8971,17 @@ paths:
       summary: Follow newsletter
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/unfollow:
     post:
       operationId: unfollowNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8255,6 +9028,8 @@ paths:
       summary: Unfollow newsletter
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/create:
     post:
       description: |
@@ -8263,9 +9038,10 @@ paths:
       operationId: createNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8314,15 +9090,18 @@ paths:
       summary: Create newsletter
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/mute:
     post:
       description: Mute notifications from a followed or owned channel.
       operationId: muteNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8370,15 +9149,18 @@ paths:
       summary: Mute newsletter
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/unmute:
     post:
       description: Turn notifications from a followed or owned channel back on.
       operationId: unmuteNewsletter
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8426,6 +9208,8 @@ paths:
       summary: Unmute newsletter
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/info:
     get:
       description: |
@@ -8436,9 +9220,10 @@ paths:
       operationId: getNewsletterInfo
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8498,6 +9283,8 @@ paths:
       summary: Get newsletter (channel) metadata
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
   /newsletter/directory:
     get:
       description: |
@@ -8511,9 +9298,10 @@ paths:
       operationId: searchNewsletterDirectory
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8626,6 +9414,8 @@ paths:
       summary: Browse or search the public channel directory
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
   /newsletter/messages:
     get:
       description: |
@@ -8638,9 +9428,10 @@ paths:
       operationId: getNewsletterMessages
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8712,6 +9503,8 @@ paths:
       summary: Get latest newsletter (channel) messages
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
   /newsletter/message-updates:
     get:
       description: |
@@ -8723,9 +9516,10 @@ paths:
       operationId: getNewsletterMessageUpdates
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8807,14 +9601,17 @@ paths:
       summary: Get newsletter message counters
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
   /newsletter/live-updates:
     delete:
       operationId: unsubscribeNewsletterLiveUpdates
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8864,6 +9661,8 @@ paths:
       summary: Stop renewing newsletter live updates
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
     get:
       description: |
         Returns subscriptions registered for renewal on the selected device, ordered
@@ -8872,9 +9671,10 @@ paths:
       operationId: listNewsletterLiveUpdates
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8939,6 +9739,8 @@ paths:
       summary: List newsletter live-update subscriptions
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
     post:
       description: |
         Subscribes the device to live counter updates of a channel, delivered
@@ -8949,9 +9751,10 @@ paths:
       operationId: subscribeNewsletterLiveUpdates
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -8998,6 +9801,8 @@ paths:
       summary: Subscribe to newsletter live updates
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:manage
   /newsletter/messages/{server_id}/download:
     get:
       description: |
@@ -9008,9 +9813,10 @@ paths:
       operationId: downloadNewsletterMessageMedia
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -9072,12 +9878,15 @@ paths:
       summary: Download media from a newsletter message
       tags:
       - newsletter
+      x-device-scopes:
+      - whatsapp:read
   /chatwoot/sync:
     post:
       description: |
         Initiates a background sync of WhatsApp message history to Chatwoot.
         Messages from the configured number of days will be imported.
         This endpoint requires CHATWOOT_ENABLED=true in configuration.
+        A device with an active Device API key cannot be synced manually.
       operationId: chatwootSyncHistory
       requestBody:
         content:
@@ -9097,18 +9906,23 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request (device not found or Chatwoot not configured)
+        "403":
+          description: The selected device is protected by a Device API key (ACCESS_DENIED).
         "409":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/chatwootSyncHistory_409_response"
           description: Sync already in progress
+      security:
+      - basicAuth: []
       summary: Sync message history to Chatwoot
       tags:
       - chatwoot
   /chatwoot/sync/status:
     get:
-      description: Returns the current sync progress for a device
+      description: Returns the current sync progress for a device without a Device
+        API key.
       operationId: chatwootSyncStatus
       parameters:
       - description: Device ID to check sync status for
@@ -9132,6 +9946,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "403":
+          description: The selected device is protected by a Device API key (ACCESS_DENIED).
+      security:
+      - basicAuth: []
       summary: Get Chatwoot sync progress
       tags:
       - chatwoot
@@ -9206,6 +10024,7 @@ paths:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: "Device not available, the routed device's config could not\
             \ be read, or an identical signed request is still being handled"
+      security: []
       summary: Chatwoot webhook endpoint
       tags:
       - chatwoot
@@ -9248,6 +10067,7 @@ paths:
           description: "The device's config could not be read, so the request could\
             \ not be authenticated, or an identical signed request is still being\
             \ handled"
+      security: []
       summary: Per-device Chatwoot webhook endpoint
       tags:
       - chatwoot
@@ -9296,6 +10116,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Invalid pagination parameters
+      security:
+      - basicAuth: []
       summary: List per-device Chatwoot configs
       tags:
       - chatwoot
@@ -9323,6 +10145,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/chatwootDeleteDeviceConfig_200_response"
           description: Config deleted
+      security:
+      - basicAuth: []
       summary: Delete a device's Chatwoot config
       tags:
       - chatwoot
@@ -9353,6 +10177,8 @@ paths:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Device not found (DEVICE_NOT_FOUND) or no config for this device
             (CONFIG_NOT_FOUND)
+      security:
+      - basicAuth: []
       summary: Get a device's Chatwoot config
       tags:
       - chatwoot
@@ -9422,6 +10248,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Chatwoot failed to resolve the inbox (CHATWOOT_UNAVAILABLE)
+      security:
+      - basicAuth: []
       summary: Create or update a device's Chatwoot config
       tags:
       - chatwoot
@@ -9436,9 +10264,10 @@ paths:
       operationId: sendInteractive
       parameters:
       - description: |
-          Device identifier for multi-device support. Required when multiple devices are registered.
-          If only one device is registered, it will be used as the default.
-          The header takes precedence over the `device_id` query parameter.
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
           Use `%20` for a space and `%2B` for a plus in both the header and query.
           A raw `+` in the header means a space on existing REST routes and
           a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -9551,8 +10380,20 @@ paths:
       summary: Send an experimental interactive message
       tags:
       - send
+      x-device-scopes:
+      - whatsapp:send
 components:
   parameters:
+    DeviceKeySlot:
+      description: Exact registered device ID.
+      explode: false
+      in: path
+      name: device_id
+      required: true
+      schema:
+        example: sales-1
+        type: string
+      style: simple
     IdempotencyKey:
       description: |
         Omit this header or send it once. For compatibility, one empty value
@@ -9642,9 +10483,10 @@ components:
       style: simple
     DeviceIdHeader:
       description: |
-        Device identifier for multi-device support. Required when multiple devices are registered.
-        If only one device is registered, it will be used as the default.
-        The header takes precedence over the `device_id` query parameter.
+        Device API keys select their slot automatically. Explicit selectors must
+        resolve to that slot. For Basic Auth, specify a device when multiple devices
+        are registered. The only registered device is the default. The header
+        takes precedence over the `device_id` query parameter.
         Use `%20` for a space and `%2B` for a plus in both the header and query.
         A raw `+` in the header means a space on existing REST routes and
         a literal plus on `/send/blasts` and its subroutes. Query strings
@@ -9718,6 +10560,25 @@ components:
         type: string
       style: simple
   responses:
+    DeviceApiKeyIssued:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/generateDeviceApiKey_200_response"
+      description: Save results.api_key securely. This is the only response containing
+        the secret.
+    DeviceApiKeyInvalidScopes:
+      description: "INVALID_DEVICE_API_SCOPES for malformed input or empty, duplicate\
+        \ or unsupported scopes."
+    DeviceApiKeyForbidden:
+      description: "DEVICE_API_NOT_CONFIGURED if required settings are missing, ACCESS_DENIED\
+        \ for a Device API credential, or CROSS_SITE_REQUEST_BLOCKED for an untrusted\
+        \ browser origin."
+    DeviceApiKeyConflict:
+      description: "DEVICE_API_KEY_CONFLICT if a key already exists on generation,\
+        \ no key exists on rotation or revocation, or the device or key changed concurrently."
+    DeviceApiKeyUnavailable:
+      description: Device authorization storage is unavailable (DEVICE_API_UNAVAILABLE).
     DeviceNotReady:
       content:
         application/json:
@@ -9749,11 +10610,15 @@ components:
         for an invalid header. VALIDATION_ERROR for invalid input or an unavailable action.
     BlastUnauthorized:
       content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorUnauthorized"
         text/plain:
           schema:
             example: Unauthorized
             type: string
-      description: Basic Auth credentials are missing or invalid.
+      description: "Basic Auth credentials are missing or invalid, or the Device API\
+        \ key is invalid (INVALID_DEVICE_API_KEY)."
     BlastForbidden:
       content:
         application/json:
@@ -9762,7 +10627,8 @@ components:
             message: browser request origin is not allowed
           schema:
             $ref: "#/components/schemas/ErrorForbidden"
-      description: The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED).
+      description: "The browser origin is not allowed (CROSS_SITE_REQUEST_BLOCKED),\
+        \ or the device or scopes are forbidden (ACCESS_DENIED)."
     BlastDeviceNotFound:
       content:
         application/json:
@@ -9845,6 +10711,49 @@ components:
             $ref: "#/components/schemas/VoiceCallResponse"
       description: Direct voice or video call status for the selected device
   schemas:
+    DeviceApiKeyRequest:
+      example:
+        scopes:
+        - whatsapp:read
+        - whatsapp:send
+      properties:
+        scopes:
+          example:
+          - whatsapp:read
+          - whatsapp:send
+          items:
+            enum:
+            - whatsapp:read
+            - whatsapp:send
+            - whatsapp:manage
+            - whatsapp:privacy
+            - whatsapp:delete
+            - whatsapp:delete_chat
+            - whatsapp:session
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - scopes
+      type: object
+    DeviceApiScopes:
+      example:
+      - whatsapp:read
+      - whatsapp:send
+      items:
+        enum:
+        - whatsapp:read
+        - whatsapp:send
+        - whatsapp:manage
+        - whatsapp:privacy
+        - whatsapp:delete
+        - whatsapp:delete_chat
+        - whatsapp:session
+        type: string
+      minItems: 1
+      type: array
+      uniqueItems: true
     DeviceProxySettings:
       example:
         device_id: my-device
@@ -10395,6 +11304,11 @@ components:
           status: all
           profile: all
           read_receipts: all
+          online: all
+          call_add: all
+          messages: all
+          defense: "off"
+          stickers: contacts
       properties:
         code:
           example: SUCCESS
@@ -11369,6 +12283,9 @@ components:
             state: logged_in
             jid: 628123456789@s.whatsapp.net
             sender_ref: sender_ref
+            api_key_scopes:
+            - whatsapp:read
+            - whatsapp:send
             created_at: 2024-01-01T00:00:00Z
           - id: my-device-id
             phone_number: "628123456789"
@@ -11376,6 +12293,9 @@ components:
             state: logged_in
             jid: 628123456789@s.whatsapp.net
             sender_ref: sender_ref
+            api_key_scopes:
+            - whatsapp:read
+            - whatsapp:send
             created_at: 2024-01-01T00:00:00Z
           pagination:
             limit: 25
@@ -11449,6 +12369,9 @@ components:
           state: logged_in
           jid: 628123456789@s.whatsapp.net
           sender_ref: sender_ref
+          api_key_scopes:
+          - whatsapp:read
+          - whatsapp:send
           created_at: 2024-01-01T00:00:00Z
       properties:
         code:
@@ -11523,6 +12446,9 @@ components:
         state: logged_in
         jid: 628123456789@s.whatsapp.net
         sender_ref: sender_ref
+        api_key_scopes:
+        - whatsapp:read
+        - whatsapp:send
         created_at: 2024-01-01T00:00:00Z
       properties:
         id:
@@ -11551,6 +12477,23 @@ components:
             Matches the full Blast preview and survives restarts. Omitted when
             the sender is unconfirmed. Deleting the slot invalidates the reference.
           type: string
+        api_key_scopes:
+          example:
+          - whatsapp:read
+          - whatsapp:send
+          items:
+            enum:
+            - whatsapp:read
+            - whatsapp:send
+            - whatsapp:manage
+            - whatsapp:privacy
+            - whatsapp:delete
+            - whatsapp:delete_chat
+            - whatsapp:session
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: true
         created_at:
           description: "Slot creation time, preserved across server restarts."
           example: 2024-01-01T00:00:00Z
@@ -12533,6 +13476,23 @@ components:
         results:
           $ref: "#/components/schemas/UserCheckResponse_results"
       type: object
+    UserLIDResponse:
+      example:
+        code: SUCCESS
+        message: Success get LID
+        results:
+          lid: 123456789012345@lid
+          pn: 628912344551@s.whatsapp.net
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Success get LID
+          type: string
+        results:
+          $ref: "#/components/schemas/UserLIDResponse_results"
+      type: object
     BusinessProfileResponse:
       example:
         code: SUCCESS
@@ -12635,6 +13595,18 @@ components:
           received_frames: 0
           received_video_frames: 0
           audio_detected: true
+          details:
+            end_reason: server_error
+            end_code: "463"
+            media:
+              relay_port: 3478
+              codec: mlow
+              packets_sent: 0
+              packets_received: 0
+              auth_failures: 0
+              unknown_payloads: 0
+              late_audio: 0
+              decode_failures: 0
       properties:
         code:
           example: SUCCESS
@@ -12644,6 +13616,38 @@ components:
           type: string
         results:
           $ref: "#/components/schemas/VoiceCallResponse_results"
+      type: object
+    VoiceCallDetails:
+      description: Only returned by GET /call/status with details=true. Absent while
+        idle.
+      example:
+        end_reason: server_error
+        end_code: "463"
+        media:
+          relay_port: 3478
+          codec: mlow
+          packets_sent: 0
+          packets_received: 0
+          auth_failures: 0
+          unknown_payloads: 0
+          late_audio: 0
+          decode_failures: 0
+      properties:
+        end_reason:
+          description: |
+            Why the call ended. Set once it has ended. Treat a new value like unknown.
+            Known values are local_hangup, local_reject, no_answer, no_media, browser_disconnected,
+            signaling_failed, worker_failed, peer_ended, declined, server_error, relay_refused,
+            relay_timeout, media_lost, unsupported_media and unknown.
+          example: server_error
+          type: string
+        end_code:
+          description: "WhatsApp's own reason or error code, when there is one"
+          example: "463"
+          maxLength: 64
+          type: string
+        media:
+          $ref: "#/components/schemas/VoiceCallDetails_media"
       type: object
     CallLogListResponse:
       example:
@@ -13736,7 +14740,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.9.0
+        version: v10.10.0
         session_store: sqlite
         devices:
           total: 5
@@ -13764,7 +14768,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.9.0
+          example: v10.10.0
           type: string
         session_store:
           enum:
@@ -13781,7 +14785,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.9.0
+          version: v10.10.0
           session_store: sqlite
           devices:
             total: 5
@@ -13846,7 +14850,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.9.0
+        version: v10.10.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -13861,11 +14865,14 @@ components:
         poll_vote: true
         chat_mute: true
         delete_chat: true
+        privacy_update: true
+        video_note: true
         status_styling: true
         custom_link_preview: true
         blast_sends: true
         scheduled_sends: true
         device_proxy: true
+        device_api_keys: true
         login_code_body: true
         ws_events: true
         chatwoot_device_auto_create: true
@@ -13881,7 +14888,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.9.0
+          example: v10.10.0
           type: string
         os:
           example: GOWA
@@ -13891,9 +14898,9 @@ components:
           type: string
         statics_require_auth:
           default: false
-          description: "When true, GET and HEAD requests for QR images and files under\
-            \ /statics require the same Basic Auth credentials as the API. Older servers\
-            \ omit this field."
+          description: "When true, /statics requires authentication. While any device\
+            \ has a key, use the signed URL from REST and send the same Authorization\
+            \ header. Older servers omit this field."
           type: boolean
         max_file_size:
           description: Max document upload size in bytes
@@ -13934,6 +14941,12 @@ components:
         delete_chat:
           description: Supports deleting a chat and its local history.
           type: boolean
+        privacy_update:
+          description: Supports changing privacy settings with POST /user/my/privacy.
+          type: boolean
+        video_note:
+          description: Supports `as_note` on POST /send/video.
+          type: boolean
         status_styling:
           description: Supports colors and fonts for text statuses.
           type: boolean
@@ -13952,6 +14965,11 @@ components:
         device_proxy:
           description: "Whether devices accept their own proxy (proxy_url on POST\
             \ /devices and the /devices/{device_id}/proxy routes). Absent before v10."
+          type: boolean
+        device_api_keys:
+          description: Whether administrators can issue Device API keys. True only
+            with complete APP_BASIC_AUTH credentials and APP_STATICS_REQUIRE_AUTH=true.
+            Older servers omit this field.
           type: boolean
         login_code_body:
           description: Whether the pairing phone number can be sent in the request
@@ -13998,7 +15016,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.9.0
+          version: v10.10.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -14013,11 +15031,14 @@ components:
           poll_vote: true
           chat_mute: true
           delete_chat: true
+          privacy_update: true
+          video_note: true
           status_styling: true
           custom_link_preview: true
           blast_sends: true
           scheduled_sends: true
           device_proxy: true
+          device_api_keys: true
           login_code_body: true
           ws_events: true
           chatwoot_device_auto_create: true
@@ -14059,9 +15080,10 @@ components:
           example: super-secret-key
           type: string
         webhook_events:
-          description: Optional comma-separated list of event names to forward to
-            the device-specific webhook. An empty value inherits the global event
-            filter. An empty global filter allows all events.
+          description: "Optional comma-separated list of event names to forward to\
+            \ the device-specific webhook. An empty value inherits the global event\
+            \ filter. An empty global filter allows all events except device.qr, which\
+            \ is sent only when listed."
           example: "message,message.ack"
           type: string
         webhook_insecure_skip_verify:
@@ -14084,6 +15106,96 @@ components:
             \ credentials."
           example: socks5://user:pass@proxy.example.com:1080
           type: string
+      type: object
+    generateDeviceApiKey_200_response_results:
+      example:
+        device_id: sales-1
+        api_key: gowa_dev_...
+        scopes:
+        - whatsapp:read
+        - whatsapp:send
+      properties:
+        device_id:
+          example: sales-1
+          type: string
+        api_key:
+          example: gowa_dev_...
+          type: string
+        scopes:
+          example:
+          - whatsapp:read
+          - whatsapp:send
+          items:
+            enum:
+            - whatsapp:read
+            - whatsapp:send
+            - whatsapp:manage
+            - whatsapp:privacy
+            - whatsapp:delete
+            - whatsapp:delete_chat
+            - whatsapp:session
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+      - api_key
+      - device_id
+      - scopes
+      type: object
+    generateDeviceApiKey_200_response:
+      example:
+        code: SUCCESS
+        message: Device API key updated
+        results:
+          device_id: sales-1
+          api_key: gowa_dev_...
+          scopes:
+          - whatsapp:read
+          - whatsapp:send
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Device API key updated
+          type: string
+        results:
+          $ref: "#/components/schemas/generateDeviceApiKey_200_response_results"
+      required:
+      - code
+      - message
+      - results
+      type: object
+    revokeDeviceApiKey_200_response_results:
+      example:
+        device_id: sales-1
+      properties:
+        device_id:
+          example: sales-1
+          type: string
+      required:
+      - device_id
+      type: object
+    revokeDeviceApiKey_200_response:
+      example:
+        code: SUCCESS
+        message: Device API key updated
+        results:
+          device_id: sales-1
+      properties:
+        code:
+          example: SUCCESS
+          type: string
+        message:
+          example: Device API key updated
+          type: string
+        results:
+          $ref: "#/components/schemas/revokeDeviceApiKey_200_response_results"
+      required:
+      - code
+      - message
+      - results
       type: object
     loginDeviceWithCode_request:
       properties:
@@ -14212,9 +15324,9 @@ components:
           example: super-secret-key
           type: string
         webhook_events:
-          description: Optional comma-separated event whitelist for this device webhook.
-            An empty value inherits the global event filter. An empty global filter
-            allows all events.
+          description: "Optional comma-separated event whitelist for this device webhook.\
+            \ An empty value inherits the global event filter. An empty global filter\
+            \ allows all events except device.qr, which is sent only when listed."
           example: "message,message.ack"
           type: string
         webhook_insecure_skip_verify:
@@ -14301,6 +15413,45 @@ components:
           type: string
       required:
       - push_name
+      type: object
+    userChangePrivacy_request:
+      properties:
+        setting:
+          description: Field of the privacy settings response to change.
+          enum:
+          - group_add
+          - last_seen
+          - status
+          - profile
+          - read_receipts
+          - online
+          - call_add
+          - messages
+          - defense
+          - stickers
+          example: last_seen
+          type: string
+        value:
+          description: |
+            Allowed values per setting: group_add, last_seen, status and profile accept
+            all, contacts, contact_blacklist or none; read_receipts all or none; online
+            all or match_last_seen; call_add all or known; messages all or contacts;
+            defense on_standard or off; stickers contacts, contact_allowlist or none.
+          enum:
+          - all
+          - contacts
+          - contact_allowlist
+          - contact_blacklist
+          - match_last_seen
+          - known
+          - none
+          - on_standard
+          - "off"
+          example: contacts
+          type: string
+      required:
+      - setting
+      - value
       type: object
     sendMessage_request:
       allOf:
@@ -14630,6 +15781,13 @@ components:
               to be `status@broadcast`; GOWA rejects the field for any other recipient.
             example: false
             type: boolean
+          as_note:
+            description: "Send as a round video note. Cannot be combined with `caption`,\
+              \ `view_once` or `gif_playback`, or sent to a channel or `status@broadcast`.\
+              \ Check `video_note` in `/app/info` first; older servers ignore this\
+              \ field and send a regular video."
+            example: false
+            type: boolean
         type: object
         example: null
       type: object
@@ -14809,10 +15967,11 @@ components:
           example: 123456789012345@lid
           type: string
         action:
-          description: "Action to perform - \"start\" to begin typing indicator, \"\
-            stop\" to end typing indicator"
+          description: "Action to perform - \"start\" shows typing, \"recording\"\
+            \ shows recording audio, \"stop\" clears either one"
           enum:
           - start
+          - recording
           - stop
           example: start
           type: string
@@ -14996,8 +16155,10 @@ components:
           example: statics/media/6289685028129/2026-06-09/audio.ogg
           type: string
         file_url:
-          description: URL for the saved file under /statics. Send Basic Auth when
-            /app/info reports statics_require_auth as true.
+          description: "Saved file URL under /statics. While any key is active, use\
+            \ the full signed URL with the same Authorization header. A Device API\
+            \ key needs whatsapp:read. Otherwise send Basic Auth when statics_require_auth\
+            \ is true."
           example: http://localhost:3000/statics/media/6289685028129/2026-06-09/audio.ogg
           type: string
         file_size:
@@ -15133,6 +16294,21 @@ components:
       required:
       - call_id
       - caller_jid
+      type: object
+    rejectCall_504_response:
+      example:
+        code: GATEWAY_TIMEOUT
+        message: Request timed out waiting for WhatsApp server response
+      properties:
+        code:
+          example: GATEWAY_TIMEOUT
+          type: string
+        message:
+          example: Request timed out waiting for WhatsApp server response
+          type: string
+      required:
+      - code
+      - message
       type: object
     requestChatHistory_request:
       properties:
@@ -15977,6 +17153,11 @@ components:
         status: all
         profile: all
         read_receipts: all
+        online: all
+        call_add: all
+        messages: all
+        defense: "off"
+        stickers: contacts
       properties:
         group_add:
           example: all
@@ -15992,6 +17173,21 @@ components:
           type: string
         read_receipts:
           example: all
+          type: string
+        online:
+          example: all
+          type: string
+        call_add:
+          example: all
+          type: string
+        messages:
+          example: all
+          type: string
+        defense:
+          example: "off"
+          type: string
+        stickers:
+          example: contacts
           type: string
       type: object
     PollVoteResponse_results:
@@ -16223,6 +17419,9 @@ components:
           state: logged_in
           jid: 628123456789@s.whatsapp.net
           sender_ref: sender_ref
+          api_key_scopes:
+          - whatsapp:read
+          - whatsapp:send
           created_at: 2024-01-01T00:00:00Z
         - id: my-device-id
           phone_number: "628123456789"
@@ -16230,6 +17429,9 @@ components:
           state: logged_in
           jid: 628123456789@s.whatsapp.net
           sender_ref: sender_ref
+          api_key_scopes:
+          - whatsapp:read
+          - whatsapp:send
           created_at: 2024-01-01T00:00:00Z
         pagination:
           limit: 25
@@ -16375,8 +17577,10 @@ components:
           example: my-device-id
           type: string
         qr_link:
-          description: QR image URL. Send Basic Auth when /app/info reports statics_require_auth
-            as true.
+          description: "QR image URL under /statics. While any key is active, use\
+            \ the full signed URL with the same Authorization header. A Device API\
+            \ key needs whatsapp:session. Otherwise send Basic Auth when statics_require_auth\
+            \ is true."
           example: http://localhost:3000/statics/qrcode/scan-qr-b0b7bb43-9a22-455a-814f-5a225c743310.png
           type: string
         qr_duration:
@@ -17032,8 +18236,10 @@ components:
           example: statics/media/120363024512399999/2026-08-28/image.jpg
           type: string
         file_url:
-          description: URL for the saved file under /statics. Send Basic Auth when
-            /app/info reports statics_require_auth as true.
+          description: "Saved file URL under /statics. While any key is active, use\
+            \ the full signed URL with the same Authorization header. A Device API\
+            \ key needs whatsapp:read. Otherwise send Basic Auth when statics_require_auth\
+            \ is true."
           example: http://localhost:3000/statics/media/120363024512399999/2026-08-28/image.jpg
           type: string
         file_size:
@@ -17166,6 +18372,18 @@ components:
           example: true
           type: boolean
       type: object
+    UserLIDResponse_results:
+      example:
+        lid: 123456789012345@lid
+        pn: 628912344551@s.whatsapp.net
+      properties:
+        lid:
+          example: 123456789012345@lid
+          type: string
+        pn:
+          example: 628912344551@s.whatsapp.net
+          type: string
+      type: object
     BusinessProfileResponse_results_categories_inner:
       example:
         id: retail
@@ -17271,6 +18489,18 @@ components:
         received_frames: 0
         received_video_frames: 0
         audio_detected: true
+        details:
+          end_reason: server_error
+          end_code: "463"
+          media:
+            relay_port: 3478
+            codec: mlow
+            packets_sent: 0
+            packets_received: 0
+            auth_failures: 0
+            unknown_payloads: 0
+            late_audio: 0
+            decode_failures: 0
       properties:
         call_id:
           example: ABC123DEF456
@@ -17340,10 +18570,71 @@ components:
           description: A sample exceeded 1% of full scale. Background noise can also
             trigger this.
           type: boolean
+        details:
+          $ref: "#/components/schemas/VoiceCallDetails"
       required:
       - audio_detected
       - received_frames
       - state
+      type: object
+    VoiceCallDetails_media:
+      description: Cumulative counters from the voice worker. Absent with worker v0.2.0
+        and earlier.
+      example:
+        relay_port: 3478
+        codec: mlow
+        packets_sent: 0
+        packets_received: 0
+        auth_failures: 0
+        unknown_payloads: 0
+        late_audio: 0
+        decode_failures: 0
+      properties:
+        relay_port:
+          description: Relay port that completed the handshake
+          example: 3478
+          type: integer
+        codec:
+          description: Outbound audio codec
+          example: mlow
+          type: string
+        packets_sent:
+          description: Audio and video RTP packets sent
+          format: int64
+          minimum: 0
+          type: integer
+        packets_received:
+          description: Authenticated RTP packets received
+          format: int64
+          minimum: 0
+          type: integer
+        auth_failures:
+          description: Media packets that failed authentication
+          format: int64
+          minimum: 0
+          type: integer
+        unknown_payloads:
+          description: Authenticated RTP packets with an unsupported payload type
+          format: int64
+          minimum: 0
+          type: integer
+        late_audio:
+          description: Audio dropped as late or duplicate
+          format: int64
+          minimum: 0
+          type: integer
+        decode_failures:
+          description: Audio packets the codec could not decode
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - auth_failures
+      - decode_failures
+      - late_audio
+      - packets_received
+      - packets_sent
+      - unknown_payloads
       type: object
     CallLogListResponse_results:
       example:
@@ -17911,5 +19202,13 @@ components:
       type: object
   securitySchemes:
     basicAuth:
+      description: Global administrator credentials and fallback for devices without
+        an active key.
       scheme: basic
+      type: http
+    deviceBearer:
+      bearerFormat: Device API key
+      description: Use the gowa_dev_ key for this device. OAuth access tokens only
+        work on /mcp.
+      scheme: bearer
       type: http
