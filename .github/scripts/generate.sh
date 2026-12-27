@@ -37,6 +37,11 @@ sed -i.bak 's/\(parameterAddToHeaderOrQuery(localVarFormParams, "weekdays", r.we
 sed -i.bak '/func (a .* ControlCallMediaExecute(/,/^}/s|"multipart/form-data", "application/json"|"multipart/form-data"|' "$generated"/api_*.go
 
 mkdir -p "$module_dir"
+if has_feature '  /devices/{device_id}/api-key/rotate:' "$upstream/docs/openapi.yaml"; then
+  # A typed nil in the body interface sends JSON null. Only an empty body keeps the scopes.
+  sed -i.bak '/func (a .* RotateDeviceApiKeyExecute(/,/^}/s/localVarPostBody = r.deviceApiKeyRequest/if r.deviceApiKeyRequest != nil { & }/' "$generated/api_device.go"
+  cp .github/scripts/device_smoke_test.go "$module_dir/"
+fi
 # Gate on the server contract so a missing generated Blast operation fails the build.
 if has_feature '  /send/blasts:' "$upstream/docs/openapi.yaml"; then
   # CreateFormFile always sends application/octet-stream, which GOWA rejects
@@ -72,4 +77,4 @@ fi
   go mod tidy
   go test -v ./...
 )
-rm -f "$module_dir/chat_smoke_test.go" "$module_dir/channel_smoke_test.go" "$module_dir/release_smoke_test.go" "$module_dir/voice_smoke_test.go" "$module_dir/video_smoke_test.go" "$module_dir/blast_smoke_test.go"
+rm -f "$module_dir"/{chat,channel,release,voice,video,blast,device}_smoke_test.go
