@@ -7,13 +7,13 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
-For GOWA v10.9.0:
+For GOWA v10.10.0, once the module is published:
 
 ```sh
-go get github.com/aldinokemal/gowa-sdk-go/v10@v10.9.0
+go get github.com/aldinokemal/gowa-sdk-go/v10@v10.10.0
 ```
 
-For v10.4.0 to v10.8.0, replace the version with your server's OpenAPI `info.version`.
+For v10.4.0 to v10.9.0, replace the version with your server's OpenAPI `info.version`.
 
 For GOWA v10.3.0, install the Go SDK patch for OpenAPI 10.3.0.
 
@@ -32,6 +32,33 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Device API keys in v10.10.0
+
+Use separate contexts for administrator and device requests. Set
+`gowa.ContextBasicAuth` for key management and `gowa.ContextAccessToken`
+to the raw device key for WhatsApp operations. The key selects its device.
+
+```go
+admin := context.WithValue(ctx, gowa.ContextBasicAuth, gowa.BasicAuth{UserName: user, Password: password})
+devices, _, err := client.DeviceAPI.ListDevices(admin).IncludeApiKeyScopes(true).Execute()
+if err != nil {
+    return err
+}
+
+deviceCtx := context.WithValue(ctx, gowa.ContextAccessToken, deviceKey)
+contact, _, err := client.UserAPI.UserLid(deviceCtx).Phone("12025550101").Execute()
+```
+
+`client.DeviceAPI.RotateDeviceApiKey(admin, "desk").Execute()` keeps the current scopes.
+To replace them, pass a complete list with `.DeviceApiKeyRequest(*gowa.NewDeviceApiKeyRequest(scopes))`
+before `.Execute()`. Store the returned key securely. Rotation invalidates the old key immediately.
+
+`DeviceInfo` now contains a slice of scopes, so use `device.GetId()` for
+comparisons and map keys.
+
+Use administrator Basic Auth for `GET /app/info`. Device keys cannot access
+this route. Check `results.video_note` before using `.AsNote(true)` on `SendVideo`.
 
 ## Group invitations and error codes in v10.9.0
 
