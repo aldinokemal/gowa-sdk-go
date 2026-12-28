@@ -23,6 +23,7 @@ Method | HTTP request | Description
 [**SendFile**](SendAPI.md#SendFile) | **Post** /send/file | Send File
 [**SendImage**](SendAPI.md#SendImage) | **Post** /send/image | Send Image
 [**SendInteractive**](SendAPI.md#SendInteractive) | **Post** /send/interactive | Send an experimental interactive message
+[**SendInteractiveReply**](SendAPI.md#SendInteractiveReply) | **Post** /send/interactive-reply | Answer a received list, buttons, template or native-flow message (experimental)
 [**SendLink**](SendAPI.md#SendLink) | **Post** /send/link | Send Link
 [**SendLocation**](SendAPI.md#SendLocation) | **Post** /send/location | Send Location
 [**SendMessage**](SendAPI.md#SendMessage) | **Post** /send/message | Send Message
@@ -1489,6 +1490,76 @@ Other parameters are passed through a pointer to a apiSendInteractiveRequest str
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **interactiveSendRequest** | [**InteractiveSendRequest**](InteractiveSendRequest.md) |  | 
+ **xDeviceId** | **string** | Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
+ **idempotencyKey** | **string** | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.  | 
+
+### Return type
+
+[**SendResponse**](SendResponse.md)
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth), [deviceBearer](../README.md#deviceBearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## SendInteractiveReply
+
+> SendResponse SendInteractiveReply(ctx).SendInteractiveReplyRequest(sendInteractiveReplyRequest).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).Execute()
+
+Answer a received list, buttons, template or native-flow message (experimental)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/aldinokemal/gowa-sdk-go/v10"
+)
+
+func main() {
+	sendInteractiveReplyRequest := *openapiclient.NewSendInteractiveReplyRequest("6281234567890", "ReplyMessageId_example", "Kind_example", "Title_example") // SendInteractiveReplyRequest | 
+	xDeviceId := "my-device-id" // string | Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.  (optional)
+	idempotencyKey := "order-1042-confirmation" // string | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.  (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.SendAPI.SendInteractiveReply(context.Background()).SendInteractiveReplyRequest(sendInteractiveReplyRequest).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendInteractiveReply``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `SendInteractiveReply`: SendResponse
+	fmt.Fprintf(os.Stdout, "Response from `SendAPI.SendInteractiveReply`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiSendInteractiveReplyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **sendInteractiveReplyRequest** | [**SendInteractiveReplyRequest**](SendInteractiveReplyRequest.md) |  | 
  **xDeviceId** | **string** | Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space.  | 
  **idempotencyKey** | **string** | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.  | 
 

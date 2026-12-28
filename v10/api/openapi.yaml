@@ -41,7 +41,7 @@ info:
       for Basic Auth only. Never put a Device API key in a URL. Exclude Authorization,
       Sec-WebSocket-Protocol and credential-bearing queries from all logs.
   title: WhatsApp API MultiDevice
-  version: 10.10.0
+  version: 10.11.0
 servers:
 - url: http://localhost:3000
 security:
@@ -2212,6 +2212,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Check if user is on WhatsApp
       tags:
       - user
@@ -2286,6 +2293,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Look up a contact's LID and phone number
       tags:
       - user
@@ -2446,7 +2460,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -2465,6 +2479,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Message
       tags:
       - send
@@ -2560,7 +2581,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -2579,6 +2600,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Image
       tags:
       - send
@@ -2674,7 +2702,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -2693,6 +2721,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Audio
       tags:
       - send
@@ -2788,7 +2823,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -2807,6 +2842,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send File
       tags:
       - send
@@ -2907,7 +2949,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -2926,6 +2968,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Sticker
       tags:
       - send
@@ -3021,7 +3070,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -3040,6 +3089,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Video
       tags:
       - send
@@ -3135,7 +3191,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -3154,6 +3210,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Contact
       tags:
       - send
@@ -3252,7 +3315,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -3271,6 +3334,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Link
       tags:
       - send
@@ -3366,7 +3436,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -3385,6 +3455,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send Location
       tags:
       - send
@@ -3483,7 +3560,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -3502,6 +3579,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Create a poll
       tags:
       - send
@@ -4933,7 +5017,8 @@ paths:
       description: "Use the original poll ID and the same chat. The selected account\
         \ needs the stored poll, its options and its encryption secret. For a group\
         \ poll created with a phone number, GOWA checks the current group addressing\
-        \ mode before voting. The response contains the new vote message ID."
+        \ mode before voting. The response contains the new vote message ID. Voting\
+        \ in a channel poll is not supported."
       operationId: voteInPoll
       parameters:
       - description: |
@@ -5000,6 +5085,8 @@ paths:
       - whatsapp:send
   /message/{message_id}/reaction:
     post:
+      description: "Send an empty emoji to remove your reaction. In a channel, the\
+        \ message must be among its latest 100."
       operationId: reactMessage
       parameters:
       - description: |
@@ -5641,7 +5728,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -5660,6 +5747,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Forward Message
       tags:
       - message
@@ -6963,7 +7057,8 @@ paths:
       description: "Delete this chat for the selected account across linked devices.\
         \ After WhatsApp accepts the request, GOWA removes local history through the\
         \ last stored message. Downloaded files, call records and scheduled sends\
-        \ remain. Other participants keep their copies."
+        \ remain, as do the copies of sent messages that the session database keeps\
+        \ for resend requests. Other participants keep their copies."
       operationId: deleteChat
       parameters:
       - description: |
@@ -7649,6 +7744,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Create group and add participant
       tags:
       - group
@@ -7813,6 +7915,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Adding more participants to group
       tags:
       - group
@@ -7934,6 +8043,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Remove participants from group
       tags:
       - group
@@ -7991,6 +8107,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Promote participants to admin
       tags:
       - group
@@ -8048,6 +8171,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Demote participants to member
       tags:
       - group
@@ -8311,6 +8441,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Approve participant request to join group
       tags:
       - group
@@ -8368,6 +8505,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Reject participant request to join group
       tags:
       - group
@@ -10253,14 +10397,163 @@ paths:
       summary: Create or update a device's Chatwoot config
       tags:
       - chatwoot
+  /send/interactive-reply:
+    post:
+      description: |
+        Submit a selection to a WhatsApp bot. This experimental REST endpoint sends
+        immediately. Scheduling and MCP are unsupported. A successful response confirms
+        submission only. The bot may ignore the choice.
+
+        The original message must be stored for the sending device in the recipient's chat.
+        The reply quotes its stored text and inherits the chat's disappearing-message timer.
+        Retry with the same Idempotency-Key to retrieve a completed send even if the original
+        menu has since been deleted.
+
+        For quick replies, use the webhook button’s reply_kind as kind.
+        Use list for a row, buttons for a reply button, template for a template button or
+        native_flow for a version 3 native-flow response. For quick_reply and single_select,
+        a nonempty string in params_json.id takes precedence over selected_id.
+        The final params_json object must fit within 8192 UTF-8 bytes.
+
+        The contributor verified list replies against a live bot. The buttons, template
+        and native_flow replies have only been tested with local message fixtures.
+      operationId: sendInteractiveReply
+      parameters:
+      - description: |
+          Device API keys select their slot automatically. Explicit selectors must
+          resolve to that slot. For Basic Auth, specify a device when multiple devices
+          are registered. The only registered device is the default. The header
+          takes precedence over the `device_id` query parameter.
+          Use `%20` for a space and `%2B` for a plus in both the header and query.
+          A raw `+` in the header means a space on existing REST routes and
+          a literal plus on `/send/blasts` and its subroutes. Query strings
+          always interpret a raw `+` as a space.
+        explode: false
+        in: header
+        name: X-Device-Id
+        required: false
+        schema:
+          example: my-device-id
+          type: string
+        style: simple
+      - description: |
+          Omit this header or send it once. For compatibility, one empty value
+          counts as omitted and identical nonempty values count as one key.
+          Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY.
+          Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable
+          ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id`
+          without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour
+          memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history.
+          For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns
+          the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation.
+          Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
+        example: order-1042-confirmation
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 255
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              phone: "6281234567890"
+              reply_message_id: 3EB0B430B6F8F1D0E053AC120E0A9E5C
+              kind: list
+              selected_id: "2"
+              title: Sales
+              description: Quotes and orders
+            schema:
+              $ref: "#/components/schemas/sendInteractiveReply_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendResponse"
+          description: WhatsApp accepted the submission
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+          description: Invalid request or the quoted message is missing from this
+            device or chat
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorConflict"
+          description: |
+            DEVICE_NOT_READY if the selected device is disconnected or not paired.
+            IDEMPOTENCY_KEY_REUSED if the key was already used for a different recipient.
+        "429":
+          content:
+            application/json:
+              examples:
+                pacing:
+                  summary: Refused by send pacing
+                  value:
+                    code: SEND_PACING_LIMITED
+                    message: "Send pacing: the daily allowance of 20 sends is used\
+                      \ up. Retry in 3600 seconds."
+                    results:
+                      retry_after: 3600
+                reachout:
+                  summary: Refused by WhatsApp (463)
+                  value:
+                    code: WA_REACHOUT_TIMELOCK
+                    message: WhatsApp rejected this send with error 463 (reach-out
+                      timelock).
+              schema:
+                $ref: "#/components/schemas/ErrorSendLimited"
+          description: |
+            The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
+            (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
+            account reached its per-minute, daily send or new conversation limit, or
+            WhatsApp refused several sends in a row. Retry after `results.retry_after`
+            seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
+            463, and no retry time is known.
+          headers:
+            Retry-After:
+              description: Seconds until the send is admitted. Sent with SEND_PACING_LIMITED
+                only.
+              explode: false
+              schema:
+                example: 3600
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalServer"
+          description: Chat storage or WhatsApp send failure
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
+      summary: "Answer a received list, buttons, template or native-flow message (experimental)"
+      tags:
+      - send
+      x-device-scopes:
+      - whatsapp:read
+      - whatsapp:send
   /send/interactive:
     post:
       description: |
-        Immediate-only REST send for native-flow buttons, selection lists,
-        location requests, and carousels. Not supported by scheduled sends or MCP.
-        Uses an unofficial protocol; API success does not guarantee recipient
-        rendering or delivery. Accepts individual user or group recipients only.
-        Provide either buttons or cards. Overall HTTP body limits also apply.
+        Send native-flow buttons, selection lists, location requests or carousels
+        immediately over REST or with the MCP tool `whatsapp_send` and `type: "interactive"`.
+        Scheduling is unsupported. This unofficial protocol does not guarantee
+        delivery or rendering. Choose an individual or group recipient and supply
+        either buttons or cards. The HTTP body size limit still applies.
       operationId: sendInteractive
       parameters:
       - description: |
@@ -10358,7 +10651,7 @@ paths:
           description: |
             The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
             (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-            account's daily allowance or new conversation allowance is used up, or
+            account reached its per-minute, daily send or new conversation limit, or
             WhatsApp refused several sends in a row. Retry after `results.retry_after`
             seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
             463, and no retry time is known.
@@ -10377,6 +10670,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorInternalServer"
           description: Media upload or WhatsApp send failure
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/userCheck_503_response"
+          description: |
+            A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
       summary: Send an experimental interactive message
       tags:
       - send
@@ -10691,7 +10991,7 @@ components:
       description: |
         The message was not sent. SEND_PACING_LIMITED: opt-in send pacing
         (`WHATSAPP_SEND_PACING_ENABLED`) refused it before it reached WhatsApp. The
-        account's daily allowance or new conversation allowance is used up, or
+        account reached its per-minute, daily send or new conversation limit, or
         WhatsApp refused several sends in a row. Retry after `results.retry_after`
         seconds. WA_REACHOUT_TIMELOCK: WhatsApp itself refused the send with error
         463, and no retry time is known.
@@ -10710,6 +11010,13 @@ components:
           schema:
             $ref: "#/components/schemas/VoiceCallResponse"
       description: Direct voice or video call status for the selected device
+    RecipientLookupFailed:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/userCheck_503_response"
+      description: |
+        A timeout, lost connection, rate limit or WhatsApp server error interrupted the phone number lookup. Retry with backoff. The operation stopped before dispatch. This can happen on sends, group participant changes, `/user/check` and `/user/lid`. A refused lookup returns 500.
   schemas:
     DeviceApiKeyRequest:
       example:
@@ -10821,6 +11128,8 @@ components:
         enabled: true
         webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
         webhook_secret_set: true
+        sign_msg: false
+        sign_delimiter: ": "
         inbox_created: true
         created_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
@@ -10860,6 +11169,18 @@ components:
             itself is never returned)
           example: true
           type: boolean
+        sign_msg:
+          description: "This device's agent signature setting, or null while CHATWOOT_SIGN_MSG\
+            \ applies"
+          example: false
+          nullable: true
+          type: boolean
+        sign_delimiter:
+          description: "This device's signature delimiter, or null while CHATWOOT_SIGN_DELIMITER\
+            \ applies"
+          example: ": "
+          nullable: true
+          type: string
         inbox_created:
           description: Only on a PUT with `auto_create` that resolved the inbox; true
             when a new inbox was created
@@ -14740,7 +15061,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.10.0
+        version: v10.11.0
         session_store: sqlite
         devices:
           total: 5
@@ -14768,7 +15089,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.10.0
+          example: v10.11.0
           type: string
         session_store:
           enum:
@@ -14785,7 +15106,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.10.0
+          version: v10.11.0
           session_store: sqlite
           devices:
             total: 5
@@ -14850,7 +15171,7 @@ components:
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.10.0
+        version: v10.11.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -14888,7 +15209,7 @@ components:
         webhook_headers: true
       properties:
         version:
-          example: v10.10.0
+          example: v10.11.0
           type: string
         os:
           example: GOWA
@@ -15016,7 +15337,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.10.0
+          version: v10.11.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -15452,6 +15773,18 @@ components:
       required:
       - setting
       - value
+      type: object
+    userCheck_503_response:
+      example:
+        code: RECIPIENT_LOOKUP_FAILED
+        message: "failed to check 6289685028129 on WhatsApp: context deadline exceeded"
+      properties:
+        code:
+          example: RECIPIENT_LOOKUP_FAILED
+          type: string
+        message:
+          example: "failed to check 6289685028129 on WhatsApp: context deadline exceeded"
+          type: string
       type: object
     sendMessage_request:
       allOf:
@@ -16658,6 +16991,8 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          sign_msg: false
+          sign_delimiter: ": "
           inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16670,6 +17005,8 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          sign_msg: false
+          sign_delimiter: ": "
           inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16703,6 +17040,8 @@ components:
             enabled: true
             webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
             webhook_secret_set: true
+            sign_msg: false
+            sign_delimiter: ": "
             inbox_created: true
             created_at: 2000-01-23T04:56:07.000+00:00
             updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16715,6 +17054,8 @@ components:
             enabled: true
             webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
             webhook_secret_set: true
+            sign_msg: false
+            sign_delimiter: ": "
             inbox_created: true
             created_at: 2000-01-23T04:56:07.000+00:00
             updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16746,6 +17087,8 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          sign_msg: false
+          sign_delimiter: ": "
           inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16799,6 +17142,20 @@ components:
             An empty string clears the device secret and requires a configured global
             secret during automatic setup. Never returned by the API.
           type: string
+        sign_msg:
+          description: Prefix agent replies sent from this device with the agent's
+            name. Replaces CHATWOOT_SIGN_MSG. Omitted keeps the stored value; null
+            goes back to the global setting.
+          example: false
+          nullable: true
+          type: boolean
+        sign_delimiter:
+          description: Text between the agent's name and the reply; a literal `\n`
+            is a line break. Replaces CHATWOOT_SIGN_DELIMITER. Omitted keeps the stored
+            value; null goes back to the global setting.
+          example: ": "
+          nullable: true
+          type: string
         enabled:
           default: true
           type: boolean
@@ -16820,6 +17177,8 @@ components:
           enabled: true
           webhook_url: https://gowa.example.com/chatwoot/webhook/my-device-id
           webhook_secret_set: true
+          sign_msg: false
+          sign_delimiter: ": "
           inbox_created: true
           created_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
@@ -16856,6 +17215,61 @@ components:
           type: string
         results:
           $ref: "#/components/schemas/chatwootDeleteDeviceConfig_200_response_results"
+      type: object
+    sendInteractiveReply_request:
+      properties:
+        phone:
+          example: "6281234567890"
+          type: string
+        reply_message_id:
+          description: "ID of the received business message, up to 128 UTF-8 bytes"
+          maxLength: 128
+          type: string
+        kind:
+          description: button and template_button (as reported in webhook interactive_reply.kind)
+            are aliases of buttons and template
+          enum:
+          - list
+          - buttons
+          - template
+          - native_flow
+          - button
+          - template_button
+          type: string
+        selected_id:
+          description: "Row or button ID, required for list, buttons and template.\
+            \ Up to 512 UTF-8 bytes."
+          maxLength: 512
+          type: string
+        title:
+          description: "Visible text of the chosen option, up to 1024 UTF-8 bytes"
+          maxLength: 1024
+          type: string
+        description:
+          description: "List row description, up to 1024 UTF-8 bytes (list only)"
+          maxLength: 1024
+          type: string
+        index:
+          description: Template button position (template only)
+          format: int64
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+        name:
+          description: "Button name, required for native_flow. Up to 128 UTF-8 bytes."
+          maxLength: 128
+          type: string
+        params_json:
+          description: "Native-flow response parameters as a JSON object string (native_flow\
+            \ only), up to 8192 UTF-8 bytes. For quick_reply and single_select, provide\
+            \ params_json.id or selected_id."
+          maxLength: 8192
+          type: string
+      required:
+      - kind
+      - phone
+      - reply_message_id
+      - title
       type: object
     CreateGroupResponse_results:
       example:

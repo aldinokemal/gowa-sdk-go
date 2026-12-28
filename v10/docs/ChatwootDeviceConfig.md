@@ -13,6 +13,8 @@ Name | Type | Description | Notes
 **Enabled** | Pointer to **bool** |  | [optional] 
 **WebhookUrl** | Pointer to **string** | URL to set on this device&#39;s Chatwoot inbox so agent replies route back to this device | [optional] 
 **WebhookSecretSet** | Pointer to **bool** | Whether this device has its own webhook secret (the secret itself is never returned) | [optional] 
+**SignMsg** | Pointer to **NullableBool** | This device&#39;s agent signature setting, or null while CHATWOOT_SIGN_MSG applies | [optional] 
+**SignDelimiter** | Pointer to **NullableString** | This device&#39;s signature delimiter, or null while CHATWOOT_SIGN_DELIMITER applies | [optional] 
 **InboxCreated** | Pointer to **bool** | Only on a PUT with &#x60;auto_create&#x60; that resolved the inbox; true when a new inbox was created | [optional] 
 **CreatedAt** | Pointer to **time.Time** |  | [optional] 
 **UpdatedAt** | Pointer to **time.Time** |  | [optional] 
@@ -261,6 +263,76 @@ SetWebhookSecretSet sets WebhookSecretSet field to given value.
 
 HasWebhookSecretSet returns a boolean if a field has been set.
 
+### GetSignMsg
+
+`func (o *ChatwootDeviceConfig) GetSignMsg() bool`
+
+GetSignMsg returns the SignMsg field if non-nil, zero value otherwise.
+
+### GetSignMsgOk
+
+`func (o *ChatwootDeviceConfig) GetSignMsgOk() (*bool, bool)`
+
+GetSignMsgOk returns a tuple with the SignMsg field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSignMsg
+
+`func (o *ChatwootDeviceConfig) SetSignMsg(v bool)`
+
+SetSignMsg sets SignMsg field to given value.
+
+### HasSignMsg
+
+`func (o *ChatwootDeviceConfig) HasSignMsg() bool`
+
+HasSignMsg returns a boolean if a field has been set.
+
+### SetSignMsgNil
+
+`func (o *ChatwootDeviceConfig) SetSignMsgNil(b bool)`
+
+ SetSignMsgNil sets the value for SignMsg to be an explicit nil
+
+### UnsetSignMsg
+`func (o *ChatwootDeviceConfig) UnsetSignMsg()`
+
+UnsetSignMsg ensures that no value is present for SignMsg, not even an explicit nil
+### GetSignDelimiter
+
+`func (o *ChatwootDeviceConfig) GetSignDelimiter() string`
+
+GetSignDelimiter returns the SignDelimiter field if non-nil, zero value otherwise.
+
+### GetSignDelimiterOk
+
+`func (o *ChatwootDeviceConfig) GetSignDelimiterOk() (*string, bool)`
+
+GetSignDelimiterOk returns a tuple with the SignDelimiter field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSignDelimiter
+
+`func (o *ChatwootDeviceConfig) SetSignDelimiter(v string)`
+
+SetSignDelimiter sets SignDelimiter field to given value.
+
+### HasSignDelimiter
+
+`func (o *ChatwootDeviceConfig) HasSignDelimiter() bool`
+
+HasSignDelimiter returns a boolean if a field has been set.
+
+### SetSignDelimiterNil
+
+`func (o *ChatwootDeviceConfig) SetSignDelimiterNil(b bool)`
+
+ SetSignDelimiterNil sets the value for SignDelimiter to be an explicit nil
+
+### UnsetSignDelimiter
+`func (o *ChatwootDeviceConfig) UnsetSignDelimiter()`
+
+UnsetSignDelimiter ensures that no value is present for SignDelimiter, not even an explicit nil
 ### GetInboxCreated
 
 `func (o *ChatwootDeviceConfig) GetInboxCreated() bool`
