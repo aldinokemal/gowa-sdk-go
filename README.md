@@ -7,13 +7,13 @@ use Go 1.27.5. The module retains its Go 1.23 minimum for existing consumers.
 
 ## Install
 
-For GOWA v10.10.0, once the module is published:
+For GOWA v10.11.0, install the matching module once it is published.
 
 ```sh
-go get github.com/aldinokemal/gowa-sdk-go/v10@v10.10.0
+go get github.com/aldinokemal/gowa-sdk-go/v10@v10.11.0
 ```
 
-For v10.4.0 to v10.9.0, replace the version with your server's OpenAPI `info.version`.
+For v10.4.0 to v10.10.0, replace the version with your server's OpenAPI `info.version`.
 
 For GOWA v10.3.0, install the Go SDK patch for OpenAPI 10.3.0.
 
@@ -32,6 +32,32 @@ For the legacy GOWA v9.11.0 package:
 ```sh
 go get github.com/aldinokemal/gowa-sdk-go/v9@v9.11.0
 ```
+
+## Interactive replies and Chatwoot signatures in v10.11.0
+
+Use the message ID, row ID and title from a list stored in the same chat on
+the selected device. Device API keys need both `whatsapp:read` and `whatsapp:send`.
+
+```go
+reply := gowa.NewSendInteractiveReplyRequest(phone, messageID, "list", rowTitle)
+reply.SetSelectedId(rowID)
+result, _, err := client.SendAPI.SendInteractiveReply(ctx).
+    XDeviceId("desk").IdempotencyKey(key).SendInteractiveReplyRequest(*reply).Execute()
+```
+
+This experimental operation sends immediately. Success confirms submission
+to WhatsApp. The bot may ignore the reply. Reuse the key only for the same
+selection. On HTTP 503 with `RECIPIENT_LOOKUP_FAILED`, retry with backoff.
+
+For `native_flow`, use `SetName` for the button name and `SetParamsJson`
+for the JSON object encoded as a string. The final object must fit in
+8192 UTF-8 bytes, including any ID that GOWA adds.
+
+On a `ChatwootUpsertDeviceConfigRequest`, call `SetSignMsg(true)` and
+`SetSignDelimiter(": ")` to prefix replies with the agent's name.
+Use `SetSignMsg(false)` to disable signatures. Omit either field to keep its
+current value. Use `SetSignMsgNil()` or `SetSignDelimiterNil()`
+to restore the corresponding server default.
 
 ## Device API keys in v10.10.0
 

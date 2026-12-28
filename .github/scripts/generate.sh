@@ -66,6 +66,9 @@ fi
 if has_feature '  /labels:' "$upstream/docs/openapi.yaml"; then
   cp .github/scripts/chat_smoke_test.go "$module_dir/"
 fi
+if has_feature '  /send/interactive-reply:' "$upstream/docs/openapi.yaml"; then
+  cp .github/scripts/interactive_smoke_test.go "$module_dir/"
+fi
 # Earlier server tags predate recurring sends.
 if has_feature 'func (r ApiSendAudioRequest) Weekdays(' "$generated/api_send.go"; then
   cp .github/scripts/release_smoke_test.go "$module_dir/"
@@ -77,4 +80,4 @@ fi
   go mod tidy
   go test -v ./...
 )
-rm -f "$module_dir"/{chat,channel,release,voice,video,blast,device}_smoke_test.go
+rm -f "$module_dir"/{chat,channel,release,voice,video,blast,device,interactive}_smoke_test.go
