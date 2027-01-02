@@ -17,10 +17,11 @@ Name | Type | Description | Notes
 **IsForwarded** | Pointer to **bool** | Whether this is a forwarded message | [optional] 
 **Duration** | Pointer to **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] 
 **Mentions** | Pointer to **[]string** | List of phone numbers to mention (ghost mentions - no @ required in message text). Use special keyword \&quot;@everyone\&quot; to mention all group participants.  | [optional] 
-**BackgroundColor** | Pointer to **string** | Background color for text sent to status@broadcast only. | [optional] 
-**TextColor** | Pointer to **string** | Text color for status@broadcast only. | [optional] 
-**Font** | Pointer to **string** | Text status font. Only valid for status@broadcast. | [optional] 
-**AllowReshare** | Pointer to **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional] 
+**BackgroundColor** | Pointer to **string** | Background color of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional] 
+**TextColor** | Pointer to **string** | Text color of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional] 
+**Font** | Pointer to **string** | Font of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional] 
+**AllowReshare** | Pointer to **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | [optional] 
+**AsGroupStatus** | Pointer to **bool** | Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60; or &#x60;reply_message_id&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | [optional] 
 
 ## Methods
 
@@ -465,6 +466,31 @@ SetAllowReshare sets AllowReshare field to given value.
 `func (o *SendMessageRequest) HasAllowReshare() bool`
 
 HasAllowReshare returns a boolean if a field has been set.
+
+### GetAsGroupStatus
+
+`func (o *SendMessageRequest) GetAsGroupStatus() bool`
+
+GetAsGroupStatus returns the AsGroupStatus field if non-nil, zero value otherwise.
+
+### GetAsGroupStatusOk
+
+`func (o *SendMessageRequest) GetAsGroupStatusOk() (*bool, bool)`
+
+GetAsGroupStatusOk returns a tuple with the AsGroupStatus field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAsGroupStatus
+
+`func (o *SendMessageRequest) SetAsGroupStatus(v bool)`
+
+SetAsGroupStatus sets AsGroupStatus field to given value.
+
+### HasAsGroupStatus
+
+`func (o *SendMessageRequest) HasAsGroupStatus() bool`
+
+HasAsGroupStatus returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

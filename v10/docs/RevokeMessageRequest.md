@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Phone** | Pointer to **string** | Phone number with country code, group JID, or &#x60;status@broadcast&#x60; to delete a status post | [optional] 
+**AsGroupStatus** | Pointer to **bool** | The message is a status posted to the group in &#x60;phone&#x60;. Only needed when it may no longer be in chat storage, and ignored when it is. Requires a group JID. | [optional] 
 
 ## Methods
 
@@ -49,6 +50,31 @@ SetPhone sets Phone field to given value.
 `func (o *RevokeMessageRequest) HasPhone() bool`
 
 HasPhone returns a boolean if a field has been set.
+
+### GetAsGroupStatus
+
+`func (o *RevokeMessageRequest) GetAsGroupStatus() bool`
+
+GetAsGroupStatus returns the AsGroupStatus field if non-nil, zero value otherwise.
+
+### GetAsGroupStatusOk
+
+`func (o *RevokeMessageRequest) GetAsGroupStatusOk() (*bool, bool)`
+
+GetAsGroupStatusOk returns a tuple with the AsGroupStatus field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAsGroupStatus
+
+`func (o *RevokeMessageRequest) SetAsGroupStatus(v bool)`
+
+SetAsGroupStatus sets AsGroupStatus field to given value.
+
+### HasAsGroupStatus
+
+`func (o *RevokeMessageRequest) HasAsGroupStatus() bool`
+
+HasAsGroupStatus returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

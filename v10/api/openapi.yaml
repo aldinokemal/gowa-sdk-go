@@ -41,7 +41,7 @@ info:
       for Basic Auth only. Never put a Device API key in a URL. Exclude Authorization,
       Sec-WebSocket-Protocol and credential-bearing queries from all logs.
   title: WhatsApp API MultiDevice
-  version: 10.11.0
+  version: 10.12.0
 servers:
 - url: http://localhost:3000
 security:
@@ -2370,8 +2370,8 @@ paths:
       - whatsapp:read
   /send/message:
     post:
-      description: "Send text to a phone or chat. Only text sent to status@broadcast\
-        \ accepts background_color, text_color and font."
+      description: "Send text to a phone or chat. Only a status (phone status@broadcast\
+        \ or as_group_status) accepts background_color, text_color and font."
       operationId: sendMessage
       parameters:
       - description: |
@@ -2429,6 +2429,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              example:
+                code: GROUP_ADMIN_REQUIRED
+                message: only admins can post a status in this group
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: "GROUP_ADMIN_REQUIRED: only admins can post in this group and\
+            \ the account is not one"
         "409":
           content:
             application/json:
@@ -2550,6 +2560,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              example:
+                code: GROUP_ADMIN_REQUIRED
+                message: only admins can post a status in this group
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: "GROUP_ADMIN_REQUIRED: only admins can post in this group and\
+            \ the account is not one"
         "409":
           content:
             application/json:
@@ -3039,6 +3059,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorBadRequest"
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              example:
+                code: GROUP_ADMIN_REQUIRED
+                message: only admins can post a status in this group
+              schema:
+                $ref: "#/components/schemas/ErrorForbidden"
+          description: "GROUP_ADMIN_REQUIRED: only admins can post in this group and\
+            \ the account is not one"
         "409":
           content:
             application/json:
@@ -4881,6 +4911,12 @@ paths:
         To delete one of your own status posts, set `phone` to `status@broadcast` and use
         the message ID returned when the status was sent. The deletion reaches the
         contacts that your current status privacy setting includes.
+
+        To delete a group status, set `phone` to the group JID. GOWA recognizes a status that
+        is in chat storage. Set `as_group_status` when it may not be, for example after the
+        chat was deleted or when the send response said that local storage failed. Otherwise WhatsApp accepts the request and leaves the status up.
+        Without the stored row GOWA does not know the author, so this only deletes the
+        account's own status, not one that another member posted.
       operationId: revokeMessage
       parameters:
       - description: |
@@ -14321,9 +14357,12 @@ components:
           type: string
         context_metadata:
           description: "JSON string containing the replied-to message ID when reply\
-            \ context is known. Captured from live, sent, and history-sync messages.\
-            \ Omitted when no reply context is available, including older stored rows\
-            \ until they are reingested with context."
+            \ context is known, `\"is_group_status\":true` for a status posted to\
+            \ the group, and `association` (`{type, parent_id}`) when the message\
+            \ belongs to another one, such as a motion photo's clip or an HD copy.\
+            \ Captured from live, sent, and history-sync messages. Omitted when none\
+            \ applies, including older stored rows until they are reingested with\
+            \ context."
           example: "{\"replied_to_id\":\"AC625C65EA7143E71D784176C4A90A93\"}"
           type: string
         filename:
@@ -15061,7 +15100,7 @@ components:
       type: object
     appMetrics_200_response_results:
       example:
-        version: v10.11.0
+        version: v10.12.0
         session_store: sqlite
         devices:
           total: 5
@@ -15089,7 +15128,7 @@ components:
             free_bytes: 4
       properties:
         version:
-          example: v10.11.0
+          example: v10.12.0
           type: string
         session_store:
           enum:
@@ -15106,7 +15145,7 @@ components:
         code: SUCCESS
         message: Fetch app metrics success
         results:
-          version: v10.11.0
+          version: v10.12.0
           session_store: sqlite
           devices:
             total: 5
@@ -15149,7 +15188,7 @@ components:
         enabled: true
         available: true
         state: disabled
-        version: 0.2.0
+        version: 0.2.2
       properties:
         enabled:
           type: boolean
@@ -15166,12 +15205,12 @@ components:
           - failed
           type: string
         version:
-          example: 0.2.0
+          example: 0.2.2
           type: string
       type: object
     appInfo_200_response_results:
       example:
-        version: v10.11.0
+        version: v10.12.0
         os: GOWA
         base_path: ""
         statics_require_auth: false
@@ -15188,6 +15227,7 @@ components:
         delete_chat: true
         privacy_update: true
         video_note: true
+        group_status: true
         status_styling: true
         custom_link_preview: true
         blast_sends: true
@@ -15202,14 +15242,14 @@ components:
           enabled: true
           available: true
           state: disabled
-          version: 0.2.0
+          version: 0.2.2
         voice_calls: false
         video_calls: false
         call_media: false
         webhook_headers: true
       properties:
         version:
-          example: v10.11.0
+          example: v10.12.0
           type: string
         os:
           example: GOWA
@@ -15267,6 +15307,10 @@ components:
           type: boolean
         video_note:
           description: Supports `as_note` on POST /send/video.
+          type: boolean
+        group_status:
+          description: "Supports `as_group_status` on POST /send/message, /send/image\
+            \ and /send/video."
           type: boolean
         status_styling:
           description: Supports colors and fonts for text statuses.
@@ -15337,7 +15381,7 @@ components:
         code: SUCCESS
         message: Fetch app info success
         results:
-          version: v10.11.0
+          version: v10.12.0
           os: GOWA
           base_path: ""
           statics_require_auth: false
@@ -15354,6 +15398,7 @@ components:
           delete_chat: true
           privacy_update: true
           video_note: true
+          group_status: true
           status_styling: true
           custom_link_preview: true
           blast_sends: true
@@ -15368,7 +15413,7 @@ components:
             enabled: true
             available: true
             state: disabled
-            version: 0.2.0
+            version: 0.2.2
           voice_calls: false
           video_calls: false
           call_media: false
@@ -15822,17 +15867,20 @@ components:
               type: string
             type: array
           background_color:
-            description: Background color for text sent to status@broadcast only.
+            description: Background color of a text status. Requires `phone` to be
+              `status@broadcast` or `as_group_status`.
             example: "#14532D"
             pattern: "^#[0-9a-fA-F]{6}$"
             type: string
           text_color:
-            description: Text color for status@broadcast only.
+            description: Text color of a text status. Requires `phone` to be `status@broadcast`
+              or `as_group_status`.
             example: "#FFFFFF"
             pattern: "^#[0-9a-fA-F]{6}$"
             type: string
           font:
-            description: Text status font. Only valid for status@broadcast.
+            description: Font of a text status. Requires `phone` to be `status@broadcast`
+              or `as_group_status`.
             enum:
             - system
             - system_text
@@ -15845,7 +15893,18 @@ components:
             type: string
           allow_reshare:
             description: Show the reshare button to status viewers. Requires `phone`
-              to be `status@broadcast`; GOWA rejects the field for any other recipient.
+              to be `status@broadcast` or `as_group_status`; GOWA rejects the field
+              for an ordinary message.
+            example: false
+            type: boolean
+          as_group_status:
+            description: "Post as a status of the group in `phone` instead of a chat\
+              \ message. Only members of that group can see it, and it expires after\
+              \ 24 hours. Requires a group JID and cannot be combined with `duration`\
+              \ or `reply_message_id`. In a group where only admins can send messages,\
+              \ the account must be an admin. Otherwise GOWA answers 403 with `GROUP_ADMIN_REQUIRED`.\
+              \ Check `group_status` in `/app/info` first; older servers ignore this\
+              \ field and send an ordinary message to the group."
             example: false
             type: boolean
         type: object
@@ -15914,7 +15973,19 @@ components:
             type: boolean
           allow_reshare:
             description: Show the reshare button to status viewers. Requires `phone`
-              to be `status@broadcast`; GOWA rejects the field for any other recipient.
+              to be `status@broadcast` or `as_group_status`; GOWA rejects the field
+              for an ordinary message.
+            example: false
+            type: boolean
+          as_group_status:
+            description: "Post as a status of the group in `phone` instead of a chat\
+              \ message. Only members of that group can see it, and it expires after\
+              \ 24 hours. Requires a group JID and cannot be combined with `duration`,\
+              \ `reply_message_id` or `view_once`. In a group where only admins can\
+              \ send messages, the account must be an admin. Otherwise GOWA answers\
+              \ 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status` in `/app/info`\
+              \ first; older servers ignore this field and send an ordinary message\
+              \ to the group."
             example: false
             type: boolean
         type: object
@@ -16111,7 +16182,8 @@ components:
             type: boolean
           allow_reshare:
             description: Show the reshare button to status viewers. Requires `phone`
-              to be `status@broadcast`; GOWA rejects the field for any other recipient.
+              to be `status@broadcast` or `as_group_status`; GOWA rejects the field
+              for an ordinary message.
             example: false
             type: boolean
           as_note:
@@ -16119,6 +16191,17 @@ components:
               \ `view_once` or `gif_playback`, or sent to a channel or `status@broadcast`.\
               \ Check `video_note` in `/app/info` first; older servers ignore this\
               \ field and send a regular video."
+            example: false
+            type: boolean
+          as_group_status:
+            description: "Post as a status of the group in `phone` instead of a chat\
+              \ message. Only members of that group can see it, and it expires after\
+              \ 24 hours. Requires a group JID and cannot be combined with `duration`,\
+              \ `reply_message_id`, `view_once` or `as_note`. In a group where only\
+              \ admins can send messages, the account must be an admin. Otherwise\
+              \ GOWA answers 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status`\
+              \ in `/app/info` first; older servers ignore this field and send an\
+              \ ordinary message to the group."
             example: false
             type: boolean
         type: object
@@ -16319,6 +16402,12 @@ components:
             \ to delete a status post"
           example: 6289685024051@s.whatsapp.net
           type: string
+        as_group_status:
+          description: "The message is a status posted to the group in `phone`. Only\
+            \ needed when it may no longer be in chat storage, and ignored when it\
+            \ is. Requires a group JID."
+          example: false
+          type: boolean
       type: object
     deleteMessage_request:
       properties:

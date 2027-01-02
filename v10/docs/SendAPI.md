@@ -1338,7 +1338,7 @@ Name | Type | Description  | Notes
 
 ## SendImage
 
-> SendResponse SendImage(ctx).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
+> SendResponse SendImage(ctx).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsGroupStatus(asGroupStatus).Execute()
 
 Send Image
 
@@ -1376,11 +1376,12 @@ func main() {
 	hd := true // bool | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. (optional)
 	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
-	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient. (optional)
+	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast` or `as_group_status`; GOWA rejects the field for an ordinary message. (optional)
+	asGroupStatus := true // bool | Post as a status of the group in `phone` instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with `duration`, `reply_message_id` or `view_once`. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status` in `/app/info` first; older servers ignore this field and send an ordinary message to the group. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendImage(context.Background()).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).Execute()
+	resp, r, err := apiClient.SendAPI.SendImage(context.Background()).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Image(image).ImageUrl(imageUrl).Compress(compress).Hd(hd).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsGroupStatus(asGroupStatus).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendImage``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -1421,7 +1422,8 @@ Name | Type | Description  | Notes
  **hd** | **bool** | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. | 
  **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
- **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | 
+ **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | 
+ **asGroupStatus** | **bool** | Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60;, &#x60;reply_message_id&#x60; or &#x60;view_once&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | 
 
 ### Return type
 
@@ -2022,7 +2024,7 @@ Name | Type | Description  | Notes
 
 ## SendVideo
 
-> SendResponse SendVideo(ctx).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsNote(asNote).Execute()
+> SendResponse SendVideo(ctx).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsNote(asNote).AsGroupStatus(asGroupStatus).Execute()
 
 Send Video
 
@@ -2061,12 +2063,13 @@ func main() {
 	gifPlayback := true // bool | Display video as GIF (looping, silent, autoplay) (optional)
 	duration := int32(56) // int32 | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). (optional)
 	isForwarded := true // bool | Whether this is a forwarded message (optional)
-	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient. (optional)
+	allowReshare := true // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast` or `as_group_status`; GOWA rejects the field for an ordinary message. (optional)
 	asNote := true // bool | Send as a round video note. Cannot be combined with `caption`, `view_once` or `gif_playback`, or sent to a channel or `status@broadcast`. Check `video_note` in `/app/info` first; older servers ignore this field and send a regular video. (optional)
+	asGroupStatus := true // bool | Post as a status of the group in `phone` instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with `duration`, `reply_message_id`, `view_once` or `as_note`. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status` in `/app/info` first; older servers ignore this field and send an ordinary message to the group. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SendAPI.SendVideo(context.Background()).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsNote(asNote).Execute()
+	resp, r, err := apiClient.SendAPI.SendVideo(context.Background()).XDeviceId(xDeviceId).IdempotencyKey(idempotencyKey).ScheduledAt(scheduledAt).Timezone(timezone).Recurrence(recurrence).Weekdays(weekdays).DayOfMonth(dayOfMonth).EndAt(endAt).OccurrenceLimit(occurrenceLimit).Phone(phone).Caption(caption).Mentions(mentions).ReplyMessageId(replyMessageId).ViewOnce(viewOnce).Video(video).VideoUrl(videoUrl).Compress(compress).Hd(hd).GifPlayback(gifPlayback).Duration(duration).IsForwarded(isForwarded).AllowReshare(allowReshare).AsNote(asNote).AsGroupStatus(asGroupStatus).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SendAPI.SendVideo``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2108,8 +2111,9 @@ Name | Type | Description  | Notes
  **gifPlayback** | **bool** | Display video as GIF (looping, silent, autoplay) | 
  **duration** | **int32** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | 
  **isForwarded** | **bool** | Whether this is a forwarded message | 
- **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | 
+ **allowReshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | 
  **asNote** | **bool** | Send as a round video note. Cannot be combined with &#x60;caption&#x60;, &#x60;view_once&#x60; or &#x60;gif_playback&#x60;, or sent to a channel or &#x60;status@broadcast&#x60;. Check &#x60;video_note&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send a regular video. | 
+ **asGroupStatus** | **bool** | Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60;, &#x60;reply_message_id&#x60;, &#x60;view_once&#x60; or &#x60;as_note&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | 
 
 ### Return type
 

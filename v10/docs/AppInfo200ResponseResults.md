@@ -21,6 +21,7 @@ Name | Type | Description | Notes
 **DeleteChat** | Pointer to **bool** | Supports deleting a chat and its local history. | [optional] 
 **PrivacyUpdate** | Pointer to **bool** | Supports changing privacy settings with POST /user/my/privacy. | [optional] 
 **VideoNote** | Pointer to **bool** | Supports &#x60;as_note&#x60; on POST /send/video. | [optional] 
+**GroupStatus** | Pointer to **bool** | Supports &#x60;as_group_status&#x60; on POST /send/message, /send/image and /send/video. | [optional] 
 **StatusStyling** | Pointer to **bool** | Supports colors and fonts for text statuses. | [optional] 
 **CustomLinkPreview** | Pointer to **bool** | Supports custom titles, descriptions and thumbnail URLs. | [optional] 
 **BlastSends** | Pointer to **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional] 
@@ -480,6 +481,31 @@ SetVideoNote sets VideoNote field to given value.
 `func (o *AppInfo200ResponseResults) HasVideoNote() bool`
 
 HasVideoNote returns a boolean if a field has been set.
+
+### GetGroupStatus
+
+`func (o *AppInfo200ResponseResults) GetGroupStatus() bool`
+
+GetGroupStatus returns the GroupStatus field if non-nil, zero value otherwise.
+
+### GetGroupStatusOk
+
+`func (o *AppInfo200ResponseResults) GetGroupStatusOk() (*bool, bool)`
+
+GetGroupStatusOk returns a tuple with the GroupStatus field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGroupStatus
+
+`func (o *AppInfo200ResponseResults) SetGroupStatus(v bool)`
+
+SetGroupStatus sets GroupStatus field to given value.
+
+### HasGroupStatus
+
+`func (o *AppInfo200ResponseResults) HasGroupStatus() bool`
+
+HasGroupStatus returns a boolean if a field has been set.
 
 ### GetStatusStyling
 

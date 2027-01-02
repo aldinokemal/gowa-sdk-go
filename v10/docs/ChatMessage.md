@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **Reactions** | Pointer to [**[]ChatReaction**](ChatReaction.md) | Emoji reactions attached to this message | [optional] 
 **CallMetadata** | Pointer to **string** | JSON string with call details when media_type is &#x60;call&#x60;. Omitted when not applicable (matches Go json omitempty). | [optional] 
 **ReferralMetadata** | Pointer to **string** | JSON string with Meta Ads referral/attribution details when the message originated from a Click-to-WhatsApp ad. Omitted when not applicable (matches Go json omitempty). | [optional] 
-**ContextMetadata** | Pointer to **string** | JSON string containing the replied-to message ID when reply context is known. Captured from live, sent, and history-sync messages. Omitted when no reply context is available, including older stored rows until they are reingested with context. | [optional] 
+**ContextMetadata** | Pointer to **string** | JSON string containing the replied-to message ID when reply context is known, &#x60;\&quot;is_group_status\&quot;:true&#x60; for a status posted to the group, and &#x60;association&#x60; (&#x60;{type, parent_id}&#x60;) when the message belongs to another one, such as a motion photo&#39;s clip or an HD copy. Captured from live, sent, and history-sync messages. Omitted when none applies, including older stored rows until they are reingested with context. | [optional] 
 **Filename** | Pointer to **NullableString** | Original filename for media messages | [optional] 
 **Url** | Pointer to **NullableString** | Media file URL | [optional] 
 **FileLength** | Pointer to **NullableInt32** | File size in bytes for media messages | [optional] 
